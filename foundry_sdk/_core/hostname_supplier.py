@@ -17,7 +17,6 @@ import logging
 from abc import ABC
 from abc import abstractmethod
 from enum import Enum
-from functools import cache
 
 log = logging.getLogger(__name__)
 
@@ -78,6 +77,7 @@ class ServiceDiscoveryHostnameSupplier(HostnameSupplier):
     ) -> None:
         self._services = services
         self._fallback_supplier = fallback_supplier
+        self._endpoints: dict[EndpointType, str] = {}
 
     def get_hostname(self) -> str:
         if self._fallback_supplier is not None:
@@ -86,10 +86,12 @@ class ServiceDiscoveryHostnameSupplier(HostnameSupplier):
             "Unable to provide hostname. Please provide a hostname parameter to the client."
         )
 
-    @cache
-    def get_endpoint(  # pyright: ignore[reportIncompatibleMethodOverride]
-        self, endpoint_type: EndpointType
-    ) -> str:
+    def get_endpoint(self, endpoint_type: EndpointType) -> str:
+        if endpoint_type not in self._endpoints:
+            self._endpoints[endpoint_type] = self._resolve_endpoint(endpoint_type)
+        return self._endpoints[endpoint_type]
+
+    def _resolve_endpoint(self, endpoint_type: EndpointType) -> str:
         service_name = None
         if endpoint_type == EndpointType.GENERIC:
             service_name = "api-gateway"

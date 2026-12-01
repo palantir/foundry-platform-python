@@ -14,9 +14,8 @@
 
 
 import os
-from typing import Callable
+from collections.abc import Callable
 from typing import TypeVar
-from typing import Union
 
 from foundry_sdk._core.user_token_auth_client import Auth
 from foundry_sdk._core.user_token_auth_client import Token
@@ -40,7 +39,7 @@ TOKEN_PATH_ENV_VAR = "BUILD2_TOKEN"
 class ComputeModulePipelineAuth(Auth):
     """Use the token provided by Foundry when running in a Compute Module in Pipeline execution mode."""
 
-    _token: Union[Token, None]
+    _token: Token | None
 
     def __init__(self) -> None:
         self._token = None

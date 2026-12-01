@@ -2,13 +2,13 @@
 
 Method | HTTP request | Release Stage |
 ------------- | ------------- | ----- |
-[**create_scenario**](#create_scenario) | **POST** /v2/ontologies/{ontology}/scenarios/create | Public Beta |
+[**create_scenario**](#create_scenario) | **POST** /v2/ontologies/{ontology}/scenarios/create | Stable |
 [**list_scenario_conflicting_objects**](#list_scenario_conflicting_objects) | **GET** /v2/ontologies/{ontology}/scenarios/{scenarioRid}/objects/{objectType}/conflicting | Public Beta |
-[**list_scenario_edited_entity_types**](#list_scenario_edited_entity_types) | **GET** /v2/ontologies/{ontology}/scenarios/{scenarioRid}/editedEntityTypes | Public Beta |
+[**list_scenario_edited_entity_types**](#list_scenario_edited_entity_types) | **GET** /v2/ontologies/{ontology}/scenarios/{scenarioRid}/editedEntityTypes | Stable |
 [**list_scenario_edited_link_types**](#list_scenario_edited_link_types) | **GET** /v2/ontologies/{ontology}/scenarios/{scenarioRid}/objectTypes/{objectType}/outgoingLinkTypes/edited | Public Beta |
-[**list_scenario_edited_links**](#list_scenario_edited_links) | **GET** /v2/ontologies/{ontology}/scenarios/{scenarioRid}/objects/{objectType}/links/{linkType}/edited | Public Beta |
+[**list_scenario_edited_links**](#list_scenario_edited_links) | **GET** /v2/ontologies/{ontology}/scenarios/{scenarioRid}/objects/{objectType}/links/{linkType}/edited | Stable |
 [**list_scenario_edited_object_types**](#list_scenario_edited_object_types) | **GET** /v2/ontologies/{ontology}/scenarios/{scenarioRid}/objectTypes/edited | Public Beta |
-[**list_scenario_edited_objects**](#list_scenario_edited_objects) | **GET** /v2/ontologies/{ontology}/scenarios/{scenarioRid}/objects/{objectType}/edited | Public Beta |
+[**list_scenario_edited_objects**](#list_scenario_edited_objects) | **GET** /v2/ontologies/{ontology}/scenarios/{scenarioRid}/objects/{objectType}/edited | Stable |
 [**rebase_scenario**](#rebase_scenario) | **POST** /v2/ontologies/{ontology}/scenarios/{scenarioRid}/rebase | Public Beta |
 
 # **create_scenario**
@@ -22,7 +22,6 @@ Name | Type | Description  | Notes |
 **ontology** | OntologyIdentifier |  |  |
 **base** | Optional[OntologyBase] |  | [optional] |
 **expire_after** | Optional[datetime] | The date after which the scenario expires and is automatically cleaned up. Defaults to 31 days after creation. Must be after creation and no later than 31 days after creation.  | [optional] |
-**preview** | Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.  | [optional] |
 
 ### Return type
 **CreateOntologyScenarioResponse**
@@ -42,13 +41,11 @@ ontology = "palantir"
 base = {"type": "branch", "branch": "my-branch"}
 # Optional[datetime] | The date after which the scenario expires and is automatically cleaned up. Defaults to 31 days after creation. Must be after creation and no later than 31 days after creation.
 expire_after = None
-# Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.
-preview = None
 
 
 try:
     api_response = client.ontologies.OntologyScenario.create_scenario(
-        ontology, base=base, expire_after=expire_after, preview=preview
+        ontology, base=base, expire_after=expire_after
     )
     print("The create_scenario response:\n")
     pprint(api_response)
@@ -165,7 +162,6 @@ Name | Type | Description  | Notes |
 ------------- | ------------- | ------------- | ------------- |
 **ontology** | OntologyIdentifier |  |  |
 **scenario_rid** | OntologyScenarioRid | The unique resource identifier of the scenario.  |  |
-**preview** | Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.  | [optional] |
 
 ### Return type
 **ListScenarioEditedEntityTypesResponse**
@@ -183,13 +179,11 @@ client = FoundryClient(auth=foundry_sdk.UserTokenAuth(...), hostname="example.pa
 ontology = "palantir"
 # OntologyScenarioRid | The unique resource identifier of the scenario.
 scenario_rid = "ri.actions..scenario.c61d9ab5-2919-4127-a0a1-ac64c0ce6367"
-# Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.
-preview = None
 
 
 try:
     api_response = client.ontologies.OntologyScenario.list_scenario_edited_entity_types(
-        ontology, scenario_rid, preview=preview
+        ontology, scenario_rid
     )
     print("The list_scenario_edited_entity_types response:\n")
     pprint(api_response)
@@ -295,7 +289,6 @@ Name | Type | Description  | Notes |
 **link_type** | LinkTypeApiName | The API name of the link type.  |  |
 **page_size** | Optional[PageSize] | The maximum number of links to return per page.  | [optional] |
 **page_token** | Optional[PageToken] | The page token to use for pagination.  | [optional] |
-**preview** | Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.  | [optional] |
 
 ### Return type
 **ListScenarioEditedLinksResponse**
@@ -321,19 +314,11 @@ link_type = "employeeReportsTo"
 page_size = None
 # Optional[PageToken] | The page token to use for pagination.
 page_token = None
-# Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.
-preview = None
 
 
 try:
     for ontology_scenario in client.ontologies.OntologyScenario.list_scenario_edited_links(
-        ontology,
-        scenario_rid,
-        object_type,
-        link_type,
-        page_size=page_size,
-        page_token=page_token,
-        preview=preview,
+        ontology, scenario_rid, object_type, link_type, page_size=page_size, page_token=page_token
     ):
         pprint(ontology_scenario)
 except foundry_sdk.PalantirRPCException as e:
@@ -430,7 +415,6 @@ Name | Type | Description  | Notes |
 **object_type** | ObjectTypeApiName | The API name of the object type.  |  |
 **page_size** | Optional[PageSize] | The maximum number of objects to return per page.  | [optional] |
 **page_token** | Optional[PageToken] | The page token to use for pagination.  | [optional] |
-**preview** | Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.  | [optional] |
 
 ### Return type
 **ListScenarioEditedObjectsResponse**
@@ -454,18 +438,11 @@ object_type = "employee"
 page_size = None
 # Optional[PageToken] | The page token to use for pagination.
 page_token = None
-# Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.
-preview = None
 
 
 try:
     for ontology_scenario in client.ontologies.OntologyScenario.list_scenario_edited_objects(
-        ontology,
-        scenario_rid,
-        object_type,
-        page_size=page_size,
-        page_token=page_token,
-        preview=preview,
+        ontology, scenario_rid, object_type, page_size=page_size, page_token=page_token
     ):
         pprint(ontology_scenario)
 except foundry_sdk.PalantirRPCException as e:

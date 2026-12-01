@@ -15,8 +15,8 @@
 
 import functools
 import sys
+from collections.abc import Callable
 from typing import Any
-from typing import Callable
 from typing import TypeVar
 
 import pydantic
@@ -30,17 +30,17 @@ from foundry_sdk._errors.palantir_exception import PalantirException
 AnyCallableT = TypeVar("AnyCallableT", bound=Callable[..., Any])
 
 
-def handle_unexpected(__func: AnyCallableT) -> AnyCallableT:
-    @functools.wraps(__func)
+def handle_unexpected(func: AnyCallableT, /) -> AnyCallableT:
+    @functools.wraps(func)
     def validate(*args, **kwargs):
         try:
-            return __func(*args, **kwargs)
+            return func(*args, **kwargs)
         except (
             PalantirException,
             pydantic.ValidationError,
-        ) as e:
+        ):
             # pass through these exceptions
-            raise e
+            raise
         except Exception as e:
             raise SDKInternalError(str(e)) from e
 

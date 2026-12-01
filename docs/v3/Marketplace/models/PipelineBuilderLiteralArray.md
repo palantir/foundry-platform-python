@@ -5,7 +5,7 @@ PipelineBuilderLiteralArray
 ## Properties
 | Name | Type | Required | Description |
 | ------------ | ------------- | ------------- | ------------- |
-**values** | List[PipelineBuilderLiteralJson] | Yes |  |
+**values** | List[PipelineBuilderLiteral] | Yes |  |
 **type** | Literal["array"] | Yes | None |
 
 

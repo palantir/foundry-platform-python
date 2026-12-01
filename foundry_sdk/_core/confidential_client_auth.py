@@ -13,9 +13,6 @@
 #  limitations under the License.
 
 
-from typing import List
-from typing import Optional
-
 from foundry_sdk._core.config import Config
 from foundry_sdk._core.oauth_utils import ConfidentialClientOAuthFlowProvider
 from foundry_sdk._core.oauth_utils import OAuth
@@ -38,11 +35,11 @@ class ConfidentialClientAuth(OAuth):
         self,
         client_id: str,
         client_secret: str,
-        hostname: Optional[str] = None,
-        scopes: Optional[List[str]] = None,
+        hostname: str | None = None,
+        scopes: list[str] | None = None,
         should_refresh: bool = True,
         *,
-        config: Optional[Config] = None,
+        config: Config | None = None,
     ) -> None:
         assert_non_empty_string(client_id, "client_id")
         assert_non_empty_string(client_secret, "client_secret")
@@ -50,9 +47,8 @@ class ConfidentialClientAuth(OAuth):
         if hostname is not None:
             assert_non_empty_string(hostname, "hostname")
 
-        if scopes is not None:
-            if not isinstance(scopes, list):
-                raise TypeError(f"The scopes must be a list, not {type(scopes)}.")
+        if scopes is not None and not isinstance(scopes, list):
+            raise TypeError(f"The scopes must be a list, not {type(scopes)}.")
 
         self._client_id = client_id
         self._client_secret = client_secret
@@ -64,7 +60,7 @@ class ConfidentialClientAuth(OAuth):
         super().__init__(hostname=hostname, should_refresh=should_refresh, config=config)
 
     @property
-    def scopes(self) -> List[str]:
+    def scopes(self) -> list[str]:
         return self._server_oauth_flow_provider.scopes or []
 
     def _revoke_token(self) -> None:

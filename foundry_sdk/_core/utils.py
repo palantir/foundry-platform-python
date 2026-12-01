@@ -16,16 +16,15 @@
 import inspect
 import typing
 import warnings
+from collections.abc import Callable
 from datetime import timezone
 from functools import wraps
+from typing import Annotated
 from typing import Any
-from typing import Callable
 from typing import ForwardRef
-from typing import List
 from typing import TypeVar
 
 import pydantic
-from typing_extensions import Annotated
 
 RID: typing.TypeAlias = Annotated[
     str,
@@ -72,10 +71,9 @@ AwareDatetime: typing.TypeAlias = Annotated[
 Timeout: typing.TypeAlias = Annotated[int, pydantic.Field(gt=0)]
 
 
-def remove_prefixes(text: str, prefixes: List[str]):
+def remove_prefixes(text: str, prefixes: list[str]):
     for prefix in prefixes:
-        if text.startswith(prefix):
-            text = text[len(prefix) :]
+        text = text.removeprefix(prefix)
     return text
 
 

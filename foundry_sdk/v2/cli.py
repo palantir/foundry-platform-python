@@ -2019,6 +2019,173 @@ def admin_cbac_banner_op_get_for_resources(
     click.echo(repr(result))
 
 
+@cli.group("agents")
+def agents():
+    pass
+
+
+@agents.group("agent_session")
+def agents_agent_session():
+    pass
+
+
+@agents_agent_session.command("create")
+@click.option("--agent", type=str, required=True, help="""""")
+@click.option(
+    "--agent_version",
+    type=str,
+    required=True,
+    help="""The Agent version the session was created for.""",
+)
+@click.option(
+    "--arguments",
+    type=str,
+    required=True,
+    help="""Values for the creation arguments.
+
+A missing key is treated as as `undefined`. A present key with an empty value is treated as `null`.
+""",
+)
+@click.option(
+    "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
+)
+@click.pass_obj
+def agents_agent_session_op_create(
+    client: FoundryClient,
+    agent: str,
+    agent_version: str,
+    arguments: str,
+    preview: typing.Optional[bool],
+):
+    """
+    Create a session for the specified Agent version. Creating a session runs Agent logic and may modify
+    platform data.
+
+    """
+    result = client.agents.AgentSession.create(
+        agent=json.loads(agent),
+        agent_version=agent_version,
+        arguments=json.loads(arguments),
+        preview=preview,
+    )
+    click.echo(repr(result))
+
+
+@agents_agent_session.command("get")
+@click.argument("agent_session_id", type=str, required=True)
+@click.option(
+    "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
+)
+@click.pass_obj
+def agents_agent_session_op_get(
+    client: FoundryClient,
+    agent_session_id: str,
+    preview: typing.Optional[bool],
+):
+    """
+    Get the metadata of an Agent session.
+    """
+    result = client.agents.AgentSession.get(
+        agent_session_id=agent_session_id,
+        preview=preview,
+    )
+    click.echo(repr(result))
+
+
+@agents_agent_session.command("get_session_state")
+@click.argument("agent_session_id", type=str, required=True)
+@click.option(
+    "--consistency_key",
+    type=str,
+    required=False,
+    help="""The minimum session state the response must include. If the requested state is not yet available, the
+result is `behind`. When omitted, the API returns the latest session state available to the server.
+""",
+)
+@click.option(
+    "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
+)
+@click.pass_obj
+def agents_agent_session_op_get_session_state(
+    client: FoundryClient,
+    agent_session_id: str,
+    consistency_key: typing.Optional[str],
+    preview: typing.Optional[bool],
+):
+    """
+    Get the state of an Agent session.
+    """
+    result = client.agents.AgentSession.get_session_state(
+        agent_session_id=agent_session_id,
+        consistency_key=consistency_key,
+        preview=preview,
+    )
+    click.echo(repr(result))
+
+
+@agents_agent_session.command("send_event")
+@click.argument("agent_session_id", type=str, required=True)
+@click.option("--event", type=str, required=True, help="""""")
+@click.option(
+    "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
+)
+@click.pass_obj
+def agents_agent_session_op_send_event(
+    client: FoundryClient,
+    agent_session_id: str,
+    event: str,
+    preview: typing.Optional[bool],
+):
+    """
+    Send an event to the specified Agent session. Handling an event runs Agent logic and may modify platform data. An
+    `accepted` result confirms that the event was accepted for handling. Retry a `sessionNotReady` result after a short delay.
+
+    """
+    result = client.agents.AgentSession.send_event(
+        agent_session_id=agent_session_id,
+        event=json.loads(event),
+        preview=preview,
+    )
+    click.echo(repr(result))
+
+
+@agents.group("agent_definition")
+def agents_agent_definition():
+    pass
+
+
+@agents_agent_definition.group("agent_definition_version")
+def agents_agent_definition_agent_definition_version():
+    pass
+
+
+@agents_agent_definition_agent_definition_version.command("get")
+@click.argument("agent_definition_api_name", type=str, required=True)
+@click.argument("agent_definition_version_version", type=str, required=True)
+@click.option("--ontology", type=str, required=True, help="""""")
+@click.option(
+    "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
+)
+@click.pass_obj
+def agents_agent_definition_agent_definition_version_op_get(
+    client: FoundryClient,
+    agent_definition_api_name: str,
+    agent_definition_version_version: str,
+    ontology: str,
+    preview: typing.Optional[bool],
+):
+    """
+    Get the AgentDefinitionVersion with the specified version.
+    """
+    result = client.agents.AgentDefinition.Version.get(
+        agent_definition_api_name=agent_definition_api_name,
+        agent_definition_version_version=agent_definition_version_version,
+        ontology=ontology,
+        preview=preview,
+    )
+    click.echo(repr(result))
+
+
 @cli.group("aip_agents")
 def aip_agents():
     pass
@@ -2804,6 +2971,69 @@ def checkpoints_record_op_search(
         page_token=page_token,
         preview=preview,
         sort_direction=sort_direction,
+    )
+    click.echo(repr(result))
+
+
+@cli.group("comments")
+def comments():
+    pass
+
+
+@comments.group("comment")
+def comments_comment():
+    pass
+
+
+@comments_comment.command("search")
+@click.option(
+    "--resource_rid",
+    type=str,
+    required=True,
+    help="""The RID of the Foundry resource to retrieve comments for (objects, datasets, etc.).""",
+)
+@click.option(
+    "--page_size",
+    type=int,
+    required=False,
+    help="""The number of comments to return per page. Defaults to 100, with a maximum of 1000.
+""",
+)
+@click.option(
+    "--page_token",
+    type=str,
+    required=False,
+    help="""Token for retrieving the next page of results from a previous request.""",
+)
+@click.option(
+    "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
+)
+@click.option(
+    "--sort_order",
+    type=click.Choice(["OLDEST_TO_NEWEST", "NEWEST_TO_OLDEST"]),
+    required=False,
+    help="""The order to sort comments. Defaults to NEWEST_TO_OLDEST.""",
+)
+@click.pass_obj
+def comments_comment_op_search(
+    client: FoundryClient,
+    resource_rid: str,
+    page_size: typing.Optional[int],
+    page_token: typing.Optional[str],
+    preview: typing.Optional[bool],
+    sort_order: typing.Optional[typing.Literal["OLDEST_TO_NEWEST", "NEWEST_TO_OLDEST"]],
+):
+    """
+    Search for comments on a specific Foundry resource identified by its RID. Supports any resource type
+    (objects, datasets, etc.). Includes pagination and configurable sort order.
+
+    """
+    result = client.comments.Comment.search(
+        resource_rid=resource_rid,
+        page_size=page_size,
+        page_token=page_token,
+        preview=preview,
+        sort_order=sort_order,
     )
     click.echo(repr(result))
 
@@ -6005,6 +6235,20 @@ including queries, objects, and links.
 @click.option(
     "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
 )
+@click.option(
+    "--scenario_rid",
+    type=str,
+    required=False,
+    help="""The resource identifier of an ontology scenario to execute the query on.
+If omitted, no explicit scenario is used.
+""",
+)
+@click.option(
+    "--sdk_package_rid", type=str, required=False, help="""The package rid of the generated SDK."""
+)
+@click.option(
+    "--sdk_version", type=str, required=False, help="""The version of the generated SDK."""
+)
 @click.option("--trace_parent", type=str, required=False, help="""""")
 @click.option("--trace_state", type=str, required=False, help="""""")
 @click.option(
@@ -6031,6 +6275,9 @@ def functions_query_op_execute_async(
     latest_version_resolution: typing.Optional[typing.Literal["PUBLISH_TIME", "SEMANTIC_VERSION"]],
     ontology: typing.Optional[str],
     preview: typing.Optional[bool],
+    scenario_rid: typing.Optional[str],
+    sdk_package_rid: typing.Optional[str],
+    sdk_version: typing.Optional[str],
     trace_parent: typing.Optional[str],
     trace_state: typing.Optional[str],
     transaction_id: typing.Optional[str],
@@ -6053,6 +6300,9 @@ def functions_query_op_execute_async(
         latest_version_resolution=latest_version_resolution,
         ontology=ontology,
         preview=preview,
+        scenario_rid=scenario_rid,
+        sdk_package_rid=sdk_package_rid,
+        sdk_version=sdk_version,
         trace_parent=trace_parent,
         trace_state=trace_state,
         transaction_id=transaction_id,
@@ -8613,6 +8863,421 @@ def models_live_deployment_op_transform_json(
     click.echo(repr(result))
 
 
+@cli.group("notepad")
+def notepad():
+    pass
+
+
+@notepad.group("template")
+def notepad_template():
+    pass
+
+
+@notepad_template.command("generate")
+@click.argument("template_rid", type=str, required=True)
+@click.option(
+    "--template_parameters",
+    type=str,
+    required=True,
+    help="""The parameters to apply to the template during generation.
+""",
+)
+@click.option(
+    "--template_version",
+    type=int,
+    required=False,
+    help="""The published version of the template to use. If not provided, the latest published version will be used.
+""",
+)
+@click.pass_obj
+def notepad_template_op_generate(
+    client: FoundryClient,
+    template_rid: str,
+    template_parameters: str,
+    template_version: typing.Optional[int],
+):
+    """
+    Creates a new GenerationJob. The template generation job will produce new document content by applying
+    template parameters to an existing template. If the GenerationJob succeeds, the resulting contents can
+    be saved as a new Document or exported to a File.
+
+    The user must have the api:notepad-write scope to create GenerationJobs. Once created a GenerationJob
+    is only accessible to the user that created it.
+
+    """
+    result = client.notepad.Template.generate(
+        template_rid=template_rid,
+        template_parameters=json.loads(template_parameters),
+        template_version=template_version,
+    )
+    click.echo(repr(result))
+
+
+@notepad_template.group("generation_job")
+def notepad_template_generation_job():
+    pass
+
+
+@notepad_template_generation_job.command("get")
+@click.argument("template_rid", type=str, required=True)
+@click.argument("generation_job_rid", type=str, required=True)
+@click.pass_obj
+def notepad_template_generation_job_op_get(
+    client: FoundryClient,
+    template_rid: str,
+    generation_job_rid: str,
+):
+    """
+    Load an existing GenerationJob. This is used to monitor job progress.
+
+    """
+    result = client.notepad.Template.GenerationJob.get(
+        template_rid=template_rid,
+        generation_job_rid=generation_job_rid,
+    )
+    click.echo(repr(result))
+
+
+@notepad_template_generation_job.command("save_document")
+@click.argument("template_rid", type=str, required=True)
+@click.argument("generation_job_rid", type=str, required=True)
+@click.option(
+    "--parent_folder_rid",
+    type=str,
+    required=True,
+    help="""The parent folder to save the document in.
+""",
+)
+@click.option(
+    "--document_name",
+    type=str,
+    required=False,
+    help="""The name of the document to save. If not provided, a name will be generated.
+""",
+)
+@click.pass_obj
+def notepad_template_generation_job_op_save_document(
+    client: FoundryClient,
+    template_rid: str,
+    generation_job_rid: str,
+    parent_folder_rid: str,
+    document_name: typing.Optional[str],
+):
+    """
+    Save generated content as a new notepad document. This is only possible if the GenerationJob succeeded.
+
+    """
+    result = client.notepad.Template.GenerationJob.save_document(
+        template_rid=template_rid,
+        generation_job_rid=generation_job_rid,
+        parent_folder_rid=parent_folder_rid,
+        document_name=document_name,
+    )
+    click.echo(repr(result))
+
+
+@notepad.group("file")
+def notepad_file():
+    pass
+
+
+@notepad_file.command("content")
+@click.argument("file_rid", type=str, required=True)
+@click.pass_obj
+def notepad_file_op_content(
+    client: FoundryClient,
+    file_rid: str,
+):
+    """
+    Download file content.
+
+    """
+    result = client.notepad.File.content(
+        file_rid=file_rid,
+    )
+    click.echo(result)
+
+
+@notepad.group("export_job")
+def notepad_export_job():
+    pass
+
+
+@notepad_export_job.command("create")
+@click.option("--export_job_source", type=str, required=True, help="""""")
+@click.option("--export_job_target", type=str, required=True, help="""""")
+@click.pass_obj
+def notepad_export_job_op_create(
+    client: FoundryClient,
+    export_job_source: str,
+    export_job_target: str,
+):
+    """
+    Creates a new ExportJob either from an existing Document or using the content generated by a GenerationJob.
+    If an ExportJob succeeds, it will produce a File that can be downloaded.
+
+    """
+    result = client.notepad.ExportJob.create(
+        export_job_source=json.loads(export_job_source),
+        export_job_target=json.loads(export_job_target),
+    )
+    click.echo(repr(result))
+
+
+@notepad_export_job.command("get")
+@click.argument("export_job_rid", type=str, required=True)
+@click.pass_obj
+def notepad_export_job_op_get(
+    client: FoundryClient,
+    export_job_rid: str,
+):
+    """
+    Loads an ExportJob. This endpoint is used to monitor job progress.
+
+    """
+    result = client.notepad.ExportJob.get(
+        export_job_rid=export_job_rid,
+    )
+    click.echo(repr(result))
+
+
+@notepad.group("document")
+def notepad_document():
+    pass
+
+
+@notepad_document.command("create")
+@click.option(
+    "--parent_folder_rid",
+    type=str,
+    required=True,
+    help="""The parent folder to create the Document in.""",
+)
+@click.option(
+    "--content",
+    type=str,
+    required=False,
+    help="""The content of the Document. If omitted, the Document is created empty.""",
+)
+@click.option(
+    "--document_name",
+    type=str,
+    required=False,
+    help="""The name of the Document. If not provided, a name will be generated.""",
+)
+@click.option(
+    "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
+)
+@click.pass_obj
+def notepad_document_op_create(
+    client: FoundryClient,
+    parent_folder_rid: str,
+    content: typing.Optional[str],
+    document_name: typing.Optional[str],
+    preview: typing.Optional[bool],
+):
+    """
+    Creates a Document in the specified parent folder, optionally with a name and content.
+
+    """
+    result = client.notepad.Document.create(
+        parent_folder_rid=parent_folder_rid,
+        content=None if content is None else json.loads(content),
+        document_name=document_name,
+        preview=preview,
+    )
+    click.echo(repr(result))
+
+
+@notepad_document.command("get")
+@click.argument("document_rid", type=str, required=True)
+@click.option(
+    "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
+)
+@click.pass_obj
+def notepad_document_op_get(
+    client: FoundryClient,
+    document_rid: str,
+    preview: typing.Optional[bool],
+):
+    """
+    Loads the contents of a Document.
+
+    Elements that this API cannot represent, that cannot be loaded, or that the caller does not have access
+    to are returned as "placeholder" elements. Requests made with scoped tokens may return additional
+    placeholders.
+
+    Clients should be aware that new Block or Inline subtypes may be added to this endpoint in the future,
+    and some elements that are currently returned as placeholders will instead be returned as those new
+    subtypes.
+
+    """
+    result = client.notepad.Document.get(
+        document_rid=document_rid,
+        preview=preview,
+    )
+    click.echo(repr(result))
+
+
+@cli.group("observability")
+def observability():
+    pass
+
+
+@observability.group("resource")
+def observability_resource():
+    pass
+
+
+@observability_resource.command("list_executions")
+@click.argument("resource_rid", type=str, required=True)
+@click.option(
+    "--end_time",
+    type=click.DateTime(),
+    required=False,
+    help="""Return executions that started before this time (exclusive). Defaults to now.""",
+)
+@click.option(
+    "--page_size",
+    type=int,
+    required=False,
+    help="""The maximum number of executions to return per page. Maximum value is 100.
+""",
+)
+@click.option(
+    "--page_token",
+    type=str,
+    required=False,
+    help="""A token to retrieve the next page of results from a previous request.
+""",
+)
+@click.option(
+    "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
+)
+@click.option(
+    "--start_time",
+    type=click.DateTime(),
+    required=False,
+    help="""Return executions that started at or after this time. Defaults to 24 hours ago.""",
+)
+@click.option(
+    "--where", type=str, required=False, help="""Optional filter to narrow the execution results."""
+)
+@click.pass_obj
+def observability_resource_op_list_executions(
+    client: FoundryClient,
+    resource_rid: str,
+    end_time: typing.Optional[datetime],
+    page_size: typing.Optional[int],
+    page_token: typing.Optional[str],
+    preview: typing.Optional[bool],
+    start_time: typing.Optional[datetime],
+    where: typing.Optional[str],
+):
+    """
+    List recent executions (function runs, automation runs, etc.) for a given resource.
+    Returns execution summaries ordered by most recent first.
+    Only completed executions are included in the results.
+
+    If neither `startTime` nor `endTime` is specified, executions from the last 24 hours
+    are returned.
+
+    """
+    result = client.observability.Resource.list_executions(
+        resource_rid=resource_rid,
+        end_time=end_time,
+        page_size=page_size,
+        page_token=page_token,
+        preview=preview,
+        start_time=start_time,
+        where=None if where is None else json.loads(where),
+    )
+    click.echo(repr(result))
+
+
+@observability.group("log")
+def observability_log():
+    pass
+
+
+@observability_log.command("search")
+@click.option(
+    "--trace_owning_rid",
+    type=str,
+    required=True,
+    help="""The RID of the resource that owns the trace context to search within.""",
+)
+@click.option(
+    "--end_time",
+    type=click.DateTime(),
+    required=False,
+    help="""Return log entries emitted before this time (exclusive). Defaults to now.""",
+)
+@click.option(
+    "--page_size",
+    type=int,
+    required=False,
+    help="""The maximum number of log entries to return per page. Maximum value is 100.
+""",
+)
+@click.option(
+    "--page_token",
+    type=str,
+    required=False,
+    help="""A token to retrieve the next page of results from a previous request.
+""",
+)
+@click.option(
+    "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
+)
+@click.option(
+    "--start_time",
+    type=click.DateTime(),
+    required=False,
+    help="""Return log entries emitted at or after this time. Defaults to 24 hours ago.""",
+)
+@click.option(
+    "--where",
+    type=str,
+    required=False,
+    help="""Optional filter to narrow the log search results. Supports filtering by
+log level, resource, log line content, and boolean combinations (and/or/not).
+""",
+)
+@click.pass_obj
+def observability_log_op_search(
+    client: FoundryClient,
+    trace_owning_rid: str,
+    end_time: typing.Optional[datetime],
+    page_size: typing.Optional[int],
+    page_token: typing.Optional[str],
+    preview: typing.Optional[bool],
+    start_time: typing.Optional[datetime],
+    where: typing.Optional[str],
+):
+    """
+    Search logs across multiple resources. Returns log lines in the internal format,
+    matching the optional filter, in chronological order. Default sort order is
+    time ascending (oldest first). Maximum page size is 100.
+
+    If neither `startTime` nor `endTime` is specified, log entries from the last 24
+    hours are returned.
+
+    Scoping by `traceOwningRid` may be relaxed in a future release.
+
+    """
+    result = client.observability.Log.search(
+        trace_owning_rid=trace_owning_rid,
+        end_time=end_time,
+        page_size=page_size,
+        page_token=page_token,
+        preview=preview,
+        start_time=start_time,
+        where=None if where is None else json.loads(where),
+    )
+    click.echo(repr(result))
+
+
 @cli.group("ontologies")
 def ontologies():
     pass
@@ -9134,20 +9799,12 @@ Defaults to 31 days after creation. Must be after creation and no later
 than 31 days after creation.
 """,
 )
-@click.option(
-    "--preview",
-    type=bool,
-    required=False,
-    help="""A boolean flag that, when set to true, enables the use of beta features in preview mode.
-""",
-)
 @click.pass_obj
 def ontologies_ontology_scenario_op_create_scenario(
     client: FoundryClient,
     ontology: str,
     base: typing.Optional[str],
     expire_after: typing.Optional[datetime],
-    preview: typing.Optional[bool],
 ):
     """
     Creates an ontology scenario.
@@ -9157,7 +9814,6 @@ def ontologies_ontology_scenario_op_create_scenario(
         ontology=ontology,
         base=None if base is None else json.loads(base),
         expire_after=expire_after,
-        preview=preview,
     )
     click.echo(repr(result))
 
@@ -9225,19 +9881,11 @@ def ontologies_ontology_scenario_op_list_scenario_conflicting_objects(
 @ontologies_ontology_scenario.command("list_scenario_edited_entity_types")
 @click.argument("ontology", type=str, required=True)
 @click.argument("scenario_rid", type=str, required=True)
-@click.option(
-    "--preview",
-    type=bool,
-    required=False,
-    help="""A boolean flag that, when set to true, enables the use of beta features in preview mode.
-""",
-)
 @click.pass_obj
 def ontologies_ontology_scenario_op_list_scenario_edited_entity_types(
     client: FoundryClient,
     ontology: str,
     scenario_rid: str,
-    preview: typing.Optional[bool],
 ):
     """
     Returns the object types and link types that have been modified within a given scenario.
@@ -9250,7 +9898,6 @@ def ontologies_ontology_scenario_op_list_scenario_edited_entity_types(
     result = client.ontologies.OntologyScenario.list_scenario_edited_entity_types(
         ontology=ontology,
         scenario_rid=scenario_rid,
-        preview=preview,
     )
     click.echo(repr(result))
 
@@ -9309,13 +9956,6 @@ def ontologies_ontology_scenario_op_list_scenario_edited_link_types(
     help="""The page token to use for pagination.
 """,
 )
-@click.option(
-    "--preview",
-    type=bool,
-    required=False,
-    help="""A boolean flag that, when set to true, enables the use of beta features in preview mode.
-""",
-)
 @click.pass_obj
 def ontologies_ontology_scenario_op_list_scenario_edited_links(
     client: FoundryClient,
@@ -9325,7 +9965,6 @@ def ontologies_ontology_scenario_op_list_scenario_edited_links(
     link_type: str,
     page_size: typing.Optional[int],
     page_token: typing.Optional[str],
-    preview: typing.Optional[bool],
 ):
     """
     Returns the list of edited links within a given scenario for a specific object type and link type, grouped
@@ -9342,7 +9981,6 @@ def ontologies_ontology_scenario_op_list_scenario_edited_links(
         link_type=link_type,
         page_size=page_size,
         page_token=page_token,
-        preview=preview,
     )
     click.echo(repr(result))
 
@@ -9394,13 +10032,6 @@ def ontologies_ontology_scenario_op_list_scenario_edited_object_types(
     help="""The page token to use for pagination.
 """,
 )
-@click.option(
-    "--preview",
-    type=bool,
-    required=False,
-    help="""A boolean flag that, when set to true, enables the use of beta features in preview mode.
-""",
-)
 @click.pass_obj
 def ontologies_ontology_scenario_op_list_scenario_edited_objects(
     client: FoundryClient,
@@ -9409,7 +10040,6 @@ def ontologies_ontology_scenario_op_list_scenario_edited_objects(
     object_type: str,
     page_size: typing.Optional[int],
     page_token: typing.Optional[str],
-    preview: typing.Optional[bool],
 ):
     """
     Returns the list of objects that have been edited within a given scenario for a specific object type.
@@ -9424,7 +10054,6 @@ def ontologies_ontology_scenario_op_list_scenario_edited_objects(
         object_type=object_type,
         page_size=page_size,
         page_token=page_token,
-        preview=preview,
     )
     click.echo(repr(result))
 
@@ -9721,7 +10350,7 @@ Defaults to false.
     "--load_ontology_defined_derived_properties",
     type=bool,
     required=False,
-    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to true.
+    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to false.
 Only applies when no explicit property selection (`select`/`selectV2`) is provided; when specific
 properties are selected, this flag has no effect and the selected properties are always returned.
 
@@ -10022,7 +10651,7 @@ Defaults to false.
     "--load_ontology_defined_derived_properties",
     type=bool,
     required=False,
-    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to true.
+    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to false.
 Only applies when no explicit property selection (`select`/`selectV2`) is provided; when specific
 properties are selected, this flag has no effect and the selected properties are always returned.
 
@@ -10229,7 +10858,7 @@ Defaults to false.
     "--load_ontology_defined_derived_properties",
     type=bool,
     required=False,
-    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to true.
+    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to false.
 Only applies when no explicit property selection (`select`/`selectV2`) is provided; when specific
 properties are selected, this flag has no effect and the selected properties are always returned.
 
@@ -10544,7 +11173,7 @@ Setting this to true may improve performance of this endpoint for object types i
     "--load_ontology_defined_derived_properties",
     type=bool,
     required=False,
-    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to true.
+    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to false.
 Only applies when no explicit property selection is provided; when specific properties are
 selected, this flag has no effect and the selected properties are always returned.
 
@@ -10646,7 +11275,7 @@ Setting this to true may improve performance of this endpoint for object types i
     "--load_ontology_defined_derived_properties",
     type=bool,
     required=False,
-    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to true.
+    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to false.
 Only applies when no explicit property selection is provided; when specific properties are
 selected, this flag has no effect and the selected properties are always returned.
 
@@ -10893,7 +11522,7 @@ Defaults to false.
     "--load_ontology_defined_derived_properties",
     type=bool,
     required=False,
-    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to true.
+    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to false.
 Only applies when no explicit property selection is provided; when specific properties are
 selected, this flag has no effect and the selected properties are always returned.
 
@@ -11256,7 +11885,7 @@ Setting this to true may improve performance of this endpoint for object types i
     "--load_ontology_defined_derived_properties",
     type=bool,
     required=False,
-    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to true.
+    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to false.
 Only applies when no explicit property selection is provided; when specific properties are
 selected, this flag has no effect and the selected properties are always returned.
 
@@ -12928,7 +13557,7 @@ Setting this to true may improve performance of this endpoint for object types i
     "--load_ontology_defined_derived_properties",
     type=bool,
     required=False,
-    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to true.
+    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to false.
 Only applies when no explicit property selection is provided; when specific properties are
 selected, this flag has no effect and the selected properties are always returned.
 
@@ -13019,7 +13648,7 @@ Setting this to true may improve performance of this endpoint for object types i
     "--load_ontology_defined_derived_properties",
     type=bool,
     required=False,
-    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to true.
+    help="""A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to false.
 Only applies when no explicit property selection is provided; when specific properties are
 selected, this flag has no effect and the selected properties are always returned.
 

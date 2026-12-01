@@ -15,9 +15,6 @@
 
 import warnings
 from typing import Any
-from typing import Dict
-from typing import Optional
-from typing import Type
 from typing import cast
 from typing import get_type_hints
 
@@ -28,9 +25,9 @@ from foundry_sdk._errors.sdk_internal_error import SDKInternalError
 
 
 def deserialize_error(
-    error_metadata: Dict[str, Any],
-    exception_classes: Dict[str, type],
-) -> Optional[PalantirRPCException]:
+    error_metadata: dict[str, Any],
+    exception_classes: dict[str, type],
+) -> PalantirRPCException | None:
     try:
         name = error_metadata["errorName"]
         parameters = error_metadata["parameters"]
@@ -45,7 +42,7 @@ def deserialize_error(
         return None
 
     annotations = get_type_hints(exc_class)
-    parameters_type = cast(Type[Dict[str, Any]], annotations["parameters"])
+    parameters_type = cast(type[dict[str, Any]], annotations["parameters"])
     adapter = pydantic.TypeAdapter(parameters_type)
 
     try:

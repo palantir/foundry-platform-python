@@ -14,8 +14,6 @@
 
 
 from typing import Generic
-from typing import List
-from typing import Optional
 from typing import TypeVar
 
 from foundry_sdk._core.page_iterator import AsyncPageFunction
@@ -32,18 +30,18 @@ class ResourceIterator(Generic[T]):
     def __init__(
         self,
         paged_func: PageFunction[T],
-        page_size: Optional[int] = None,
-        page_token: Optional[str] = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> None:
         self._page_iterator = PageIterator(paged_func, page_size, page_token)
         self._index = 0
 
     @property
-    def data(self) -> List[T]:
+    def data(self) -> list[T]:
         return self._page_iterator.data
 
     @property
-    def next_page_token(self) -> Optional[str]:
+    def next_page_token(self) -> str | None:
         return self._page_iterator.next_page_token
 
     def __iter__(self):
@@ -71,11 +69,11 @@ class AsyncResourceIterator(Generic[T]):
     def __init__(
         self,
         paged_func: AsyncPageFunction[T],
-        page_size: Optional[int] = None,
-        page_token: Optional[str] = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> None:
         self._page_iterator = AsyncPageIterator(paged_func, page_size, page_token)
-        self._data: Optional[List[T]] = None
+        self._data: list[T] | None = None
         self._index = 0
 
     def __aiter__(self):

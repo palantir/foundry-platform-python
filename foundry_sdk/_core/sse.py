@@ -16,14 +16,13 @@
 from __future__ import annotations
 
 import json
+from collections.abc import AsyncIterator
+from collections.abc import Awaitable
+from collections.abc import Iterator
 from dataclasses import dataclass
+from types import TracebackType
 from typing import Any
-from typing import AsyncIterator
-from typing import Awaitable
 from typing import Generic
-from typing import Iterator
-from typing import Optional
-from typing import Type
 from typing import TypeVar
 
 import httpx
@@ -54,10 +53,10 @@ class SseEvent(Generic[T]):
     data: T
     event: str
     id: str
-    retry: Optional[int]
+    retry: int | None
 
 
-def _decode_sse_event(request_info: RequestInfo, sse: ServerSentEvent) -> "SseEvent[Any]":
+def _decode_sse_event(request_info: RequestInfo, sse: ServerSentEvent) -> SseEvent[Any]:
     """Decode a raw ``ServerSentEvent`` into a typed ``SseEvent`` using the operation's event type.
 
     :raises SseEventDecodeError: if the event data is not valid JSON or does not match the event type.
@@ -74,7 +73,7 @@ def _decode_sse_event(request_info: RequestInfo, sse: ServerSentEvent) -> "SseEv
     )
 
 
-class SseApiResponse(Generic[T], ApiResponse[T]):
+class SseApiResponse(ApiResponse[T], Generic[T]):
     def __init__(self, request_info: RequestInfo, response: httpx.Response):
         super().__init__(request_info, response)
 
@@ -100,7 +99,7 @@ class SseApiResponse(Generic[T], ApiResponse[T]):
         return self.iter_sse()
 
 
-class AsyncSseApiResponse(Generic[T], AsyncApiResponse[T]):
+class AsyncSseApiResponse(AsyncApiResponse[T], Generic[T]):
     def __init__(self, request_info: RequestInfo, response: httpx.Response):
         super().__init__(request_info, response)
 
@@ -136,9 +135,9 @@ class SseContextManager(Generic[T]):
 
     def __exit__(
         self,
-        exc_type: Optional[Type[BaseException]],
-        exc_value: Optional[BaseException],
-        traceback: Optional[Any],
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
     ) -> None:
         self._response.close()
 
@@ -147,7 +146,7 @@ class AsyncSseContextManager(Generic[T]):
     def __init__(self, request_info: RequestInfo, response: Awaitable[AsyncApiResponse]):
         self._request_info = request_info
         self._awaitable_response = response
-        self._response: Optional[AsyncApiResponse] = None
+        self._response: AsyncApiResponse | None = None
 
     async def __aenter__(self) -> AsyncSseApiResponse[T]:
         self._response = await self._awaitable_response
@@ -155,9 +154,9 @@ class AsyncSseContextManager(Generic[T]):
 
     async def __aexit__(
         self,
-        exc_type: Optional[Type[BaseException]],
-        exc_value: Optional[BaseException],
-        traceback: Optional[Any],
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
     ) -> None:
         if self._response is not None:
             await self._response.aclose()

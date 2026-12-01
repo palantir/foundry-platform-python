@@ -13,7 +13,7 @@
 #  limitations under the License.
 
 
-from typing import Callable
+from collections.abc import Callable
 from typing import TypeVar
 
 from foundry_sdk._core.auth_utils import Auth

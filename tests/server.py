@@ -14,8 +14,6 @@
 
 
 import time
-from typing import List
-from typing import Optional
 
 from fastapi import APIRouter
 from fastapi import FastAPI
@@ -39,8 +37,8 @@ def foo_bar() -> FooBar:
 
 
 class FooData(BaseModel):
-    data: List[FooBar]
-    next_page_token: Optional[str] = Field(alias="nextPageToken", default=None)
+    data: list[FooBar]
+    next_page_token: str | None = Field(alias="nextPageToken", default=None)
 
 
 @router.get("/foo/iterator", response_model=FooData)

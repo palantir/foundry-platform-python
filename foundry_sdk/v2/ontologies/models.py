@@ -87,6 +87,7 @@ ActionParameterType: typing_extensions.TypeAlias = typing_extensions.Annotated[
         "OntologyStructType",
         core_models.StringType,
         core_models.DoubleType,
+        core_models.GeotimeSeriesReferenceType,
         core_models.IntegerType,
         core_models.GeoShapeType,
         core_models.LongType,
@@ -102,6 +103,7 @@ ActionParameterType: typing_extensions.TypeAlias = typing_extensions.Annotated[
         core_models.GeohashType,
         core_models.VectorType,
         core_models.DecimalType,
+        "OntologyInterfaceObjectSetType",
         "OntologyObjectType",
         core_models.TimestampType,
     ],
@@ -1738,6 +1740,7 @@ FullTextStringPredicateV2: typing_extensions.TypeAlias = typing_extensions.Annot
 class FunctionLogicRule(core.ModelBase):
     """FunctionLogicRule"""
 
+    function_api_name: typing.Optional[QueryApiName] = pydantic.Field(alias=str("functionApiName"), default=None)  # type: ignore[literal-required]
     function_rid: FunctionRid = pydantic.Field(alias=str("functionRid"))  # type: ignore[literal-required]
     function_version: FunctionVersion = pydantic.Field(alias=str("functionVersion"))  # type: ignore[literal-required]
     function_input_values: typing.Dict[FunctionParameterName, LogicRuleArgument] = pydantic.Field(alias=str("functionInputValues"))  # type: ignore[literal-required]
@@ -2806,7 +2809,7 @@ class LoadObjectSetRequestV2(core.ModelBase):
     default_load_level: typing.Optional[PropertyLoadLevel] = pydantic.Field(alias=str("defaultLoadLevel"), default=None)  # type: ignore[literal-required]
     load_ontology_defined_derived_properties: typing.Optional[bool] = pydantic.Field(alias=str("loadOntologyDefinedDerivedProperties"), default=None)  # type: ignore[literal-required]
     """
-    A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to true.
+    A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to false.
     Only applies when no explicit property selection (`select`/`selectV2`) is provided; when specific
     properties are selected, this flag has no effect and the selected properties are always returned.
 
@@ -2870,7 +2873,7 @@ class LoadObjectSetV2MultipleObjectTypesRequest(core.ModelBase):
     default_load_level: typing.Optional[PropertyLoadLevel] = pydantic.Field(alias=str("defaultLoadLevel"), default=None)  # type: ignore[literal-required]
     load_ontology_defined_derived_properties: typing.Optional[bool] = pydantic.Field(alias=str("loadOntologyDefinedDerivedProperties"), default=None)  # type: ignore[literal-required]
     """
-    A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to true.
+    A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to false.
     Only applies when no explicit property selection (`select`/`selectV2`) is provided; when specific
     properties are selected, this flag has no effect and the selected properties are always returned.
 
@@ -2952,7 +2955,7 @@ class LoadObjectSetV2ObjectsOrInterfacesRequest(core.ModelBase):
     default_load_level: typing.Optional[PropertyLoadLevel] = pydantic.Field(alias=str("defaultLoadLevel"), default=None)  # type: ignore[literal-required]
     load_ontology_defined_derived_properties: typing.Optional[bool] = pydantic.Field(alias=str("loadOntologyDefinedDerivedProperties"), default=None)  # type: ignore[literal-required]
     """
-    A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to true.
+    A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to false.
     Only applies when no explicit property selection (`select`/`selectV2`) is provided; when specific
     properties are selected, this flag has no effect and the selected properties are always returned.
 
@@ -4252,6 +4255,7 @@ OntologyDataType: typing_extensions.TypeAlias = typing_extensions.Annotated[
         "OntologyArrayType",
         "OntologyObjectSetType",
         core_models.BinaryType,
+        core_models.GeohashType,
         core_models.ShortType,
         core_models.DecimalType,
         "OntologyMapType",
@@ -4403,12 +4407,16 @@ OntologyTransactionId: typing_extensions.TypeAlias = str
 
 
 class OntologyV2(core.ModelBase):
-    """Metadata about an Ontology."""
+    """
+    Metadata about an Ontology. `defaultBranchOntologyVersion` is the latest version of the Ontology on its
+    default branch, even when the request targets a different branch.
+    """
 
     api_name: OntologyApiName = pydantic.Field(alias=str("apiName"))  # type: ignore[literal-required]
     display_name: core_models.DisplayName = pydantic.Field(alias=str("displayName"))  # type: ignore[literal-required]
     description: str
     rid: OntologyRid
+    default_branch_ontology_version: OntologyVersion = pydantic.Field(alias=str("defaultBranchOntologyVersion"))  # type: ignore[literal-required]
 
 
 class OntologyValueType(core.ModelBase):
@@ -4422,6 +4430,10 @@ class OntologyValueType(core.ModelBase):
     field_type: ValueTypeFieldType = pydantic.Field(alias=str("fieldType"))  # type: ignore[literal-required]
     version: str
     constraints: typing.List[ValueTypeConstraint]
+
+
+OntologyVersion: typing_extensions.TypeAlias = core.UUID
+"""OntologyVersion"""
 
 
 class OrActionTypesQueryV2(core.ModelBase):
@@ -5050,7 +5062,10 @@ QueryAggregationRangeSubType: typing_extensions.TypeAlias = typing_extensions.An
 
 
 class QueryAggregationRangeType(core.ModelBase):
-    """QueryAggregationRangeType"""
+    """
+    A range represented as an object with optional `startValue` (inclusive) and `endValue` (exclusive)
+    fields. Each bound has the type specified by `subType`. An absent bound is unbounded.
+    """
 
     sub_type: QueryAggregationRangeSubType = pydantic.Field(alias=str("subType"))  # type: ignore[literal-required]
     type: typing.Literal["range"] = "range"
@@ -5080,16 +5095,20 @@ QueryDataType: typing_extensions.TypeAlias = typing_extensions.Annotated[
         "OntologyInterfaceObjectType",
         "QueryStructType",
         core_models.StringType,
+        "QueryAggregationRangeType",
         core_models.IntegerType,
         "ThreeDimensionalAggregation",
         core_models.FloatType,
         core_models.LongType,
+        core_models.PrincipalDataType,
         core_models.UnsupportedType,
         core_models.AttachmentType,
         "QueryArrayType",
         "OntologyObjectSetType",
         "TwoDimensionalAggregation",
         "QueryTypeReferenceType",
+        "QueryVectorType",
+        core_models.GroupType,
         core_models.TimestampType,
         "QuerySetType",
         core_models.VoidType,
@@ -5098,9 +5117,12 @@ QueryDataType: typing_extensions.TypeAlias = typing_extensions.Annotated[
         "QueryUnionType",
         core_models.GeoShapeType,
         core_models.BooleanType,
+        core_models.MarkingType,
         core_models.MediaReferenceType,
         core_models.NullType,
+        core_models.BinaryType,
         "OntologyInterfaceObjectSetType",
+        core_models.UserType,
         "OntologyObjectType",
     ],
     pydantic.Field(discriminator="type"),
@@ -5181,6 +5203,16 @@ class QueryUnionType(core.ModelBase):
 
     union_types: typing.List[QueryDataType] = pydantic.Field(alias=str("unionTypes"))  # type: ignore[literal-required]
     type: typing.Literal["union"] = "union"
+
+
+class QueryVectorType(core.ModelBase):
+    """A fixed-size vector represented as a JSON array of numbers in query inputs and outputs."""
+
+    dimension: int
+    """The required number of elements in the vector."""
+
+    element_type: QueryVectorSubType = pydantic.Field(alias=str("elementType"))  # type: ignore[literal-required]
+    type: typing.Literal["vector"] = "vector"
 
 
 class RangeAllowedValues(core.ModelBase):
@@ -5627,7 +5659,7 @@ class SearchObjectsRequestV2(core.ModelBase):
     default_load_level: typing.Optional[PropertyLoadLevel] = pydantic.Field(alias=str("defaultLoadLevel"), default=None)  # type: ignore[literal-required]
     load_ontology_defined_derived_properties: typing.Optional[bool] = pydantic.Field(alias=str("loadOntologyDefinedDerivedProperties"), default=None)  # type: ignore[literal-required]
     """
-    A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to true.
+    A flag to load ontology-defined derived properties (OTDPs) in the response. Defaults to false.
     Only applies when no explicit property selection is provided; when specific properties are
     selected, this flag has no effect and the selected properties are always returned.
 
@@ -6772,6 +6804,10 @@ PolygonValue: typing_extensions.TypeAlias = geo_models.Polygon
 """PolygonValue"""
 
 
+QueryVectorSubType: typing_extensions.TypeAlias = core_models.DoubleType
+"""The type of each element of a query vector."""
+
+
 ReferenceValue: typing_extensions.TypeAlias = GeotimeSeriesValue
 """Resolved data values pointed to by a reference."""
 
@@ -7237,6 +7273,7 @@ __all__ = [
     "OntologyTransactionId",
     "OntologyV2",
     "OntologyValueType",
+    "OntologyVersion",
     "OrActionTypesQueryV2",
     "OrQueryV2",
     "OrderBy",
@@ -7315,6 +7352,8 @@ __all__ = [
     "QueryTypeReferenceType",
     "QueryTypeV2",
     "QueryUnionType",
+    "QueryVectorSubType",
+    "QueryVectorType",
     "RangeAllowedValues",
     "RangeConstraint",
     "RangesConstraint",

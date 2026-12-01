@@ -13,27 +13,24 @@
 #  limitations under the License.
 
 
-from typing import Awaitable
+from collections.abc import Awaitable
 from typing import Generic
-from typing import List
-from typing import Optional
 from typing import Protocol
-from typing import Tuple
 from typing import TypeVar
 
 T = TypeVar("T")
 
 
-class PageFunction(Generic[T], Protocol):
+class PageFunction(Protocol, Generic[T]):
     def __call__(
-        self, page_size: Optional[int], next_page_token: Optional[str]
-    ) -> Tuple[Optional[str], List[T]]: ...
+        self, page_size: int | None, next_page_token: str | None
+    ) -> tuple[str | None, list[T]]: ...
 
 
-class AsyncPageFunction(Generic[T], Protocol):
+class AsyncPageFunction(Protocol, Generic[T]):
     def __call__(
-        self, page_size: Optional[int], next_page_token: Optional[str]
-    ) -> Awaitable[Tuple[Optional[str], List[T]]]: ...
+        self, page_size: int | None, next_page_token: str | None
+    ) -> Awaitable[tuple[str | None, list[T]]]: ...
 
 
 class PageIterator(Generic[T]):
@@ -42,14 +39,14 @@ class PageIterator(Generic[T]):
     def __init__(
         self,
         paged_func: PageFunction[T],
-        page_size: Optional[int] = None,
-        page_token: Optional[str] = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> None:
-        self._page_size: Optional[int] = page_size
+        self._page_size: int | None = page_size
         self._paged_func: PageFunction[T] = paged_func
-        self._next_page_token: Optional[str] = page_token
+        self._next_page_token: str | None = page_token
         self._has_next = True
-        self._data: List[T] = []
+        self._data: list[T] = []
         self._get_data()
 
     @property
@@ -87,14 +84,14 @@ class AsyncPageIterator(Generic[T]):
     def __init__(
         self,
         paged_func: AsyncPageFunction[T],
-        page_size: Optional[int] = None,
-        page_token: Optional[str] = None,
+        page_size: int | None = None,
+        page_token: str | None = None,
     ) -> None:
-        self._page_size: Optional[int] = page_size
+        self._page_size: int | None = page_size
         self._paged_func: AsyncPageFunction[T] = paged_func
-        self._next_page_token: Optional[str] = page_token
+        self._next_page_token: str | None = page_token
         self._yielded_first = False
-        self._data: Optional[List[T]] = None
+        self._data: list[T] | None = None
 
     async def get_next_page_token(self):
         """

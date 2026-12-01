@@ -832,6 +832,7 @@ OntologyDataType: typing_extensions.TypeAlias = typing_extensions.Annotated[
         "OntologyArrayType",
         "OntologyObjectSetType",
         core_models.BinaryType,
+        core_models.GeohashType,
         core_models.ShortType,
         core_models.DecimalType,
         "OntologyMapType",
@@ -1158,7 +1159,10 @@ QueryAggregationRangeSubType: typing_extensions.TypeAlias = typing_extensions.An
 
 
 class QueryAggregationRangeType(core.ModelBase):
-    """QueryAggregationRangeType"""
+    """
+    A range represented as an object with optional `startValue` (inclusive) and `endValue` (exclusive)
+    fields. Each bound has the type specified by `subType`. An absent bound is unbounded.
+    """
 
     sub_type: QueryAggregationRangeSubType = pydantic.Field(alias=str("subType"))  # type: ignore[literal-required]
     type: typing.Literal["range"] = "range"
@@ -1188,16 +1192,20 @@ QueryDataType: typing_extensions.TypeAlias = typing_extensions.Annotated[
         "OntologyInterfaceObjectType",
         "QueryStructType",
         core_models.StringType,
+        "QueryAggregationRangeType",
         core_models.IntegerType,
         "ThreeDimensionalAggregation",
         core_models.FloatType,
         core_models.LongType,
+        core_models.PrincipalDataType,
         core_models.UnsupportedType,
         core_models.AttachmentType,
         "QueryArrayType",
         "OntologyObjectSetType",
         "TwoDimensionalAggregation",
         "QueryTypeReferenceType",
+        "QueryVectorType",
+        core_models.GroupType,
         core_models.TimestampType,
         "QuerySetType",
         core_models.VoidType,
@@ -1206,9 +1214,12 @@ QueryDataType: typing_extensions.TypeAlias = typing_extensions.Annotated[
         "QueryUnionType",
         core_models.GeoShapeType,
         core_models.BooleanType,
+        core_models.MarkingType,
         core_models.MediaReferenceType,
         core_models.NullType,
+        core_models.BinaryType,
         "OntologyInterfaceObjectSetType",
+        core_models.UserType,
         "OntologyObjectType",
     ],
     pydantic.Field(discriminator="type"),
@@ -1268,6 +1279,16 @@ class QueryUnionType(core.ModelBase):
 
     union_types: typing.List[QueryDataType] = pydantic.Field(alias=str("unionTypes"))  # type: ignore[literal-required]
     type: typing.Literal["union"] = "union"
+
+
+class QueryVectorType(core.ModelBase):
+    """A fixed-size vector represented as a JSON array of numbers in query inputs and outputs."""
+
+    dimension: int
+    """The required number of elements in the vector."""
+
+    element_type: QueryVectorSubType = pydantic.Field(alias=str("elementType"))  # type: ignore[literal-required]
+    type: typing.Literal["vector"] = "vector"
 
 
 class RangeConstraint(core.ModelBase):
@@ -1601,6 +1622,10 @@ ArrayEntryEvaluatedConstraint: typing_extensions.TypeAlias = StructEvaluatedCons
 """Evaluated constraints for entries of array parameters for which per-entry evaluation is supported."""
 
 
+QueryVectorSubType: typing_extensions.TypeAlias = core_models.DoubleType
+"""The type of each element of a query vector."""
+
+
 core.resolve_forward_references_in_module(__name__)
 
 __all__ = [
@@ -1748,6 +1773,8 @@ __all__ = [
     "QueryType",
     "QueryTypeReferenceType",
     "QueryUnionType",
+    "QueryVectorSubType",
+    "QueryVectorType",
     "RangeConstraint",
     "ReturnEditsMode",
     "SdkPackageName",

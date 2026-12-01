@@ -14,10 +14,8 @@
 
 
 import warnings
+from collections.abc import Hashable
 from typing import Any
-from typing import Dict
-from typing import Hashable
-from typing import Optional
 from typing import cast
 
 import pydantic
@@ -36,7 +34,7 @@ class ModelBase(pydantic.BaseModel):
     def __init__(self, **data) -> None:
         super().__init__(**data)
         self._hash_called = False
-        self._hash_value: Optional[int] = None
+        self._hash_value: int | None = None
 
     def __hash__(self) -> int:
         """
@@ -92,6 +90,6 @@ class ModelBase(pydantic.BaseModel):
 
         super().__setattr__(name, value)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         """Return the dictionary representation of the model using the field aliases."""
-        return cast(Dict[str, Any], self.model_dump(by_alias=True, exclude_none=True))
+        return cast(dict[str, Any], self.model_dump(by_alias=True, exclude_none=True))

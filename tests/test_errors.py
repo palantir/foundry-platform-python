@@ -13,7 +13,12 @@
 #  limitations under the License.
 
 
+import copy
+import json
+import pickle
 import warnings
+
+import pytest
 
 from foundry_sdk import PalantirRPCException
 from foundry_sdk._errors.utils import deserialize_error
@@ -46,6 +51,45 @@ def test_correctly_deserializes_error():
     assert error.name == "BranchNotFound"
     assert error.error_instance_id == "123"
     assert error.parameters == {"datasetRid": "ri.a.b.c.d", "branchId": "main"}
+    assert json.loads(str(error)) == {
+        "errorInstanceId": "123",
+        "errorName": "BranchNotFound",
+        "parameters": {"datasetRid": "ri.a.b.c.d", "branchId": "main"},
+    }
+
+
+def test_directly_constructed_error_includes_metadata_in_message():
+    error = BranchNotFound(
+        error_instance_id="123",
+        name="BranchNotFound",
+        parameters={"datasetRid": "ri.a.b.c.d", "branchId": "main"},
+    )
+
+    assert json.loads(str(error)) == {
+        "errorInstanceId": "123",
+        "errorName": "BranchNotFound",
+        "parameters": {"datasetRid": "ri.a.b.c.d", "branchId": "main"},
+    }
+
+
+@pytest.mark.parametrize(
+    "copy_error",
+    [copy.copy, copy.deepcopy, lambda error: pickle.loads(pickle.dumps(error))],
+    ids=["copy", "deepcopy", "pickle"],
+)
+def test_positional_error_preserves_metadata_when_copied(copy_error):
+    error = BranchNotFound(
+        "BranchNotFound", {"datasetRid": "ri.a.b.c.d", "branchId": "main"}, "123"
+    )
+
+    copied = copy_error(error)
+
+    assert isinstance(copied, BranchNotFound)
+    assert json.loads(str(copied)) == {
+        "errorInstanceId": "123",
+        "errorName": "BranchNotFound",
+        "parameters": {"datasetRid": "ri.a.b.c.d", "branchId": "main"},
+    }
 
 
 def test_falls_back_to_standard_if_parsing_fails():

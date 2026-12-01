@@ -1,6 +1,8 @@
 # QueryAggregationRangeType
 
-QueryAggregationRangeType
+A range represented as an object with optional `startValue` (inclusive) and `endValue` (exclusive)
+fields. Each bound has the type specified by `subType`. An absent bound is unbounded.
+
 
 ## Properties
 | Name | Type | Required | Description |

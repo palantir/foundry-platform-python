@@ -63,8 +63,8 @@ class PalantirQoSException(PalantirException):
         self,
         message: str,
         reason: str,
-        retry_hint: Optional[QoSRetryHint] = None,
-        due_to: Optional[QoSDueTo] = None,
+        retry_hint: QoSRetryHint | None = None,
+        due_to: QoSDueTo | None = None,
     ) -> None:
         super().__init__(message)
         self.reason = reason
@@ -72,8 +72,8 @@ class PalantirQoSException(PalantirException):
         self.due_to = due_to
 
     reason: str
-    retry_hint: Optional[QoSRetryHint]
-    due_to: Optional[QoSDueTo]
+    retry_hint: QoSRetryHint | None
+    due_to: QoSDueTo | None
 
 
 class RateLimitError(PalantirQoSException):

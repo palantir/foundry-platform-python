@@ -225,6 +225,24 @@ def test_admin_v2_user_provider_info_import():
     assert UserProviderInfoClient is not None
 
 
+def test_agents_v2_agent_definition_import():
+    from foundry_sdk.v2.agents.agent_definition import AgentDefinitionClient
+
+    assert AgentDefinitionClient is not None
+
+
+def test_agents_v2_agent_definition_version_import():
+    from foundry_sdk.v2.agents.agent_definition_version import AgentDefinitionVersionClient  # NOQA
+
+    assert AgentDefinitionVersionClient is not None
+
+
+def test_agents_v2_agent_session_import():
+    from foundry_sdk.v2.agents.agent_session import AgentSessionClient
+
+    assert AgentSessionClient is not None
+
+
 def test_aip_agents_v2_agent_import():
     from foundry_sdk.v2.aip_agents.agent import AgentClient
 
@@ -271,6 +289,12 @@ def test_checkpoints_v2_record_import():
     from foundry_sdk.v2.checkpoints.record import RecordClient
 
     assert RecordClient is not None
+
+
+def test_comments_v2_comment_import():
+    from foundry_sdk.v2.comments.comment import CommentClient
+
+    assert CommentClient is not None
 
 
 def test_connectivity_v2_connection_import():
@@ -493,6 +517,48 @@ def test_models_v2_model_version_import():
     from foundry_sdk.v2.models.model_version import ModelVersionClient
 
     assert ModelVersionClient is not None
+
+
+def test_notepad_v2_document_import():
+    from foundry_sdk.v2.notepad.document import DocumentClient
+
+    assert DocumentClient is not None
+
+
+def test_notepad_v2_export_job_import():
+    from foundry_sdk.v2.notepad.export_job import ExportJobClient
+
+    assert ExportJobClient is not None
+
+
+def test_notepad_v2_file_import():
+    from foundry_sdk.v2.notepad.file import FileClient
+
+    assert FileClient is not None
+
+
+def test_notepad_v2_generation_job_import():
+    from foundry_sdk.v2.notepad.generation_job import GenerationJobClient
+
+    assert GenerationJobClient is not None
+
+
+def test_notepad_v2_template_import():
+    from foundry_sdk.v2.notepad.template import TemplateClient
+
+    assert TemplateClient is not None
+
+
+def test_observability_v2_log_import():
+    from foundry_sdk.v2.observability.log import LogClient
+
+    assert LogClient is not None
+
+
+def test_observability_v2_resource_import():
+    from foundry_sdk.v2.observability.resource import ResourceClient
+
+    assert ResourceClient is not None
 
 
 def test_ontologies_v2_action_import():
@@ -775,6 +841,12 @@ def test_filesystem_v3_space_import():
     assert SpaceClient is not None
 
 
+def test_marketplace_v3_marketplace_import():
+    from foundry_sdk.v3.marketplace.marketplace import MarketplaceClient
+
+    assert MarketplaceClient is not None
+
+
 def test_marketplace_v3_marketplace_installation_import():
     from foundry_sdk.v3.marketplace.marketplace_installation import (
         MarketplaceInstallationClient,
@@ -805,6 +877,12 @@ def test_marketplace_v3_marketplace_installation_job_details_import():
     )  # NOQA
 
     assert MarketplaceInstallationJobDetailsClient is not None
+
+
+def test_marketplace_v3_marketplace_product_import():
+    from foundry_sdk.v3.marketplace.marketplace_product import MarketplaceProductClient
+
+    assert MarketplaceProductClient is not None
 
 
 def test_orchestrator_v3_process_execution_import():

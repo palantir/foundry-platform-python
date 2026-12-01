@@ -5,7 +5,7 @@ OntologyLiteralArray
 ## Properties
 | Name | Type | Required | Description |
 | ------------ | ------------- | ------------- | ------------- |
-**values** | List[OntologyLiteralJson] | Yes |  |
+**values** | List[OntologyLiteral] | Yes |  |
 **type** | Literal["array"] | Yes | None |
 
 

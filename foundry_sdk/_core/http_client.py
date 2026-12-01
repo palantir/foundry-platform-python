@@ -17,9 +17,6 @@ import functools
 import os
 import ssl
 import sys
-from typing import Optional
-from typing import Tuple
-from typing import Union
 
 import httpcore
 import httpx
@@ -50,7 +47,7 @@ def type_safe_cache(func: AnyCallableT) -> AnyCallableT:
     return functools.cache(func)  # type: ignore
 
 
-def _prepare_transport_data(verify: Union[bool, str], proxy_url: Optional[str]):
+def _prepare_transport_data(verify: bool | str, proxy_url: str | None):
     # If verify is a string, we need to create an SSL context ourself
     # since httpx has deprecated strings as inputs
     # This logic to check whether the path is a file or directory is
@@ -64,7 +61,7 @@ def _prepare_transport_data(verify: Union[bool, str], proxy_url: Optional[str]):
     else:
         ssl_context = httpx.create_ssl_context(verify=verify)
 
-    proxy: Optional[httpx.Proxy] = None
+    proxy: httpx.Proxy | None = None
     if proxy_url is not None:
         if not proxy_url.startswith(("http://", "https://")):
             raise ValueError(f"Proxy URL must start with http:// or https://: {proxy_url}")
@@ -80,15 +77,13 @@ def _prepare_transport_data(verify: Union[bool, str], proxy_url: Optional[str]):
 
 
 @type_safe_cache
-def _get_transport(verify: Union[bool, str], proxy_url: Optional[str]) -> httpx.BaseTransport:
+def _get_transport(verify: bool | str, proxy_url: str | None) -> httpx.BaseTransport:
     ssl_context, proxy = _prepare_transport_data(verify, proxy_url)
     return httpx.HTTPTransport(verify=ssl_context, proxy=proxy)
 
 
 @type_safe_cache
-def _get_async_transport(
-    verify: Union[bool, str], proxy_url: Optional[str]
-) -> httpx.AsyncBaseTransport:
+def _get_async_transport(verify: bool | str, proxy_url: str | None) -> httpx.AsyncBaseTransport:
     ssl_context, proxy = _prepare_transport_data(verify, proxy_url)
     transport = httpx.AsyncHTTPTransport(verify=ssl_context, proxy=proxy)
 
@@ -106,8 +101,8 @@ def _get_async_transport(
 
 
 def _prepare_client_data(
-    config: Optional[Config],
-) -> Tuple[Config, Union[bool, str], dict]:
+    config: Config | None,
+) -> tuple[Config, bool | str, dict]:
     """Prepare common data for HttpClient and AsyncHttpClient."""
     config = config or Config()
     verify = config.verify
@@ -160,7 +155,7 @@ def _prepare_client_data(
 
 
 class HttpClient(httpx.Client):
-    def __init__(self, config: Optional[Config] = None):
+    def __init__(self, config: Config | None = None):
         config, verify, headers = _prepare_client_data(config)
 
         # Expose this for testing, otherwise it is hard to access
@@ -184,7 +179,7 @@ class HttpClient(httpx.Client):
 
 
 class AsyncHttpClient(httpx.AsyncClient):
-    def __init__(self, config: Optional[Config] = None):
+    def __init__(self, config: Config | None = None):
         config, verify, headers = _prepare_client_data(config)
 
         # Expose this for testing, otherwise it is hard to access
