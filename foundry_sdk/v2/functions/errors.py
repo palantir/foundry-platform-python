@@ -20,6 +20,7 @@ import typing_extensions
 
 from foundry_sdk import _errors as errors
 from foundry_sdk.v2.functions import models as functions_models
+from foundry_sdk.v2.ontologies import models as ontologies_models
 
 
 class AsyncConsistentSnapshotErrorParameters(typing_extensions.TypedDict):
@@ -183,6 +184,19 @@ class AsyncQueryTimeExceededLimitParameters(typing_extensions.TypedDict):
 class AsyncQueryTimeExceededLimit(errors.BadRequestError):
     name: typing.Literal["AsyncQueryTimeExceededLimit"]
     parameters: AsyncQueryTimeExceededLimitParameters
+    error_instance_id: str
+
+
+class BranchNotSupportedWithMarketplaceQueryParameters(typing_extensions.TypedDict):
+    """The branch parameter is not supported when executing an entity-remapped Marketplace query."""
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+
+@dataclass
+class BranchNotSupportedWithMarketplaceQuery(errors.BadRequestError):
+    name: typing.Literal["BranchNotSupportedWithMarketplaceQuery"]
+    parameters: BranchNotSupportedWithMarketplaceQueryParameters
     error_instance_id: str
 
 
@@ -412,6 +426,39 @@ class InvalidVersionResolutionParametersParameters(typing_extensions.TypedDict):
 class InvalidVersionResolutionParameters(errors.BadRequestError):
     name: typing.Literal["InvalidVersionResolutionParameters"]
     parameters: InvalidVersionResolutionParametersParameters
+    error_instance_id: str
+
+
+class MarketplaceSdkInstallationNotFoundParameters(typing_extensions.TypedDict):
+    """The Marketplace SDK installation could not be found or the caller does not have access to it."""
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    sdkPackageRid: ontologies_models.SdkPackageRid
+    sdkVersion: ontologies_models.SdkVersion
+
+
+@dataclass
+class MarketplaceSdkInstallationNotFound(errors.NotFoundError):
+    name: typing.Literal["MarketplaceSdkInstallationNotFound"]
+    parameters: MarketplaceSdkInstallationNotFoundParameters
+    error_instance_id: str
+
+
+class MarketplaceSdkQueryMappingNotFoundParameters(typing_extensions.TypedDict):
+    """The query could not be mapped to the Marketplace SDK installation."""
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    queryApiName: functions_models.QueryApiName
+    sdkPackageRid: ontologies_models.SdkPackageRid
+    sdkVersion: ontologies_models.SdkVersion
+
+
+@dataclass
+class MarketplaceSdkQueryMappingNotFound(errors.NotFoundError):
+    name: typing.Literal["MarketplaceSdkQueryMappingNotFound"]
+    parameters: MarketplaceSdkQueryMappingNotFoundParameters
     error_instance_id: str
 
 
@@ -661,6 +708,7 @@ __all__ = [
     "AsyncQueryMemoryExceededLimit",
     "AsyncQueryRuntimeError",
     "AsyncQueryTimeExceededLimit",
+    "BranchNotSupportedWithMarketplaceQuery",
     "CancelExecutionNotSupported",
     "CancelExecutionPermissionDenied",
     "ConsistentSnapshotError",
@@ -675,6 +723,8 @@ __all__ = [
     "InvalidQueryOutputValue",
     "InvalidQueryParameterValue",
     "InvalidVersionResolutionParameters",
+    "MarketplaceSdkInstallationNotFound",
+    "MarketplaceSdkQueryMappingNotFound",
     "MissingParameter",
     "QueryCanceled",
     "QueryDeploymentNotAvailable",

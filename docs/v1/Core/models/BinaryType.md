@@ -1,6 +1,6 @@
 # BinaryType
 
-BinaryType
+Binary data represented as a base64-encoded string.
 
 ## Properties
 | Name | Type | Required | Description |

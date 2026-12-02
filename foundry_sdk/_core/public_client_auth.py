@@ -13,9 +13,6 @@
 #  limitations under the License.
 
 
-from typing import List
-from typing import Optional
-
 from foundry_sdk._core.config import Config
 from foundry_sdk._core.oauth_utils import AuthorizeRequest
 from foundry_sdk._core.oauth_utils import OAuth
@@ -40,15 +37,15 @@ class PublicClientAuth(OAuth):
         self,
         client_id: str,
         redirect_url: str,
-        hostname: Optional[str] = None,
-        scopes: Optional[List[str]] = None,
+        hostname: str | None = None,
+        scopes: list[str] | None = None,
         should_refresh: bool = True,
         *,
-        config: Optional[Config] = None,
+        config: Config | None = None,
     ) -> None:
         self._client_id = client_id
         self._redirect_url = redirect_url
-        self._auth_request: Optional[AuthorizeRequest] = None
+        self._auth_request: AuthorizeRequest | None = None
         self._server_oauth_flow_provider = PublicClientOAuthFlowProvider(
             client_id=client_id,
             redirect_url=redirect_url,
@@ -57,7 +54,7 @@ class PublicClientAuth(OAuth):
         super().__init__(hostname=hostname, should_refresh=should_refresh, config=config)
 
     @property
-    def scopes(self) -> List[str]:
+    def scopes(self) -> list[str]:
         return self._server_oauth_flow_provider.scopes or []
 
     def get_token(self) -> OAuthToken:

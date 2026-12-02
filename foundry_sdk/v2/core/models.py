@@ -47,7 +47,7 @@ Attribution: typing_extensions.TypeAlias = str
 
 
 class BinaryType(core.ModelBase):
-    """BinaryType"""
+    """Binary data represented as a base64-encoded string."""
 
     type: typing.Literal["binary"] = "binary"
 
@@ -485,6 +485,12 @@ GroupRid: typing_extensions.TypeAlias = core.RID
 """The unique resource identifier (RID) of a multipass group."""
 
 
+class GroupType(core.ModelBase):
+    """A group identifier represented as a string."""
+
+    type: typing.Literal["group"] = "group"
+
+
 IncludeComputeUsage: typing_extensions.TypeAlias = bool
 """
 Indicates whether the response should include compute usage details for the request. This feature is currently
@@ -519,6 +525,10 @@ LmsEmbeddingModelValue: typing_extensions.TypeAlias = typing.Literal[
     "BGE_BASE_EN_V1_5",
 ]
 """LmsEmbeddingModelValue"""
+
+
+Locale: typing_extensions.TypeAlias = str
+"""A string representation of a BCP 47 language tag (java.util.Locale.toLanguageTag)"""
 
 
 class LongType(core.ModelBase):
@@ -675,6 +685,16 @@ and use it to populate the `pageToken` field of the next request.
 
 PreviewMode: typing_extensions.TypeAlias = bool
 """Enables the use of preview functionality."""
+
+
+class PrincipalDataType(core.ModelBase):
+    """
+    A user or group represented as an object with `type` and `id` fields.
+    The `type` is `user` or `group`, and `id` is the corresponding identifier string.
+    For example, `{"type": "user", "id": "00000000-0000-0000-0000-000000000001"}`.
+    """
+
+    type: typing.Literal["principal"] = "principal"
 
 
 PrincipalId: typing_extensions.TypeAlias = core.UUID
@@ -900,6 +920,12 @@ UserStatus: typing_extensions.TypeAlias = typing.Literal["ACTIVE", "DELETED"]
 """Present status of user."""
 
 
+class UserType(core.ModelBase):
+    """A user identifier represented as a string."""
+
+    type: typing.Literal["user"] = "user"
+
+
 class VectorSimilarityFunction(core.ModelBase):
     """
     The vector similarity function to support approximate nearest neighbors search. Will result in an index
@@ -1031,11 +1057,13 @@ __all__ = [
     "GroupId",
     "GroupName",
     "GroupRid",
+    "GroupType",
     "IncludeComputeUsage",
     "IntegerType",
     "JobRid",
     "LmsEmbeddingModel",
     "LmsEmbeddingModelValue",
+    "Locale",
     "LongType",
     "MapFieldType",
     "MarkingId",
@@ -1061,6 +1089,7 @@ __all__ = [
     "PageSize",
     "PageToken",
     "PreviewMode",
+    "PrincipalDataType",
     "PrincipalId",
     "PrincipalType",
     "Realm",
@@ -1096,6 +1125,7 @@ __all__ = [
     "UpdatedTime",
     "UserId",
     "UserStatus",
+    "UserType",
     "VectorSimilarityFunction",
     "VectorSimilarityFunctionValue",
     "VectorType",

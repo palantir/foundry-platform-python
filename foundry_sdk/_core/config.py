@@ -15,10 +15,7 @@
 
 from dataclasses import dataclass
 from typing import Any
-from typing import Dict
 from typing import Literal
-from typing import Optional
-from typing import Union
 
 
 @dataclass
@@ -27,37 +24,37 @@ class Config:
     Configuration for the HTTP session.
     """
 
-    default_headers: Optional[Dict[str, str]] = None
+    default_headers: dict[str, str] | None = None
     """HTTP headers to include with all requests."""
 
-    proxies: Optional[Dict[Literal["http", "https"], str]] = None
+    proxies: dict[Literal["http", "https"], str] | None = None
     """Proxies to use for HTTP and HTTPS requests."""
 
-    timeout: Optional[Union[int, float]] = None
+    timeout: int | float | None = None
     """The default timeout for all requests in seconds."""
 
-    verify: Union[bool, str] = True
+    verify: bool | str = True
     """
     SSL verification, can be a boolean or a path to a CA bundle. When using an HTTPS proxy,
     connection this value will be passed to the proxy's SSL context as well.
     """
 
-    default_params: Optional[Dict[str, Any]] = None
+    default_params: dict[str, Any] | None = None
     """URL query parameters to include with all requests."""
 
     scheme: Literal["http", "https"] = "https"
     """URL scheme to use ('http' or 'https'). Defaults to 'https'."""
 
-    max_retries: Optional[int] = None
+    max_retries: int | None = None
     """
     The maximum number of times a failed request is retried.
     If no value is provided, it defaults to 4.
     """
 
-    propagate_qos: Optional[Literal["AUTOMATIC_RETRY", "PROPAGATE_429_AND_503_TO_CALLER"]] = None
+    propagate_qos: Literal["AUTOMATIC_RETRY", "PROPAGATE_429_AND_503_TO_CALLER"] | None = None
     """Indicates whether 429 and 503 status codes should be propagated as exceptions or retried."""
 
-    backoff_slot_size_ms: Optional[int] = None
+    backoff_slot_size_ms: int | None = None
     """
     The size of one backoff time slot in milliseconds for call retries. For example,
     an exponential backoff retry algorithm may choose a backoff time in [0, backoffSlotSize * 2^c]

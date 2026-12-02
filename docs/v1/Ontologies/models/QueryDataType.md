@@ -14,16 +14,20 @@ DateType | date
 OntologyInterfaceObjectType | interfaceObject
 QueryStructType | struct
 StringType | string
+QueryAggregationRangeType | range
 IntegerType | integer
 ThreeDimensionalAggregation | threeDimensionalAggregation
 FloatType | float
 LongType | long
+PrincipalDataType | principal
 UnsupportedType | unsupported
 AttachmentType | attachment
 QueryArrayType | array
 OntologyObjectSetType | objectSet
 TwoDimensionalAggregation | twoDimensionalAggregation
 QueryTypeReferenceType | typeReference
+QueryVectorType | vector
+GroupType | group
 TimestampType | timestamp
 QuerySetType | set
 VoidType | void
@@ -32,9 +36,12 @@ DoubleType | double
 QueryUnionType | union
 GeoShapeType | geoshape
 BooleanType | boolean
+MarkingType | marking
 MediaReferenceType | mediaReference
 NullType | null
+BinaryType | binary
 OntologyInterfaceObjectSetType | interfaceObjectSet
+UserType | user
 OntologyObjectType | object
 
 

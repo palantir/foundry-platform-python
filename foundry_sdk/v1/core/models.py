@@ -40,7 +40,7 @@ Attribution: typing_extensions.TypeAlias = str
 
 
 class BinaryType(core.ModelBase):
-    """BinaryType"""
+    """Binary data represented as a base64-encoded string."""
 
     type: typing.Literal["binary"] = "binary"
 
@@ -147,6 +147,18 @@ class GeoShapeType(core.ModelBase):
     type: typing.Literal["geoshape"] = "geoshape"
 
 
+class GeohashType(core.ModelBase):
+    """GeohashType"""
+
+    type: typing.Literal["geohash"] = "geohash"
+
+
+class GroupType(core.ModelBase):
+    """A group identifier represented as a string."""
+
+    type: typing.Literal["group"] = "group"
+
+
 class IntegerType(core.ModelBase):
     """IntegerType"""
 
@@ -213,6 +225,16 @@ PreviewMode: typing_extensions.TypeAlias = bool
 """Enables the use of preview functionality."""
 
 
+class PrincipalDataType(core.ModelBase):
+    """
+    A user or group represented as an object with `type` and `id` fields.
+    The `type` is `user` or `group`, and `id` is the corresponding identifier string.
+    For example, `{"type": "user", "id": "00000000-0000-0000-0000-000000000001"}`.
+    """
+
+    type: typing.Literal["principal"] = "principal"
+
+
 ReleaseStatus: typing_extensions.TypeAlias = typing.Literal[
     "ACTIVE", "ENDORSED", "EXPERIMENTAL", "DEPRECATED"
 ]
@@ -273,6 +295,12 @@ UnsupportedTypeParamValue: typing_extensions.TypeAlias = str
 """UnsupportedTypeParamValue"""
 
 
+class UserType(core.ModelBase):
+    """A user identifier represented as a string."""
+
+    type: typing.Literal["user"] = "user"
+
+
 class VoidType(core.ModelBase):
     """VoidType"""
 
@@ -302,6 +330,8 @@ __all__ = [
     "FolderRid",
     "FoundryBranch",
     "GeoShapeType",
+    "GeohashType",
+    "GroupType",
     "IntegerType",
     "LongType",
     "MarkingType",
@@ -313,6 +343,7 @@ __all__ = [
     "PageSize",
     "PageToken",
     "PreviewMode",
+    "PrincipalDataType",
     "ReleaseStatus",
     "ShortType",
     "SizeBytes",
@@ -325,5 +356,6 @@ __all__ = [
     "UnsupportedType",
     "UnsupportedTypeParamKey",
     "UnsupportedTypeParamValue",
+    "UserType",
     "VoidType",
 ]

@@ -21,25 +21,23 @@ import json
 import re
 from abc import ABC
 from abc import abstractmethod
+from collections.abc import AsyncIterator
+from collections.abc import Awaitable
+from collections.abc import Callable
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import datetime
 from datetime import timezone
 from inspect import isclass
 from random import Random
 from random import SystemRandom
+from types import TracebackType
+from types import UnionType
 from typing import TYPE_CHECKING
+from typing import Annotated
 from typing import Any
-from typing import AsyncIterator
-from typing import Awaitable
-from typing import Callable
-from typing import Dict
 from typing import Generic
-from typing import Iterator
-from typing import List
 from typing import Literal
-from typing import Optional
-from typing import Tuple
-from typing import Type
 from typing import TypeVar
 from typing import Union
 from typing import cast
@@ -50,7 +48,6 @@ from urllib.parse import quote
 import httpx
 import pydantic
 from retrying import retry  # type: ignore
-from typing_extensions import Annotated
 from typing_extensions import NotRequired
 from typing_extensions import ParamSpec
 from typing_extensions import TypedDict
@@ -95,7 +92,7 @@ if TYPE_CHECKING:
     from foundry_sdk._core.sse import AsyncSseContextManager
     from foundry_sdk._core.sse import SseContextManager
 
-QueryParameters = Dict[str, Union[Any, List[Any]]]
+QueryParameters = dict[str, Any | list[Any]]
 
 
 @contextlib.contextmanager
@@ -177,7 +174,7 @@ def with_sse_response(
     # See explanation in "with_raw_response" for why we need to the "response_type" parameter
     response_type: Callable[[R], None],
     func: Callable[AnyParameters, Any],
-) -> Callable[AnyParameters, "SseContextManager[R]"]:
+) -> Callable[AnyParameters, SseContextManager[R]]:
     return cast(
         "Callable[AnyParameters, SseContextManager[R]]",
         functools.partial(func, _sdk_internal={"response_mode": "SSE"}),  # type: ignore
@@ -188,7 +185,7 @@ def async_with_sse_response(
     # See explanation in "with_raw_response" for why we need to the "response_type" parameter
     response_type: Callable[[R], None],
     func: Callable[AnyParameters, Any],
-) -> Callable[AnyParameters, "AsyncSseContextManager[R]"]:
+) -> Callable[AnyParameters, AsyncSseContextManager[R]]:
     return cast(
         "Callable[AnyParameters, AsyncSseContextManager[R]]",
         functools.partial(func, _sdk_internal={"response_mode": "SSE"}),  # type: ignore
@@ -210,8 +207,8 @@ _STREAMED_RESPONSE_MODES = ("STREAMING", "SSE")
 SdkInternal = TypedDict("SdkInternal", {"response_mode": NotRequired[ResponseMode]})
 
 
-BaseValueType = Union[Any, Type[bytes], Type[pydantic.BaseModel], None]
-ValueType = Union[BaseValueType, Annotated[Any, Any]]
+BaseValueType = Any | type[bytes] | type[pydantic.BaseModel] | None
+ValueType = BaseValueType | Annotated[Any, Any]
 
 
 def _get_annotated_origin(_type: ValueType) -> ValueType:
@@ -223,9 +220,9 @@ def _get_annotated_origin(_type: ValueType) -> ValueType:
     return _type
 
 
-def _get_is_optional(_type: ValueType) -> Tuple[bool, ValueType]:
+def _get_is_optional(_type: ValueType) -> tuple[bool, ValueType]:
     """Get the underlying type from an Annotated type"""
-    if get_origin(_type) is Union:
+    if get_origin(_type) in (Union, UnionType):
         args = get_args(_type)
         if len(args) == 2 and type(None) in args:
             return True, _get_annotated_origin(args[0] if args[1] is type(None) else args[1])
@@ -267,19 +264,19 @@ class RequestInfo:
     resource_path: str
     response_type: ValueType
     query_params: QueryParameters
-    path_params: Dict[str, Any]
-    header_params: Dict[str, Any]
+    path_params: dict[str, Any]
+    header_params: dict[str, Any]
     body: Any
-    request_timeout: Optional[int]
-    throwable_errors: Dict[str, Type[PalantirRPCException]]
-    response_mode: Optional[ResponseMode] = None
+    request_timeout: int | None
+    throwable_errors: dict[str, type[PalantirRPCException]]
+    response_mode: ResponseMode | None = None
     endpoint_type: EndpointType = EndpointType.GENERIC
 
     def update(
         self,
-        query_params: Optional[Dict[str, Any]] = None,
-        header_params: Optional[Dict[str, Any]] = None,
-        response_mode: Optional[ResponseMode] = None,
+        query_params: dict[str, Any] | None = None,
+        header_params: dict[str, Any] | None = None,
+        response_mode: ResponseMode | None = None,
     ):
         return RequestInfo(
             method=self.method,
@@ -301,25 +298,25 @@ class RequestInfo:
         method: str,
         resource_path: str,
         response_type: ValueType = None,
-        query_params: QueryParameters = {},
-        path_params: Dict[str, Any] = {},
-        header_params: Dict[str, Any] = {},
+        query_params: QueryParameters | None = None,
+        path_params: dict[str, Any] | None = None,
+        header_params: dict[str, Any] | None = None,
         body: Any = None,
-        request_timeout: Optional[int] = None,
-        throwable_errors: Dict[str, Type[PalantirRPCException]] = {},
-        response_mode: Optional[ResponseMode] = None,
+        request_timeout: int | None = None,
+        throwable_errors: dict[str, type[PalantirRPCException]] | None = None,
+        response_mode: ResponseMode | None = None,
         endpoint_type: EndpointType = EndpointType.GENERIC,
     ):
         return cls(
             method=method,
             resource_path=resource_path,
             response_type=response_type,
-            query_params=query_params,
-            path_params=path_params,
-            header_params=header_params,
+            query_params=query_params if query_params is not None else {},
+            path_params=path_params if path_params is not None else {},
+            header_params=header_params if header_params is not None else {},
             body=body,
             request_timeout=request_timeout,
-            throwable_errors=throwable_errors,
+            throwable_errors=throwable_errors if throwable_errors is not None else {},
             response_mode=response_mode,
             endpoint_type=endpoint_type,
         )
@@ -369,7 +366,7 @@ class BaseApiResponse(Generic[T]):
         return cast(T, _decode_value(self._request_info.response_type, self.json()))
 
 
-class ApiResponse(Generic[T], BaseApiResponse[T]):
+class ApiResponse(BaseApiResponse[T], Generic[T]):
     def close(self):
         """Close the response and release the connection. Automatically called if the response
         body is read to completion.
@@ -377,7 +374,7 @@ class ApiResponse(Generic[T], BaseApiResponse[T]):
         self._response.close()
 
 
-class AsyncApiResponse(Generic[T], BaseApiResponse[T]):
+class AsyncApiResponse(BaseApiResponse[T], Generic[T]):
     async def aclose(self):
         """Close the response and release the connection. Automatically called if the response
         body is read to completion.
@@ -385,27 +382,26 @@ class AsyncApiResponse(Generic[T], BaseApiResponse[T]):
         await self._response.aclose()
 
 
-class StreamedApiResponse(Generic[T], ApiResponse[T]):
+class StreamedApiResponse(ApiResponse[T], Generic[T]):
     def __init__(self, request_info: RequestInfo, response: httpx.Response):
         super().__init__(request_info, response)
 
-    def iter_bytes(self, chunk_size: Optional[int] = None) -> Iterator[bytes]:
+    def iter_bytes(self, chunk_size: int | None = None) -> Iterator[bytes]:
         """
         :param chunk_size: The number of bytes that should be read into memory for each chunk. If set to None, the data will become available as it arrives in whatever size is sent from the host.
         :type chunk_size: Optional[int]
         """
         try:
-            for raw_bytes in self._response.iter_bytes(chunk_size=chunk_size):
-                yield raw_bytes
+            yield from self._response.iter_bytes(chunk_size=chunk_size)
         except httpx.StreamConsumed as e:
             raise StreamConsumedError(str(e)) from e
 
 
-class AsyncStreamedApiResponse(Generic[T], AsyncApiResponse[T]):
+class AsyncStreamedApiResponse(AsyncApiResponse[T], Generic[T]):
     def __init__(self, request_info: RequestInfo, response: httpx.Response):
         super().__init__(request_info, response)
 
-    async def aiter_bytes(self, chunk_size: Optional[int] = None) -> AsyncIterator[bytes]:
+    async def aiter_bytes(self, chunk_size: int | None = None) -> AsyncIterator[bytes]:
         """
         :param chunk_size: The number of bytes that should be read into memory for each chunk. If set to None, the data will become available as it arrives in whatever size is sent from the host.
         :type chunk_size: Optional[int]
@@ -427,9 +423,9 @@ class StreamingContextManager(Generic[T]):
 
     def __exit__(
         self,
-        exc_type: Optional[Type[BaseException]],
-        exc_value: Optional[BaseException],
-        traceback: Optional[Any],
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
     ) -> None:
         self._response.close()
 
@@ -438,7 +434,7 @@ class AsyncStreamingContextManager(Generic[T]):
     def __init__(self, request_info: RequestInfo, response: Awaitable[AsyncApiResponse]):
         self._request_info = request_info
         self._awaitable_response = response
-        self._response: Optional[AsyncApiResponse] = None
+        self._response: AsyncApiResponse | None = None
 
     async def __aenter__(self) -> AsyncStreamedApiResponse[T]:
         self._response = await self._awaitable_response
@@ -446,9 +442,9 @@ class AsyncStreamingContextManager(Generic[T]):
 
     async def __aexit__(
         self,
-        exc_type: Optional[Type[BaseException]],
-        exc_value: Optional[BaseException],
-        traceback: Optional[Any],
+        exc_type: type[BaseException] | None,
+        exc_value: BaseException | None,
+        traceback: TracebackType | None,
     ) -> None:
         if self._response is not None:
             await self._response.aclose()
@@ -466,8 +462,8 @@ class BaseApiClient:
     def __init__(
         self,
         auth: Auth,
-        hostname: Union[str, HostnameSupplier],
-        config: Optional[Config] = None,
+        hostname: str | HostnameSupplier,
+        config: Config | None = None,
     ):
         if isinstance(auth, str):
             # This is a common error so we have a special error message
@@ -503,7 +499,7 @@ class BaseApiClient:
         )
 
     def _process_query_parameters(self, query_params: QueryParameters):
-        result: List[Tuple[str, Any]] = []
+        result: list[tuple[str, Any]] = []
 
         for key, value in query_params.items():
             if value is None:
@@ -531,7 +527,7 @@ class BaseApiClient:
         base_url = self._hostname_supplier.get_endpoint(request_info.endpoint_type)
         return f"{base_url}{resource_path}"
 
-    def _create_headers(self, request_info: RequestInfo, token: Token) -> Dict[str, Any]:
+    def _create_headers(self, request_info: RequestInfo, token: Token) -> dict[str, Any]:
         return {
             "Authorization": "Bearer " + token.access_token,
             # Passing in None leads to this
@@ -614,7 +610,7 @@ class BaseApiClient:
                 return o.astimezone(timezone.utc).isoformat()
             return super().default(o)
 
-    def _serialize(self, value: Any) -> Optional[bytes]:
+    def _serialize(self, value: Any) -> bytes | None:
         """
         Serialize the data passed in to JSON bytes.
 
@@ -648,7 +644,7 @@ class ApiMiddleware(ABC):
 
 
 def apply_middleware(
-    middleware: List[ApiMiddleware],
+    middleware: list[ApiMiddleware],
     next_call: Callable[[RequestInfo], Any],
 ) -> Callable[[RequestInfo], Any]:
     return functools.reduce(
@@ -663,12 +659,10 @@ class RetryingMiddleware(ApiMiddleware):
 
     def __init__(
         self,
-        max_retries: Optional[int] = None,
-        propagate_qos: Optional[
-            Literal["AUTOMATIC_RETRY", "PROPAGATE_429_AND_503_TO_CALLER"]
-        ] = None,
-        backoff_slot_size_ms: Optional[int] = None,
-        random: Optional[Random] = None,
+        max_retries: int | None = None,
+        propagate_qos: Literal["AUTOMATIC_RETRY", "PROPAGATE_429_AND_503_TO_CALLER"] | None = None,
+        backoff_slot_size_ms: int | None = None,
+        random: Random | None = None,
     ):
         self._max_retries = max_retries or 4
         self._propagate_qos = propagate_qos or "AUTOMATIC_RETRY"
@@ -697,9 +691,10 @@ class RetryingMiddleware(ApiMiddleware):
         Retry behavior matches dialogue client:
         https://github.com/palantir/dialogue/blob/ae875833ad3b6e7a1d6786b77a853a114f73ffee/dialogue-core/src/main/java/com/palantir/dialogue/core/RetryingChannel.java#L383
         """
-        if self._propagate_qos == "AUTOMATIC_RETRY":
-            if isinstance(exception, (RateLimitError, ServiceUnavailable)):
-                return exception.retry_hint != QoSRetryHint.DO_NOT_RETRY
+        if self._propagate_qos == "AUTOMATIC_RETRY" and isinstance(
+            exception, (RateLimitError, ServiceUnavailable)
+        ):
+            return exception.retry_hint != QoSRetryHint.DO_NOT_RETRY
         return False
 
     def _get_backoff_ms(
@@ -720,12 +715,12 @@ class ApiClient(BaseApiClient):
     def __init__(
         self,
         auth: Auth,
-        hostname: Union[str, HostnameSupplier],
-        config: Optional[Config] = None,
+        hostname: str | HostnameSupplier,
+        config: Config | None = None,
     ):
         super().__init__(auth, hostname, config)
         self._session = HttpClient(config)
-        self._middleware: List[ApiMiddleware] = [
+        self._middleware: list[ApiMiddleware] = [
             RetryingMiddleware(
                 max_retries=config.max_retries if config else None,
                 propagate_qos=config.propagate_qos if config else None,
@@ -743,12 +738,12 @@ class ApiClient(BaseApiClient):
 
         if response_mode == "ITERATOR":
             # Extract the initial page_token from query_params if provided by the user
-            initial_page_token = cast(Optional[str], request_info.query_params.get("pageToken"))
+            initial_page_token = cast(str | None, request_info.query_params.get("pageToken"))
 
             def fetch_page(
-                page_size: Optional[int],
-                next_page_token: Optional[str],
-            ) -> Tuple[Optional[str], List[Any]]:
+                page_size: int | None,
+                next_page_token: str | None,
+            ) -> tuple[str | None, list[Any]]:
                 result = self.call_api(
                     request_info.update(
                         # pageSize will already be present in the query params dictionary
@@ -824,12 +819,12 @@ class AsyncApiClient(BaseApiClient):
     def __init__(
         self,
         auth: Auth,
-        hostname: Union[str, HostnameSupplier],
-        config: Optional[Config] = None,
+        hostname: str | HostnameSupplier,
+        config: Config | None = None,
     ):
         super().__init__(auth, hostname, config)
         self._client = AsyncHttpClient(config)
-        self._middleware: List[ApiMiddleware] = [
+        self._middleware: list[ApiMiddleware] = [
             RetryingMiddleware(
                 max_retries=config.max_retries if config else None,
                 propagate_qos=config.propagate_qos if config else None,
@@ -847,12 +842,12 @@ class AsyncApiClient(BaseApiClient):
 
         if response_mode == "ITERATOR":
             # Extract the initial page_token from query_params if provided by the user
-            initial_page_token = cast(Optional[str], request_info.query_params.get("pageToken"))
+            initial_page_token = cast(str | None, request_info.query_params.get("pageToken"))
 
             async def fetch_page(
-                page_size: Optional[int],
-                next_page_token: Optional[str],
-            ) -> Tuple[Optional[str], List[Any]]:
+                page_size: int | None,
+                next_page_token: str | None,
+            ) -> tuple[str | None, list[Any]]:
                 response = await self._async_call_api(
                     request_info.update(
                         # pageSize will already be present in the query params dictionary

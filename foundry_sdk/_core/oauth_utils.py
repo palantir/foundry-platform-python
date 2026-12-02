@@ -16,6 +16,7 @@
 import base64
 import contextlib
 import hashlib
+import logging
 import secrets
 import string
 import threading
@@ -23,12 +24,9 @@ import time
 import warnings
 from abc import ABC
 from abc import abstractmethod
+from collections.abc import Callable
+from collections.abc import Iterator
 from typing import Any
-from typing import Callable
-from typing import Dict
-from typing import Iterator
-from typing import List
-from typing import Optional
 from typing import TypeVar
 from urllib.parse import urlencode
 
@@ -44,6 +42,8 @@ from foundry_sdk._core.hostname_supplier import HostnameSupplier
 from foundry_sdk._core.http_client import HttpClient
 from foundry_sdk._errors.not_authenticated import NotAuthenticated
 
+log = logging.getLogger(__name__)
+
 
 class OAuthUtils:
     AUTHORIZE_REQUEST_PATH = "/oauth2/authorize"
@@ -52,7 +52,7 @@ class OAuthUtils:
 
 
 class SignInResponse(pydantic.BaseModel):
-    session: Dict[str, Any]
+    session: dict[str, Any]
 
 
 class SignOutResponse(pydantic.BaseModel):
@@ -63,9 +63,9 @@ class OAuthTokenResponse(pydantic.BaseModel):
     access_token: str
     token_type: str
     expires_in: int
-    refresh_token: Optional[str] = None
+    refresh_token: str | None = None
 
-    def __init__(self, token_response: Dict[str, Any]) -> None:
+    def __init__(self, token_response: dict[str, Any]) -> None:
         super().__init__(**token_response)
 
 
@@ -85,7 +85,7 @@ class OAuthToken(Token):
         return self._token.access_token
 
     @property
-    def refresh_token(self) -> Optional[str]:
+    def refresh_token(self) -> str | None:
         return self._token.refresh_token
 
     @property
@@ -124,18 +124,18 @@ T = TypeVar("T")
 class OAuth(Auth, ABC):
     def __init__(
         self,
-        hostname: Optional[str] = None,
+        hostname: str | None = None,
         should_refresh: bool = True,
         *,
-        config: Optional[Config] = None,
+        config: Config | None = None,
     ) -> None:
         self._config = config
         self._hostname_supplier = maybe_create_hostname_supplier(hostname, config)
-        self._client: Optional[HttpClient] = None
+        self._client: HttpClient | None = None
         self._should_refresh = should_refresh
         self._refresh_lock = threading.Lock()
         self._next_early_refresh_at = 0.0
-        self._token: Optional[OAuthToken] = None
+        self._token: OAuthToken | None = None
 
     def sign_out(self) -> SignOutResponse:
         self._revoke_token()
@@ -151,9 +151,7 @@ class OAuth(Auth, ABC):
         except httpx.HTTPStatusError as e:
             if e.response.status_code == 401:
                 self.sign_out()
-            raise e
-        except Exception as e:
-            raise e
+            raise
 
     def run_with_token(self, func: Callable[[OAuthToken], T]) -> None:
         self.execute_with_token(func)
@@ -184,7 +182,6 @@ class OAuth(Auth, ABC):
     @abstractmethod
     def _refresh_token(self) -> bool:
         """Fetch a new token. Callers must hold the refresh lock."""
-        pass
 
     @contextlib.contextmanager
     def _acquire_refresh_lock(self) -> Iterator[None]:
@@ -211,6 +208,7 @@ class OAuth(Auth, ABC):
                 self._next_early_refresh_at = time.monotonic() + EARLY_REFRESH_RATE_LIMIT_SECONDS
                 self._refresh_token()
         except Exception as e:
+            log.debug("Early OAuth token refresh failed", exc_info=True)
             warnings.warn(f"OAuth token refresh failed: {e}", UserWarning, stacklevel=3)
         finally:
             lock.release()
@@ -228,12 +226,12 @@ class OAuth(Auth, ABC):
             if e.response.status_code == 401:
                 if not self._try_refresh_token():
                     warnings.warn("OAuth token refresh failed", UserWarning, stacklevel=2)
-                    raise e
+                    raise
                 return func(self.get_token())
             else:
-                raise e
+                raise
 
-    def _parameterize(self, hostname_supplier: HostnameSupplier, config: Optional[Config]) -> None:
+    def _parameterize(self, hostname_supplier: HostnameSupplier, config: Config | None) -> None:
         if self._client is not None:
             return
 
@@ -295,7 +293,7 @@ class ConfidentialClientOAuthFlowProvider:
         self,
         client_id: str,
         client_secret: str,
-        scopes: Optional[List[str]] = None,
+        scopes: list[str] | None = None,
     ):
         self._client_id = client_id
         self._client_secret = client_secret
@@ -335,7 +333,7 @@ class ConfidentialClientOAuthFlowProvider:
         revoke_token_response = client.post(token_url, data=body)
         revoke_token_response.raise_for_status()
 
-    def get_scopes(self) -> List[str]:
+    def get_scopes(self) -> list[str]:
         if not self.scopes:
             return []
         return [*self.scopes, "offline_access"]
@@ -362,7 +360,7 @@ class PublicClientOAuthFlowProvider:
         self,
         client_id: str,
         redirect_url: str,
-        scopes: Optional[List[str]] = None,
+        scopes: list[str] | None = None,
     ):
         self._client_id = client_id
         self._redirect_url = redirect_url
@@ -444,7 +442,7 @@ class PublicClientOAuthFlowProvider:
         revoke_token_response = client.post(token_url, data=body)
         revoke_token_response.raise_for_status()
 
-    def get_scopes(self) -> List[str]:
+    def get_scopes(self) -> list[str]:
         if not self.scopes:
             return []
         return [*self.scopes, "offline_access"]

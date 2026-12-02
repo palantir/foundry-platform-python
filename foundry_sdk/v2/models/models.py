@@ -1172,6 +1172,9 @@ class ResourceConfiguration(core.ModelBase):
     gpu: typing.Optional[GpuType] = None
     """GPU allocation (must be available in the project's resource queue)."""
 
+    gpu_count: typing.Optional[int] = pydantic.Field(alias=str("gpuCount"), default=None)  # type: ignore[literal-required]
+    """Number of GPUs to allocate. Requires gpu. Defaults to 1 when gpu is provided."""
+
 
 RunId: typing_extensions.TypeAlias = str
 """A unique identifier for a Model Studio run, derived from the studio, config, and build."""

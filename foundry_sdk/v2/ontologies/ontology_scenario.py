@@ -62,7 +62,6 @@ class OntologyScenarioClient:
         *,
         base: typing.Optional[ontologies_models.OntologyBase] = None,
         expire_after: typing.Optional[core.AwareDatetime] = None,
-        preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
     ) -> ontologies_models.CreateOntologyScenarioResponse:
@@ -78,8 +77,6 @@ class OntologyScenarioClient:
         :type base: Optional[OntologyBase]
         :param expire_after: The date after which the scenario expires and is automatically cleaned up. Defaults to 31 days after creation. Must be after creation and no later than 31 days after creation.
         :type expire_after: Optional[datetime]
-        :param preview: A boolean flag that, when set to true, enables the use of beta features in preview mode.
-        :type preview: Optional[PreviewMode]
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
@@ -90,9 +87,7 @@ class OntologyScenarioClient:
             core.RequestInfo(
                 method="POST",
                 resource_path="/v2/ontologies/{ontology}/scenarios/create",
-                query_params={
-                    "preview": preview,
-                },
+                query_params={},
                 path_params={
                     "ontology": ontology,
                 },
@@ -191,7 +186,6 @@ class OntologyScenarioClient:
         ontology: ontologies_models.OntologyIdentifier,
         scenario_rid: ontologies_models.OntologyScenarioRid,
         *,
-        preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
     ) -> ontologies_models.ListScenarioEditedEntityTypesResponse:
@@ -209,8 +203,6 @@ class OntologyScenarioClient:
         :type ontology: OntologyIdentifier
         :param scenario_rid: The unique resource identifier of the scenario.
         :type scenario_rid: OntologyScenarioRid
-        :param preview: A boolean flag that, when set to true, enables the use of beta features in preview mode.
-        :type preview: Optional[PreviewMode]
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
@@ -221,9 +213,7 @@ class OntologyScenarioClient:
             core.RequestInfo(
                 method="GET",
                 resource_path="/v2/ontologies/{ontology}/scenarios/{scenarioRid}/editedEntityTypes",
-                query_params={
-                    "preview": preview,
-                },
+                query_params={},
                 path_params={
                     "ontology": ontology,
                     "scenarioRid": scenario_rid,
@@ -310,7 +300,6 @@ class OntologyScenarioClient:
         *,
         page_size: typing.Optional[core_models.PageSize] = None,
         page_token: typing.Optional[core_models.PageToken] = None,
-        preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
     ) -> core.ResourceIterator[ontologies_models.LinksFromObject]:
@@ -336,8 +325,6 @@ class OntologyScenarioClient:
         :type page_size: Optional[PageSize]
         :param page_token: The page token to use for pagination.
         :type page_token: Optional[PageToken]
-        :param preview: A boolean flag that, when set to true, enables the use of beta features in preview mode.
-        :type preview: Optional[PreviewMode]
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
@@ -351,7 +338,6 @@ class OntologyScenarioClient:
                 query_params={
                     "pageSize": page_size,
                     "pageToken": page_token,
-                    "preview": preview,
                 },
                 path_params={
                     "ontology": ontology,
@@ -433,7 +419,6 @@ class OntologyScenarioClient:
         *,
         page_size: typing.Optional[core_models.PageSize] = None,
         page_token: typing.Optional[core_models.PageToken] = None,
-        preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
     ) -> core.ResourceIterator[ontologies_models.OntologyObjectV2]:
@@ -456,8 +441,6 @@ class OntologyScenarioClient:
         :type page_size: Optional[PageSize]
         :param page_token: The page token to use for pagination.
         :type page_token: Optional[PageToken]
-        :param preview: A boolean flag that, when set to true, enables the use of beta features in preview mode.
-        :type preview: Optional[PreviewMode]
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
@@ -471,7 +454,6 @@ class OntologyScenarioClient:
                 query_params={
                     "pageSize": page_size,
                     "pageToken": page_token,
-                    "preview": preview,
                 },
                 path_params={
                     "ontology": ontology,
@@ -664,7 +646,6 @@ class AsyncOntologyScenarioClient:
         *,
         base: typing.Optional[ontologies_models.OntologyBase] = None,
         expire_after: typing.Optional[core.AwareDatetime] = None,
-        preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
     ) -> typing.Awaitable[ontologies_models.CreateOntologyScenarioResponse]:
@@ -680,8 +661,6 @@ class AsyncOntologyScenarioClient:
         :type base: Optional[OntologyBase]
         :param expire_after: The date after which the scenario expires and is automatically cleaned up. Defaults to 31 days after creation. Must be after creation and no later than 31 days after creation.
         :type expire_after: Optional[datetime]
-        :param preview: A boolean flag that, when set to true, enables the use of beta features in preview mode.
-        :type preview: Optional[PreviewMode]
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
@@ -692,9 +671,7 @@ class AsyncOntologyScenarioClient:
             core.RequestInfo(
                 method="POST",
                 resource_path="/v2/ontologies/{ontology}/scenarios/create",
-                query_params={
-                    "preview": preview,
-                },
+                query_params={},
                 path_params={
                     "ontology": ontology,
                 },
@@ -793,7 +770,6 @@ class AsyncOntologyScenarioClient:
         ontology: ontologies_models.OntologyIdentifier,
         scenario_rid: ontologies_models.OntologyScenarioRid,
         *,
-        preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
     ) -> typing.Awaitable[ontologies_models.ListScenarioEditedEntityTypesResponse]:
@@ -811,8 +787,6 @@ class AsyncOntologyScenarioClient:
         :type ontology: OntologyIdentifier
         :param scenario_rid: The unique resource identifier of the scenario.
         :type scenario_rid: OntologyScenarioRid
-        :param preview: A boolean flag that, when set to true, enables the use of beta features in preview mode.
-        :type preview: Optional[PreviewMode]
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
@@ -823,9 +797,7 @@ class AsyncOntologyScenarioClient:
             core.RequestInfo(
                 method="GET",
                 resource_path="/v2/ontologies/{ontology}/scenarios/{scenarioRid}/editedEntityTypes",
-                query_params={
-                    "preview": preview,
-                },
+                query_params={},
                 path_params={
                     "ontology": ontology,
                     "scenarioRid": scenario_rid,
@@ -912,7 +884,6 @@ class AsyncOntologyScenarioClient:
         *,
         page_size: typing.Optional[core_models.PageSize] = None,
         page_token: typing.Optional[core_models.PageToken] = None,
-        preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
     ) -> core.AsyncResourceIterator[ontologies_models.LinksFromObject]:
@@ -938,8 +909,6 @@ class AsyncOntologyScenarioClient:
         :type page_size: Optional[PageSize]
         :param page_token: The page token to use for pagination.
         :type page_token: Optional[PageToken]
-        :param preview: A boolean flag that, when set to true, enables the use of beta features in preview mode.
-        :type preview: Optional[PreviewMode]
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
@@ -953,7 +922,6 @@ class AsyncOntologyScenarioClient:
                 query_params={
                     "pageSize": page_size,
                     "pageToken": page_token,
-                    "preview": preview,
                 },
                 path_params={
                     "ontology": ontology,
@@ -1035,7 +1003,6 @@ class AsyncOntologyScenarioClient:
         *,
         page_size: typing.Optional[core_models.PageSize] = None,
         page_token: typing.Optional[core_models.PageToken] = None,
-        preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
     ) -> core.AsyncResourceIterator[ontologies_models.OntologyObjectV2]:
@@ -1058,8 +1025,6 @@ class AsyncOntologyScenarioClient:
         :type page_size: Optional[PageSize]
         :param page_token: The page token to use for pagination.
         :type page_token: Optional[PageToken]
-        :param preview: A boolean flag that, when set to true, enables the use of beta features in preview mode.
-        :type preview: Optional[PreviewMode]
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
@@ -1073,7 +1038,6 @@ class AsyncOntologyScenarioClient:
                 query_params={
                     "pageSize": page_size,
                     "pageToken": page_token,
-                    "preview": preview,
                 },
                 path_params={
                     "ontology": ontology,

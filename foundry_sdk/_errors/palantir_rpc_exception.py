@@ -15,23 +15,40 @@
 
 import json
 from typing import Any
-from typing import Dict
 
 from foundry_sdk._errors.palantir_exception import PalantirException
 
 
-def format_error_message(fields: Dict[str, Any]) -> str:
+def format_error_message(fields: dict[str, Any]) -> str:
     return json.dumps(fields, sort_keys=True, indent=4, default=str)
 
 
 class PalantirRPCException(PalantirException):
-    def __init__(self, error_metadata: Dict[str, Any]):
-        super().__init__(format_error_message(error_metadata))
+    _formatted_message: str | None = None
+
+    def __init__(self, error_metadata: dict[str, Any]):
+        self._formatted_message = format_error_message(error_metadata)
+        super().__init__(self._formatted_message)
         self.name = error_metadata.get("errorName")
         self.parameters = error_metadata.get("parameters")
         self.error_instance_id = error_metadata.get("errorInstanceId")
         self.error_code = error_metadata.get("errorCode")
         self.error_description = error_metadata.get("errorDescription")
+
+    def __str__(self) -> str:
+        # Generated dataclass errors skip this class's __init__. Calling it would
+        # overwrite .args and break existing copy/pickle behavior. Format their
+        # fields here, but retain the full metadata message for errors initialized here.
+        if self._formatted_message is not None:
+            return super().__str__()
+
+        return format_error_message(
+            {
+                "errorInstanceId": self.error_instance_id,
+                "errorName": self.name,
+                "parameters": self.parameters,
+            }
+        )
 
 
 class BadRequestError(PalantirRPCException):

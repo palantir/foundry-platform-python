@@ -118,6 +118,26 @@ def test_admin_v2_models_import_performance():
     assert init_and_access_time < 1.0
 
 
+def test_agents_v2_client_access_performance():
+    init_and_access_time = timeit.timeit(
+        stmt="foundry_sdk.v2.FoundryClient(foundry_sdk.UserTokenAuth(token='token'), hostname='localhost').agents",
+        setup="import sys; sys.modules.pop('foundry_sdk.v2', None);import foundry_sdk; import foundry_sdk.v2",
+        number=1,
+    )
+
+    assert init_and_access_time < 0.5
+
+
+def test_agents_v2_models_import_performance():
+    init_and_access_time = timeit.timeit(
+        stmt="import foundry_sdk.v2.agents.models",
+        setup="import sys; sys.modules.pop('foundry_sdk.v2.agents.models', None)",
+        number=1,
+    )
+
+    assert init_and_access_time < 1.0
+
+
 def test_aip_agents_v2_client_access_performance():
     init_and_access_time = timeit.timeit(
         stmt="foundry_sdk.v2.FoundryClient(foundry_sdk.UserTokenAuth(token='token'), hostname='localhost').aip_agents",
@@ -172,6 +192,26 @@ def test_checkpoints_v2_models_import_performance():
     init_and_access_time = timeit.timeit(
         stmt="import foundry_sdk.v2.checkpoints.models",
         setup="import sys; sys.modules.pop('foundry_sdk.v2.checkpoints.models', None)",
+        number=1,
+    )
+
+    assert init_and_access_time < 1.0
+
+
+def test_comments_v2_client_access_performance():
+    init_and_access_time = timeit.timeit(
+        stmt="foundry_sdk.v2.FoundryClient(foundry_sdk.UserTokenAuth(token='token'), hostname='localhost').comments",
+        setup="import sys; sys.modules.pop('foundry_sdk.v2', None);import foundry_sdk; import foundry_sdk.v2",
+        number=1,
+    )
+
+    assert init_and_access_time < 0.5
+
+
+def test_comments_v2_models_import_performance():
+    init_and_access_time = timeit.timeit(
+        stmt="import foundry_sdk.v2.comments.models",
+        setup="import sys; sys.modules.pop('foundry_sdk.v2.comments.models', None)",
         number=1,
     )
 
@@ -332,6 +372,46 @@ def test_models_v2_models_import_performance():
     init_and_access_time = timeit.timeit(
         stmt="import foundry_sdk.v2.models.models",
         setup="import sys; sys.modules.pop('foundry_sdk.v2.models.models', None)",
+        number=1,
+    )
+
+    assert init_and_access_time < 1.0
+
+
+def test_notepad_v2_client_access_performance():
+    init_and_access_time = timeit.timeit(
+        stmt="foundry_sdk.v2.FoundryClient(foundry_sdk.UserTokenAuth(token='token'), hostname='localhost').notepad",
+        setup="import sys; sys.modules.pop('foundry_sdk.v2', None);import foundry_sdk; import foundry_sdk.v2",
+        number=1,
+    )
+
+    assert init_and_access_time < 0.5
+
+
+def test_notepad_v2_models_import_performance():
+    init_and_access_time = timeit.timeit(
+        stmt="import foundry_sdk.v2.notepad.models",
+        setup="import sys; sys.modules.pop('foundry_sdk.v2.notepad.models', None)",
+        number=1,
+    )
+
+    assert init_and_access_time < 1.0
+
+
+def test_observability_v2_client_access_performance():
+    init_and_access_time = timeit.timeit(
+        stmt="foundry_sdk.v2.FoundryClient(foundry_sdk.UserTokenAuth(token='token'), hostname='localhost').observability",
+        setup="import sys; sys.modules.pop('foundry_sdk.v2', None);import foundry_sdk; import foundry_sdk.v2",
+        number=1,
+    )
+
+    assert init_and_access_time < 0.5
+
+
+def test_observability_v2_models_import_performance():
+    init_and_access_time = timeit.timeit(
+        stmt="import foundry_sdk.v2.observability.models",
+        setup="import sys; sys.modules.pop('foundry_sdk.v2.observability.models', None)",
         number=1,
     )
 

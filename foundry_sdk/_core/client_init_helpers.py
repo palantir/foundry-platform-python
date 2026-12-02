@@ -14,7 +14,6 @@
 
 
 import os
-from typing import Optional
 
 from foundry_sdk._core.auth_utils import Auth
 from foundry_sdk._core.config import Config
@@ -33,7 +32,7 @@ from foundry_sdk._core.utils import assert_non_empty_string
 from foundry_sdk._errors.environment_not_configured import EnvironmentNotConfigured
 
 
-def maybe_get_hostname_from_context_or_environment_vars() -> Optional[str]:
+def maybe_get_hostname_from_context_or_environment_vars() -> str | None:
     return maybe_get_value_from_context_or_environment_vars(
         context_vars=HOSTNAME_CONTEXT_VARS,
         env_vars=HOSTNAME_ENV_VARS,
@@ -53,7 +52,7 @@ def get_user_token_auth_from_context_or_environment_vars() -> Auth:
     return UserTokenAuth(token=token)
 
 
-def _clean_hostname(hostname: str, config: Optional[Config] = None) -> str:
+def _clean_hostname(hostname: str, config: Config | None = None) -> str:
     """Clean a raw hostname string: strip slashes, extract scheme, return base_url."""
     config = config or Config()
     stripped_hostname = hostname.split("://", maxsplit=1)[-1].strip("/")
@@ -62,8 +61,8 @@ def _clean_hostname(hostname: str, config: Optional[Config] = None) -> str:
 
 
 def maybe_create_hostname_supplier(
-    base_url: Optional[str] = None, config: Optional[Config] = None
-) -> Optional[HostnameSupplier]:
+    base_url: str | None = None, config: Config | None = None
+) -> HostnameSupplier | None:
     """Resolve hostname supplier with priority: explicit base_url > service discovery YAML > context/env vars."""
     config = config or Config()
 
@@ -82,7 +81,7 @@ def maybe_create_hostname_supplier(
     return env_hostname_supplier
 
 
-def maybe_get_env_hostname_supplier(config: Optional[Config]) -> Optional[HostnameSupplier]:
+def maybe_get_env_hostname_supplier(config: Config | None) -> HostnameSupplier | None:
     env_hostname = maybe_get_hostname_from_context_or_environment_vars()
     if env_hostname is not None:
         return StaticHostnameSupplier(_clean_hostname(env_hostname, config), is_user_supplied=False)
@@ -90,8 +89,8 @@ def maybe_get_env_hostname_supplier(config: Optional[Config]) -> Optional[Hostna
 
 
 def maybe_get_service_discovery_hostname_supplier(
-    config: Optional[Config], fallback: Optional[HostnameSupplier]
-) -> Optional[HostnameSupplier]:
+    config: Config | None, fallback: HostnameSupplier | None
+) -> HostnameSupplier | None:
     service_discovery_path = os.environ.get("FOUNDRY_SERVICE_DISCOVERY_V2", None)
     if service_discovery_path is not None:
         import yaml
@@ -103,7 +102,7 @@ def maybe_get_service_discovery_hostname_supplier(
 
 
 def create_hostname_supplier(
-    base_url: Optional[str] = None, config: Optional[Config] = None
+    base_url: str | None = None, config: Config | None = None
 ) -> HostnameSupplier:
     supplier = maybe_create_hostname_supplier(base_url, config)
     if supplier is None:
