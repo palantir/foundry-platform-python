@@ -1,19 +1,19 @@
 set -eu
 
+# Fail before replacing the checkout if the installed generator predates packaged profiles.
+python -c 'from platform_sdk_generator.config import Config, foundry_config_path; Config.load_config(foundry_config_path())'
+
 # List of specific file paths to exclude
 EXCLUDED_PATHS=(
     "Makefile"
     "scripts/generate_sdk.sh"
     "scripts/generate_spec.sh"
     "scripts/parse_version.py"
-    "config.json"
     ".policy.yml"
     ".excavator.yml"
     "changelog"
     ".git"
     "tmp"
-    # Docs examples live here. These will go away eventually.
-    "assets"
     "venv"
     ".github"
 )
@@ -37,7 +37,7 @@ rsync -av "$TMP_DIR/" ./ &> /dev/null
 rm -rf "$TMP_DIR"
 
 python -m platform_sdk_generator \
-    --config_path config.json \
+    --profile foundry \
     --output_dir . \
     --manifest_path "tmp/manifest.yml" \
     --version v1 --ir_path "tmp/combined-ir.json" \
