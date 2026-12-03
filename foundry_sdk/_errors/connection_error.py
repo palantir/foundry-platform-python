@@ -17,8 +17,15 @@ from foundry_sdk._errors.palantir_exception import PalantirException
 
 
 class ConnectionError(PalantirException):
-    """An issue occurred when connecting to the server. This also catches both ProxyError."""
+    """An issue occurred with the connection to the server.
+
+    This also catches ProxyError, ConnectTimeout and ConnectionClosedError.
+    """
 
 
 class ProxyError(ConnectionError):
     """An issue occurred when connecting to or authenticating with a proxy server."""
+
+
+class ConnectionClosedError(ConnectionError):
+    """The connection to the server failed after it received the request, so the server may have processed it."""

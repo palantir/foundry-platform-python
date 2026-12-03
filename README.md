@@ -307,8 +307,9 @@ There are a handful of other exception classes that could be thrown when instant
 | ErrorClass                 | Thrown Directly | Description                                                                                                                       |
 | -------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------- |     
 | NotAuthenticated           | Yes             | You used either `ConfidentialClientAuth` or `PublicClientAuth` to make an API call without going through the OAuth process first. |           
-| ConnectionError            | Yes             | An issue occurred when connecting to the server. This also catches `ProxyError`.                                                  |
+| ConnectionError            | Yes             | An issue occurred with the connection to the server. Also catches `ProxyError`, `ConnectTimeout` and `ConnectionClosedError`.     |
 | ProxyError                 | Yes             | An issue occurred when connecting to or authenticating with a proxy server.                                                       |
+| ConnectionClosedError      | Yes             | The connection to the server failed after it received the request, so the server may have processed it.                           |
 | TimeoutError               | No              | The request timed out. This catches both `ConnectTimeout`, `ReadTimeout` and `WriteTimeout`.                                      |
 | ConnectTimeout             | Yes             | The request timed out when attempting to connect to the server.                                                                   |
 | ReadTimeout                | Yes             | The server did not send any data in the allotted amount of time.                                                                  |

@@ -11,6 +11,7 @@ packages = [{ include = "foundry_sdk" }]
 
 [tool.poetry.dependencies]
 annotated-types = ">=0.7.0, <1.0.0"
+anyio = ">=3.0.0, <5.0.0"
 pydantic = ">=2.6.0, <3.0.0"
 python = "^3.10"
 httpx = ">=0.25.0, <1.0.0"
