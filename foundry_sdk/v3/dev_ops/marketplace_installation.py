@@ -22,8 +22,8 @@ import typing_extensions
 from foundry_sdk import _core as core
 from foundry_sdk import _errors as errors
 from foundry_sdk.v3.core import models as core_models
-from foundry_sdk.v3.marketplace import errors as marketplace_errors
-from foundry_sdk.v3.marketplace import models as marketplace_models
+from foundry_sdk.v3.dev_ops import errors as dev_ops_errors
+from foundry_sdk.v3.dev_ops import models as dev_ops_models
 
 
 class MarketplaceInstallationClient:
@@ -57,7 +57,7 @@ class MarketplaceInstallationClient:
 
     @cached_property
     def Inputs(self):
-        from foundry_sdk.v3.marketplace.marketplace_installation_inputs import (
+        from foundry_sdk.v3.dev_ops.marketplace_installation_inputs import (
             MarketplaceInstallationInputsClient,
         )  # NOQA
 
@@ -73,16 +73,16 @@ class MarketplaceInstallationClient:
     def create(
         self,
         *,
-        marketplace_rid: marketplace_models.MarketplaceRid,
+        marketplace_rid: dev_ops_models.MarketplaceRid,
         parent_folder_rid: core_models.FolderRid,
-        product_id: marketplace_models.ProductId,
+        product_id: dev_ops_models.ProductId,
         installation_suffix: typing.Optional[str] = None,
         ontology_rid: typing.Optional[core_models.OntologyRid] = None,
         preview: typing.Optional[core_models.PreviewMode] = None,
-        target_version_hint: typing.Optional[marketplace_models.ProductVersionSelector] = None,
+        target_version_hint: typing.Optional[dev_ops_models.ProductVersionSelector] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> marketplace_models.MarketplaceInstallation:
+    ) -> dev_ops_models.MarketplaceInstallation:
         """
         Register a product installation in the given project or folder without running an installation job or
         installing product resources. Returns the created installation with its current filesystem metadata and
@@ -111,7 +111,7 @@ class MarketplaceInstallationClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: marketplace_models.MarketplaceInstallation
+        :rtype: dev_ops_models.MarketplaceInstallation
 
         :raises CreateMarketplaceInstallationPermissionDenied: Could not register the installation due to insufficient permissions on the marketplace, product, or destination project or folder.
         :raises InvalidInstallationTargetVersionHint: The semantic version in the hint must be an exact major.minor.patch version with non-negative integer components and no leading zeros. Version ranges, wildcards, prerelease identifiers, and build metadata are not supported.
@@ -134,7 +134,7 @@ class MarketplaceInstallationClient:
                     "Content-Type": "application/json",
                     "Accept": "application/json",
                 },
-                body=marketplace_models.CreateMarketplaceInstallationRequest(
+                body=dev_ops_models.CreateMarketplaceInstallationRequest(
                     installation_suffix=installation_suffix,
                     marketplace_rid=marketplace_rid,
                     ontology_rid=ontology_rid,
@@ -142,16 +142,16 @@ class MarketplaceInstallationClient:
                     product_id=product_id,
                     target_version_hint=target_version_hint,
                 ),
-                response_type=marketplace_models.MarketplaceInstallation,
+                response_type=dev_ops_models.MarketplaceInstallation,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "CreateMarketplaceInstallationPermissionDenied": marketplace_errors.CreateMarketplaceInstallationPermissionDenied,
-                    "InvalidInstallationTargetVersionHint": marketplace_errors.InvalidInstallationTargetVersionHint,
-                    "MarketplaceOperationFailed": marketplace_errors.MarketplaceOperationFailed,
-                    "MarketplaceProductNotFound": marketplace_errors.MarketplaceProductNotFound,
-                    "MarketplaceProductVersionNotFound": marketplace_errors.MarketplaceProductVersionNotFound,
-                    "ParentFolderNotFound": marketplace_errors.ParentFolderNotFound,
-                    "SingletonMarketplaceInstallationAlreadyExists": marketplace_errors.SingletonMarketplaceInstallationAlreadyExists,
+                    "CreateMarketplaceInstallationPermissionDenied": dev_ops_errors.CreateMarketplaceInstallationPermissionDenied,
+                    "InvalidInstallationTargetVersionHint": dev_ops_errors.InvalidInstallationTargetVersionHint,
+                    "MarketplaceOperationFailed": dev_ops_errors.MarketplaceOperationFailed,
+                    "MarketplaceProductNotFound": dev_ops_errors.MarketplaceProductNotFound,
+                    "MarketplaceProductVersionNotFound": dev_ops_errors.MarketplaceProductVersionNotFound,
+                    "ParentFolderNotFound": dev_ops_errors.ParentFolderNotFound,
+                    "SingletonMarketplaceInstallationAlreadyExists": dev_ops_errors.SingletonMarketplaceInstallationAlreadyExists,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -162,12 +162,12 @@ class MarketplaceInstallationClient:
     @errors.handle_unexpected
     def get(
         self,
-        marketplace_installation_rid: marketplace_models.MarketplaceInstallationRid,
+        marketplace_installation_rid: dev_ops_models.MarketplaceInstallationRid,
         *,
         preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> marketplace_models.MarketplaceInstallation:
+    ) -> dev_ops_models.MarketplaceInstallation:
         """
         Get a registered installation and the product version targeted by its latest submitted job.
 
@@ -180,7 +180,7 @@ class MarketplaceInstallationClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: marketplace_models.MarketplaceInstallation
+        :rtype: dev_ops_models.MarketplaceInstallation
 
         :raises MarketplaceInstallationNotFound:
         :raises MarketplaceOperationFailed: Marketplace could not complete the operation. The underlying error name and code are provided for diagnosis; its message and parameters are omitted.
@@ -200,11 +200,11 @@ class MarketplaceInstallationClient:
                     "Accept": "application/json",
                 },
                 body=None,
-                response_type=marketplace_models.MarketplaceInstallation,
+                response_type=dev_ops_models.MarketplaceInstallation,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "MarketplaceInstallationNotFound": marketplace_errors.MarketplaceInstallationNotFound,
-                    "MarketplaceOperationFailed": marketplace_errors.MarketplaceOperationFailed,
+                    "MarketplaceInstallationNotFound": dev_ops_errors.MarketplaceInstallationNotFound,
+                    "MarketplaceOperationFailed": dev_ops_errors.MarketplaceOperationFailed,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -213,8 +213,8 @@ class MarketplaceInstallationClient:
 
 class _MarketplaceInstallationClientRaw:
     def __init__(self, client: MarketplaceInstallationClient) -> None:
-        def create(_: marketplace_models.MarketplaceInstallation): ...
-        def get(_: marketplace_models.MarketplaceInstallation): ...
+        def create(_: dev_ops_models.MarketplaceInstallation): ...
+        def get(_: dev_ops_models.MarketplaceInstallation): ...
 
         self.create = core.with_raw_response(create, client.create)
         self.get = core.with_raw_response(get, client.get)
@@ -222,8 +222,8 @@ class _MarketplaceInstallationClientRaw:
 
 class _MarketplaceInstallationClientStreaming:
     def __init__(self, client: MarketplaceInstallationClient) -> None:
-        def create(_: marketplace_models.MarketplaceInstallation): ...
-        def get(_: marketplace_models.MarketplaceInstallation): ...
+        def create(_: dev_ops_models.MarketplaceInstallation): ...
+        def get(_: dev_ops_models.MarketplaceInstallation): ...
 
         self.create = core.with_streaming_response(create, client.create)
         self.get = core.with_streaming_response(get, client.get)
@@ -260,7 +260,7 @@ class AsyncMarketplaceInstallationClient:
 
     @cached_property
     def Inputs(self):
-        from foundry_sdk.v3.marketplace.marketplace_installation_inputs import (
+        from foundry_sdk.v3.dev_ops.marketplace_installation_inputs import (
             AsyncMarketplaceInstallationInputsClient,
         )  # NOQA
 
@@ -276,16 +276,16 @@ class AsyncMarketplaceInstallationClient:
     def create(
         self,
         *,
-        marketplace_rid: marketplace_models.MarketplaceRid,
+        marketplace_rid: dev_ops_models.MarketplaceRid,
         parent_folder_rid: core_models.FolderRid,
-        product_id: marketplace_models.ProductId,
+        product_id: dev_ops_models.ProductId,
         installation_suffix: typing.Optional[str] = None,
         ontology_rid: typing.Optional[core_models.OntologyRid] = None,
         preview: typing.Optional[core_models.PreviewMode] = None,
-        target_version_hint: typing.Optional[marketplace_models.ProductVersionSelector] = None,
+        target_version_hint: typing.Optional[dev_ops_models.ProductVersionSelector] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> typing.Awaitable[marketplace_models.MarketplaceInstallation]:
+    ) -> typing.Awaitable[dev_ops_models.MarketplaceInstallation]:
         """
         Register a product installation in the given project or folder without running an installation job or
         installing product resources. Returns the created installation with its current filesystem metadata and
@@ -314,7 +314,7 @@ class AsyncMarketplaceInstallationClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: typing.Awaitable[marketplace_models.MarketplaceInstallation]
+        :rtype: typing.Awaitable[dev_ops_models.MarketplaceInstallation]
 
         :raises CreateMarketplaceInstallationPermissionDenied: Could not register the installation due to insufficient permissions on the marketplace, product, or destination project or folder.
         :raises InvalidInstallationTargetVersionHint: The semantic version in the hint must be an exact major.minor.patch version with non-negative integer components and no leading zeros. Version ranges, wildcards, prerelease identifiers, and build metadata are not supported.
@@ -337,7 +337,7 @@ class AsyncMarketplaceInstallationClient:
                     "Content-Type": "application/json",
                     "Accept": "application/json",
                 },
-                body=marketplace_models.CreateMarketplaceInstallationRequest(
+                body=dev_ops_models.CreateMarketplaceInstallationRequest(
                     installation_suffix=installation_suffix,
                     marketplace_rid=marketplace_rid,
                     ontology_rid=ontology_rid,
@@ -345,16 +345,16 @@ class AsyncMarketplaceInstallationClient:
                     product_id=product_id,
                     target_version_hint=target_version_hint,
                 ),
-                response_type=marketplace_models.MarketplaceInstallation,
+                response_type=dev_ops_models.MarketplaceInstallation,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "CreateMarketplaceInstallationPermissionDenied": marketplace_errors.CreateMarketplaceInstallationPermissionDenied,
-                    "InvalidInstallationTargetVersionHint": marketplace_errors.InvalidInstallationTargetVersionHint,
-                    "MarketplaceOperationFailed": marketplace_errors.MarketplaceOperationFailed,
-                    "MarketplaceProductNotFound": marketplace_errors.MarketplaceProductNotFound,
-                    "MarketplaceProductVersionNotFound": marketplace_errors.MarketplaceProductVersionNotFound,
-                    "ParentFolderNotFound": marketplace_errors.ParentFolderNotFound,
-                    "SingletonMarketplaceInstallationAlreadyExists": marketplace_errors.SingletonMarketplaceInstallationAlreadyExists,
+                    "CreateMarketplaceInstallationPermissionDenied": dev_ops_errors.CreateMarketplaceInstallationPermissionDenied,
+                    "InvalidInstallationTargetVersionHint": dev_ops_errors.InvalidInstallationTargetVersionHint,
+                    "MarketplaceOperationFailed": dev_ops_errors.MarketplaceOperationFailed,
+                    "MarketplaceProductNotFound": dev_ops_errors.MarketplaceProductNotFound,
+                    "MarketplaceProductVersionNotFound": dev_ops_errors.MarketplaceProductVersionNotFound,
+                    "ParentFolderNotFound": dev_ops_errors.ParentFolderNotFound,
+                    "SingletonMarketplaceInstallationAlreadyExists": dev_ops_errors.SingletonMarketplaceInstallationAlreadyExists,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -365,12 +365,12 @@ class AsyncMarketplaceInstallationClient:
     @errors.handle_unexpected
     def get(
         self,
-        marketplace_installation_rid: marketplace_models.MarketplaceInstallationRid,
+        marketplace_installation_rid: dev_ops_models.MarketplaceInstallationRid,
         *,
         preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> typing.Awaitable[marketplace_models.MarketplaceInstallation]:
+    ) -> typing.Awaitable[dev_ops_models.MarketplaceInstallation]:
         """
         Get a registered installation and the product version targeted by its latest submitted job.
 
@@ -383,7 +383,7 @@ class AsyncMarketplaceInstallationClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: typing.Awaitable[marketplace_models.MarketplaceInstallation]
+        :rtype: typing.Awaitable[dev_ops_models.MarketplaceInstallation]
 
         :raises MarketplaceInstallationNotFound:
         :raises MarketplaceOperationFailed: Marketplace could not complete the operation. The underlying error name and code are provided for diagnosis; its message and parameters are omitted.
@@ -403,11 +403,11 @@ class AsyncMarketplaceInstallationClient:
                     "Accept": "application/json",
                 },
                 body=None,
-                response_type=marketplace_models.MarketplaceInstallation,
+                response_type=dev_ops_models.MarketplaceInstallation,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "MarketplaceInstallationNotFound": marketplace_errors.MarketplaceInstallationNotFound,
-                    "MarketplaceOperationFailed": marketplace_errors.MarketplaceOperationFailed,
+                    "MarketplaceInstallationNotFound": dev_ops_errors.MarketplaceInstallationNotFound,
+                    "MarketplaceOperationFailed": dev_ops_errors.MarketplaceOperationFailed,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -416,8 +416,8 @@ class AsyncMarketplaceInstallationClient:
 
 class _AsyncMarketplaceInstallationClientRaw:
     def __init__(self, client: AsyncMarketplaceInstallationClient) -> None:
-        def create(_: marketplace_models.MarketplaceInstallation): ...
-        def get(_: marketplace_models.MarketplaceInstallation): ...
+        def create(_: dev_ops_models.MarketplaceInstallation): ...
+        def get(_: dev_ops_models.MarketplaceInstallation): ...
 
         self.create = core.async_with_raw_response(create, client.create)
         self.get = core.async_with_raw_response(get, client.get)
@@ -425,8 +425,8 @@ class _AsyncMarketplaceInstallationClientRaw:
 
 class _AsyncMarketplaceInstallationClientStreaming:
     def __init__(self, client: AsyncMarketplaceInstallationClient) -> None:
-        def create(_: marketplace_models.MarketplaceInstallation): ...
-        def get(_: marketplace_models.MarketplaceInstallation): ...
+        def create(_: dev_ops_models.MarketplaceInstallation): ...
+        def get(_: dev_ops_models.MarketplaceInstallation): ...
 
         self.create = core.async_with_streaming_response(create, client.create)
         self.get = core.async_with_streaming_response(get, client.get)

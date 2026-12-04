@@ -22,7 +22,6 @@ from foundry_sdk import _core as core
 from foundry_sdk import _errors as errors
 from foundry_sdk.v2.core import models as core_models
 from foundry_sdk.v2.filesystem import errors as filesystem_errors
-from foundry_sdk.v2.filesystem import models as filesystem_models
 from foundry_sdk.v2.notepad import errors as notepad_errors
 from foundry_sdk.v2.notepad import models as notepad_models
 
@@ -62,7 +61,7 @@ class DocumentClient:
     def create(
         self,
         *,
-        parent_folder_rid: filesystem_models.FolderRid,
+        parent_folder_rid: notepad_models.FolderRid,
         content: typing.Optional[notepad_models.DocumentContent] = None,
         document_name: typing.Optional[str] = None,
         preview: typing.Optional[core_models.PreviewMode] = None,
@@ -107,7 +106,7 @@ class DocumentClient:
         return self._api_client.call_api(
             core.RequestInfo(
                 method="POST",
-                resource_path="/v2/notepad/documents/create",
+                resource_path="/v2/notepad/documents",
                 query_params={
                     "preview": preview,
                 },
@@ -116,9 +115,9 @@ class DocumentClient:
                     "Content-Type": "application/json",
                     "Accept": "application/json",
                 },
-                body=notepad_models.CreateNotepadDocumentRequest(
-                    document_name=document_name,
+                body=notepad_models.CreateDocumentRequest(
                     parent_folder_rid=parent_folder_rid,
+                    document_name=document_name,
                     content=content,
                 ),
                 response_type=notepad_models.Document,
@@ -259,7 +258,7 @@ class AsyncDocumentClient:
     def create(
         self,
         *,
-        parent_folder_rid: filesystem_models.FolderRid,
+        parent_folder_rid: notepad_models.FolderRid,
         content: typing.Optional[notepad_models.DocumentContent] = None,
         document_name: typing.Optional[str] = None,
         preview: typing.Optional[core_models.PreviewMode] = None,
@@ -304,7 +303,7 @@ class AsyncDocumentClient:
         return self._api_client.call_api(
             core.RequestInfo(
                 method="POST",
-                resource_path="/v2/notepad/documents/create",
+                resource_path="/v2/notepad/documents",
                 query_params={
                     "preview": preview,
                 },
@@ -313,9 +312,9 @@ class AsyncDocumentClient:
                     "Content-Type": "application/json",
                     "Accept": "application/json",
                 },
-                body=notepad_models.CreateNotepadDocumentRequest(
-                    document_name=document_name,
+                body=notepad_models.CreateDocumentRequest(
                     parent_folder_rid=parent_folder_rid,
+                    document_name=document_name,
                     content=content,
                 ),
                 response_type=notepad_models.Document,

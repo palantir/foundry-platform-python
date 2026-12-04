@@ -21,8 +21,8 @@ import typing_extensions
 from foundry_sdk import _core as core
 from foundry_sdk import _errors as errors
 from foundry_sdk.v3.core import models as core_models
-from foundry_sdk.v3.marketplace import errors as marketplace_errors
-from foundry_sdk.v3.marketplace import models as marketplace_models
+from foundry_sdk.v3.dev_ops import errors as dev_ops_errors
+from foundry_sdk.v3.dev_ops import models as dev_ops_models
 
 
 class MarketplaceInstallationJobDetailsClient:
@@ -59,12 +59,12 @@ class MarketplaceInstallationJobDetailsClient:
     @errors.handle_unexpected
     def get(
         self,
-        marketplace_installation_job_rid: marketplace_models.MarketplaceInstallationJobRid,
+        marketplace_installation_job_rid: dev_ops_models.MarketplaceInstallationJobRid,
         *,
         preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> marketplace_models.MarketplaceInstallationJobDetails:
+    ) -> dev_ops_models.MarketplaceInstallationJobDetails:
         """
         Get available preparation results and execution failure diagnostics for an installation job or draft. Use the
         installation job's `status` to track its progress and outcome. These details can help explain why a draft or
@@ -88,9 +88,9 @@ class MarketplaceInstallationJobDetailsClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: marketplace_models.MarketplaceInstallationJobDetails
+        :rtype: dev_ops_models.MarketplaceInstallationJobDetails
 
-        :raises InstallationInputApiNamesNotEnabled: One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them.
+        :raises InstallationInputApiNamesNotEnabled: One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them.  See more about [input API names](https://palantir.com/docs/foundry/foundry-devops/input-api-names/) in the user documentation.
         :raises MarketplaceInstallationJobNotFound:
         :raises MarketplaceOperationFailed: Marketplace could not complete the operation. The underlying error name and code are provided for diagnosis; its message and parameters are omitted.
         """
@@ -109,12 +109,12 @@ class MarketplaceInstallationJobDetailsClient:
                     "Accept": "application/json",
                 },
                 body=None,
-                response_type=marketplace_models.MarketplaceInstallationJobDetails,
+                response_type=dev_ops_models.MarketplaceInstallationJobDetails,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "InstallationInputApiNamesNotEnabled": marketplace_errors.InstallationInputApiNamesNotEnabled,
-                    "MarketplaceInstallationJobNotFound": marketplace_errors.MarketplaceInstallationJobNotFound,
-                    "MarketplaceOperationFailed": marketplace_errors.MarketplaceOperationFailed,
+                    "InstallationInputApiNamesNotEnabled": dev_ops_errors.InstallationInputApiNamesNotEnabled,
+                    "MarketplaceInstallationJobNotFound": dev_ops_errors.MarketplaceInstallationJobNotFound,
+                    "MarketplaceOperationFailed": dev_ops_errors.MarketplaceOperationFailed,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -123,14 +123,14 @@ class MarketplaceInstallationJobDetailsClient:
 
 class _MarketplaceInstallationJobDetailsClientRaw:
     def __init__(self, client: MarketplaceInstallationJobDetailsClient) -> None:
-        def get(_: marketplace_models.MarketplaceInstallationJobDetails): ...
+        def get(_: dev_ops_models.MarketplaceInstallationJobDetails): ...
 
         self.get = core.with_raw_response(get, client.get)
 
 
 class _MarketplaceInstallationJobDetailsClientStreaming:
     def __init__(self, client: MarketplaceInstallationJobDetailsClient) -> None:
-        def get(_: marketplace_models.MarketplaceInstallationJobDetails): ...
+        def get(_: dev_ops_models.MarketplaceInstallationJobDetails): ...
 
         self.get = core.with_streaming_response(get, client.get)
 
@@ -169,12 +169,12 @@ class AsyncMarketplaceInstallationJobDetailsClient:
     @errors.handle_unexpected
     def get(
         self,
-        marketplace_installation_job_rid: marketplace_models.MarketplaceInstallationJobRid,
+        marketplace_installation_job_rid: dev_ops_models.MarketplaceInstallationJobRid,
         *,
         preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> typing.Awaitable[marketplace_models.MarketplaceInstallationJobDetails]:
+    ) -> typing.Awaitable[dev_ops_models.MarketplaceInstallationJobDetails]:
         """
         Get available preparation results and execution failure diagnostics for an installation job or draft. Use the
         installation job's `status` to track its progress and outcome. These details can help explain why a draft or
@@ -198,9 +198,9 @@ class AsyncMarketplaceInstallationJobDetailsClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: typing.Awaitable[marketplace_models.MarketplaceInstallationJobDetails]
+        :rtype: typing.Awaitable[dev_ops_models.MarketplaceInstallationJobDetails]
 
-        :raises InstallationInputApiNamesNotEnabled: One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them.
+        :raises InstallationInputApiNamesNotEnabled: One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them.  See more about [input API names](https://palantir.com/docs/foundry/foundry-devops/input-api-names/) in the user documentation.
         :raises MarketplaceInstallationJobNotFound:
         :raises MarketplaceOperationFailed: Marketplace could not complete the operation. The underlying error name and code are provided for diagnosis; its message and parameters are omitted.
         """
@@ -219,12 +219,12 @@ class AsyncMarketplaceInstallationJobDetailsClient:
                     "Accept": "application/json",
                 },
                 body=None,
-                response_type=marketplace_models.MarketplaceInstallationJobDetails,
+                response_type=dev_ops_models.MarketplaceInstallationJobDetails,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "InstallationInputApiNamesNotEnabled": marketplace_errors.InstallationInputApiNamesNotEnabled,
-                    "MarketplaceInstallationJobNotFound": marketplace_errors.MarketplaceInstallationJobNotFound,
-                    "MarketplaceOperationFailed": marketplace_errors.MarketplaceOperationFailed,
+                    "InstallationInputApiNamesNotEnabled": dev_ops_errors.InstallationInputApiNamesNotEnabled,
+                    "MarketplaceInstallationJobNotFound": dev_ops_errors.MarketplaceInstallationJobNotFound,
+                    "MarketplaceOperationFailed": dev_ops_errors.MarketplaceOperationFailed,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -233,13 +233,13 @@ class AsyncMarketplaceInstallationJobDetailsClient:
 
 class _AsyncMarketplaceInstallationJobDetailsClientRaw:
     def __init__(self, client: AsyncMarketplaceInstallationJobDetailsClient) -> None:
-        def get(_: marketplace_models.MarketplaceInstallationJobDetails): ...
+        def get(_: dev_ops_models.MarketplaceInstallationJobDetails): ...
 
         self.get = core.async_with_raw_response(get, client.get)
 
 
 class _AsyncMarketplaceInstallationJobDetailsClientStreaming:
     def __init__(self, client: AsyncMarketplaceInstallationJobDetailsClient) -> None:
-        def get(_: marketplace_models.MarketplaceInstallationJobDetails): ...
+        def get(_: dev_ops_models.MarketplaceInstallationJobDetails): ...
 
         self.get = core.async_with_streaming_response(get, client.get)

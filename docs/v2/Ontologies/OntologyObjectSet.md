@@ -57,7 +57,7 @@ group_by = [
     {
         "field": "startDate",
         "ranges": [{"endValue": "2020-06-01", "startValue": "2020-01-01"}],
-        "type": "range",
+        "type": "ranges",
     },
     {"field": "city", "type": "exact"},
 ]
@@ -352,7 +352,7 @@ sdk_package_rid = None
 # Optional[SdkVersion] | The package version of the generated SDK.
 sdk_version = None
 # Optional[List[PropertyIdentifier]] | The identifiers of the properties to include in the response. Only selectV2 or select should be populated, but not both.
-select_v2 = None
+select_v2 = [{"type": "property", "apiName": "firstName"}]
 # Optional[bool] | A flag to use snapshot consistency when paging. Setting this to true will give you a consistent view from before you start paging through the results, ensuring you do not get duplicate or missing items. Setting this to false will let new results enter as you page, but you may encounter duplicate or missing items. This defaults to false if not specified, which means you will always get the latest results.
 snapshot = None
 # Optional[TraceParent] | The W3C trace parent header included in the request.
@@ -583,7 +583,7 @@ client = FoundryClient(auth=foundry_sdk.UserTokenAuth(...), hostname="example.pa
 # OntologyIdentifier
 ontology = "palantir"
 # ObjectSet
-object_set = {"type": "base", "objectType": "Employee"}
+object_set = {"type": "interfaceBase", "interfaceType": "Person"}
 # List[SelectedPropertyApiName]
 select = None
 # Optional[FoundryBranch] | The Foundry branch to load the object set for multiple object types. If not specified, the default branch is used. Branches are an experimental feature and not all workflows are supported.
@@ -617,7 +617,10 @@ sdk_package_rid = None
 # Optional[SdkVersion] | The package version of the generated SDK.
 sdk_version = None
 # Optional[List[PropertyIdentifier]] | The identifiers of the properties to include in the response. Only selectV2 or select should be populated, but not both.
-select_v2 = None
+select_v2 = [
+    {"type": "property", "apiName": "first"},
+    {"type": "property", "apiName": "identifier"},
+]
 # Optional[bool] | A flag to use snapshot consistency when paging. Setting this to true will give you a consistent view from before you start paging through the results, ensuring you do not get duplicate or missing items. Setting this to false will let new results enter as you page, but you may encounter duplicate or missing items. This defaults to false if not specified, which means you will always get the latest results.
 snapshot = None
 # Optional[TraceParent] | The W3C trace parent header included in the request.
@@ -776,7 +779,10 @@ sdk_package_rid = None
 # Optional[SdkVersion] | The package version of the generated SDK.
 sdk_version = None
 # Optional[List[PropertyIdentifier]] | The identifiers of the properties to include in the response. Only selectV2 or select should be populated, but not both.
-select_v2 = None
+select_v2 = [
+    {"type": "property", "apiName": "firstName"},
+    {"type": "property", "apiName": "personId"},
+]
 # Optional[bool] | A flag to use snapshot consistency when paging. Setting this to true will give you a consistent view from before you start paging through the results, ensuring you do not get duplicate or missing items. Setting this to false will let new results enter as you page, but you may encounter duplicate or missing items. This defaults to false if not specified, which means you will always get the latest results.
 snapshot = None
 # Optional[TraceParent] | The W3C trace parent header included in the request.

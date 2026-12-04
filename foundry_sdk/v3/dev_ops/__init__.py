@@ -13,10 +13,10 @@
 #  limitations under the License.
 
 
-from foundry_sdk.v3.marketplace._client import AsyncMarketplaceClient
-from foundry_sdk.v3.marketplace._client import MarketplaceClient
+from foundry_sdk.v3.dev_ops._client import AsyncDevOpsClient
+from foundry_sdk.v3.dev_ops._client import DevOpsClient
 
 __all__ = [
-    "MarketplaceClient",
-    "AsyncMarketplaceClient",
+    "DevOpsClient",
+    "AsyncDevOpsClient",
 ]

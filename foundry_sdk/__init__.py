@@ -48,6 +48,7 @@ from foundry_sdk._core.context_and_environment_vars import TRANSACTION_ID_VAR
 from foundry_sdk._errors import ApiNotFoundError
 from foundry_sdk._errors import BadRequestError
 from foundry_sdk._errors import ConflictError
+from foundry_sdk._errors import ConnectionClosedError
 from foundry_sdk._errors import ConnectionError
 from foundry_sdk._errors import ConnectTimeout
 from foundry_sdk._errors import EnvironmentNotConfigured
@@ -108,6 +109,7 @@ __all__ = [
     "NotAuthenticated",
     "ConnectionError",
     "ProxyError",
+    "ConnectionClosedError",
     "PalantirRPCException",
     "BadRequestError",
     "UnauthorizedError",

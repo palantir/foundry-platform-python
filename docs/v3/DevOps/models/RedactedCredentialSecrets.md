@@ -1,6 +1,6 @@
 # RedactedCredentialSecrets
 
-Inspection data only. These names cannot be submitted as credentials for installation.
+Secret names returned for inspection only. To install, supply plaintext secrets or use `current`.
 
 ## Properties
 | Name | Type | Required | Description |

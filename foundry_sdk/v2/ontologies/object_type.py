@@ -498,7 +498,7 @@ class ObjectTypeClient:
 
         :param ontology:
         :type ontology: OntologyIdentifier
-        :param filter_link_type_rids: If provided, only return outgoing link types with RIDs in this list. If omitted, all outgoing link types for each requested object type are returned.
+        :param filter_link_type_rids: If the list is nonempty, only return outgoing link types with RIDs in the list. If the list is omitted or empty, return all outgoing link types for each requested object type.
         :type filter_link_type_rids: List[LinkTypeRid]
         :param requests:
         :type requests: List[GetOutgoingLinkTypesByObjectTypeRidBatchRequestElement]
@@ -1217,7 +1217,7 @@ class AsyncObjectTypeClient:
 
         :param ontology:
         :type ontology: OntologyIdentifier
-        :param filter_link_type_rids: If provided, only return outgoing link types with RIDs in this list. If omitted, all outgoing link types for each requested object type are returned.
+        :param filter_link_type_rids: If the list is nonempty, only return outgoing link types with RIDs in the list. If the list is omitted or empty, return all outgoing link types for each requested object type.
         :type filter_link_type_rids: List[LinkTypeRid]
         :param requests:
         :type requests: List[GetOutgoingLinkTypesByObjectTypeRidBatchRequestElement]

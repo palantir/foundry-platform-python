@@ -55,7 +55,7 @@ target_version_hint = {"versionId": "7a6f2c81-38b5-4e6d-a294-3f85d069b7c0", "typ
 
 
 try:
-    api_response = client.marketplace.MarketplaceInstallation.create(
+    api_response = client.dev_ops.MarketplaceInstallation.create(
         marketplace_rid=marketplace_rid,
         parent_folder_rid=parent_folder_rid,
         product_id=product_id,
@@ -115,7 +115,7 @@ preview = None
 
 
 try:
-    api_response = client.marketplace.MarketplaceInstallation.get(
+    api_response = client.dev_ops.MarketplaceInstallation.get(
         marketplace_installation_rid, preview=preview
     )
     print("The get response:\n")

@@ -39,7 +39,7 @@ ontology = "palantir"
 # ObjectTypeApiName | The API name of the object type. To find the API name, use the **List object types** endpoint or check the **Ontology Manager**.
 object_type = "employee"
 # PropertyValueEscapedString | The primary key of the object with the CipherText property.
-primary_key = 50030
+primary_key = "50030"
 # PropertyApiName | The API name of the CipherText property. To find the API name for your CipherText property, check the **Ontology Manager** or use the **Get object type** endpoint.
 property = "performance"
 # Optional[FoundryBranch] | The Foundry branch to read from. If not specified, the default branch will be used.
@@ -121,7 +121,7 @@ ontology = "palantir"
 # ObjectTypeApiName | The API name of the object type. To find the API name, use the **List object types** endpoint or check the **Ontology Manager**.
 object_type = "employee"
 # PropertyValueEscapedString | The primary key of the object with the CipherText property.
-primary_key = 50030
+primary_key = "50030"
 # PropertyApiName | The API name of the CipherText property. To find the API name for your CipherText property, check the **Ontology Manager** or use the **Get object type** endpoint.
 property = "performance"
 # Plaintext

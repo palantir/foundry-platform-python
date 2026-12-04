@@ -2,14 +2,15 @@
 
 Method | HTTP request | Release Stage |
 ------------- | ------------- | ----- |
-[**list**](#list) | **GET** /v3/platform/marketplaces/{marketplaceRid}/products | Private Beta |
+[**list**](#list) | **GET** /v3/platform/marketplaces/{marketplaceRid}/products | Public Beta |
 
 # **list**
 List products with a published version available in this Marketplace, ordered by product creation time, newest
 first. Each product's metadata describes its latest published version, including deprecated versions.
 
-The default and maximum page size is 100. A page may be empty even when `nextPageToken` is present;
-continue paging until it is absent.
+The default and maximum page size is 100. Requests for a larger page size will be clamped to 100.
+If `pageSize` is 0, the default page size is used. Negative values are rejected.
+A page may be empty even when `nextPageToken` is present; continue paging until it is absent.
 
 ### Parameters
 
@@ -43,7 +44,7 @@ preview = None
 
 
 try:
-    for marketplace_product in client.marketplace.Marketplace.Product.list(
+    for marketplace_product in client.dev_ops.Marketplace.Product.list(
         marketplace_rid, page_size=page_size, page_token=page_token, preview=preview
     ):
         pprint(marketplace_product)

@@ -49,7 +49,7 @@ ontology = "palantir"
 # ObjectTypeApiName | The API name of the object type. To find the API name, use the **List object types** endpoint or check the **Ontology Manager**.
 object_type = "employee"
 # PropertyValueEscapedString | The primary key of the object with the media reference property.
-primary_key = 50030
+primary_key = "50030"
 # PropertyApiName | The API name of the media reference property. To find the API name, check the **Ontology Manager** or use the **Get object type** endpoint.
 property = "profile_picture"
 # Optional[FoundryBranch] | The Foundry branch to read from. If not specified, the default branch will be used.
@@ -140,9 +140,9 @@ ontology = "palantir"
 # ObjectTypeApiName | The API name of the object type. To find the API name, use the **List object types** endpoint or check the **Ontology Manager**.
 object_type = "employee"
 # PropertyValueEscapedString | The primary key of the object with the media reference property.
-primary_key = 50030
+primary_key = "50030"
 # PropertyApiName | The API name of the media reference backed property. To find the API name, check the **Ontology Manager** or use the **Get object type** endpoint.
-property = None
+property = "profile_picture"
 # Optional[FoundryBranch] | The Foundry branch to read from. If not specified, the default branch will be used.
 branch = None
 # Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.

@@ -42,7 +42,7 @@ class BatchRequestSizeExceededLimit(errors.BadRequestError):
 
 
 class InvalidPageSizeParameters(typing_extensions.TypedDict):
-    """The provided page size was negative. Page sizes must be greater than or equal to zero."""
+    """The provided page size is outside the allowed range for this operation."""
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 

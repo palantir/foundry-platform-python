@@ -44,7 +44,7 @@ preview = None
 
 
 try:
-    api_response = client.marketplace.MarketplaceInstallationJob.abort(
+    api_response = client.dev_ops.MarketplaceInstallationJob.abort(
         marketplace_installation_job_rid, preview=preview
     )
     print("The abort response:\n")
@@ -81,6 +81,8 @@ For each target, `values` and `explicitlyUnset` replace all previously provided 
 
 Inputs omitted from both fields may be fulfilled by defaults, automatic mapping, or recommendations. Use
 `discoverInputs` to inspect available sources.
+
+To reuse this installation's current credential, set its `secrets` to `{"type": "current"}`.
 
 This operation is not idempotent. Repeating it may create another draft or return a conflict.
 
@@ -137,7 +139,7 @@ submission_mode = {"type": "draft"}
 
 
 try:
-    api_response = client.marketplace.MarketplaceInstallationJob.create(
+    api_response = client.dev_ops.MarketplaceInstallationJob.create(
         installations=installations,
         recommendations=recommendations,
         preview=preview,
@@ -173,6 +175,8 @@ and recommendation strategies.
 
 The request token must have permission to edit each target. Every input in the target product versions must
 have an API name.
+
+See more about [input API names](https://palantir.com/docs/foundry/foundry-devops/input-api-names/) in the user documentation.
 
 ### Parameters
 
@@ -217,7 +221,7 @@ source_filter = {"excludedSources": ["AUTO_MAPPED"]}
 
 
 try:
-    api_response = client.marketplace.MarketplaceInstallationJob.discover_inputs(
+    api_response = client.dev_ops.MarketplaceInstallationJob.discover_inputs(
         installations=installations,
         recommendations=recommendations,
         preview=preview,
@@ -277,7 +281,7 @@ preview = None
 
 
 try:
-    api_response = client.marketplace.MarketplaceInstallationJob.get(
+    api_response = client.dev_ops.MarketplaceInstallationJob.get(
         marketplace_installation_job_rid, preview=preview
     )
     print("The get response:\n")

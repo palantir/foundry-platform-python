@@ -799,6 +799,58 @@ def test_widgets_v2_widget_set_import():
     assert WidgetSetClient is not None
 
 
+def test_dev_ops_v3_marketplace_import():
+    from foundry_sdk.v3.dev_ops.marketplace import MarketplaceClient
+
+    assert MarketplaceClient is not None
+
+
+def test_dev_ops_v3_marketplace_installation_import():
+    from foundry_sdk.v3.dev_ops.marketplace_installation import (
+        MarketplaceInstallationClient,
+    )  # NOQA
+
+    assert MarketplaceInstallationClient is not None
+
+
+def test_dev_ops_v3_marketplace_installation_inputs_import():
+    from foundry_sdk.v3.dev_ops.marketplace_installation_inputs import (
+        MarketplaceInstallationInputsClient,
+    )  # NOQA
+
+    assert MarketplaceInstallationInputsClient is not None
+
+
+def test_dev_ops_v3_marketplace_installation_job_import():
+    from foundry_sdk.v3.dev_ops.marketplace_installation_job import (
+        MarketplaceInstallationJobClient,
+    )  # NOQA
+
+    assert MarketplaceInstallationJobClient is not None
+
+
+def test_dev_ops_v3_marketplace_installation_job_details_import():
+    from foundry_sdk.v3.dev_ops.marketplace_installation_job_details import (
+        MarketplaceInstallationJobDetailsClient,
+    )  # NOQA
+
+    assert MarketplaceInstallationJobDetailsClient is not None
+
+
+def test_dev_ops_v3_marketplace_product_import():
+    from foundry_sdk.v3.dev_ops.marketplace_product import MarketplaceProductClient
+
+    assert MarketplaceProductClient is not None
+
+
+def test_dev_ops_v3_marketplace_product_release_version_import():
+    from foundry_sdk.v3.dev_ops.marketplace_product_release_version import (
+        MarketplaceProductReleaseVersionClient,
+    )  # NOQA
+
+    assert MarketplaceProductReleaseVersionClient is not None
+
+
 def test_endpoints_v3_endpoint_set_import():
     from foundry_sdk.v3.endpoints.endpoint_set import EndpointSetClient
 
@@ -839,50 +891,6 @@ def test_filesystem_v3_space_import():
     from foundry_sdk.v3.filesystem.space import SpaceClient
 
     assert SpaceClient is not None
-
-
-def test_marketplace_v3_marketplace_import():
-    from foundry_sdk.v3.marketplace.marketplace import MarketplaceClient
-
-    assert MarketplaceClient is not None
-
-
-def test_marketplace_v3_marketplace_installation_import():
-    from foundry_sdk.v3.marketplace.marketplace_installation import (
-        MarketplaceInstallationClient,
-    )  # NOQA
-
-    assert MarketplaceInstallationClient is not None
-
-
-def test_marketplace_v3_marketplace_installation_inputs_import():
-    from foundry_sdk.v3.marketplace.marketplace_installation_inputs import (
-        MarketplaceInstallationInputsClient,
-    )  # NOQA
-
-    assert MarketplaceInstallationInputsClient is not None
-
-
-def test_marketplace_v3_marketplace_installation_job_import():
-    from foundry_sdk.v3.marketplace.marketplace_installation_job import (
-        MarketplaceInstallationJobClient,
-    )  # NOQA
-
-    assert MarketplaceInstallationJobClient is not None
-
-
-def test_marketplace_v3_marketplace_installation_job_details_import():
-    from foundry_sdk.v3.marketplace.marketplace_installation_job_details import (
-        MarketplaceInstallationJobDetailsClient,
-    )  # NOQA
-
-    assert MarketplaceInstallationJobDetailsClient is not None
-
-
-def test_marketplace_v3_marketplace_product_import():
-    from foundry_sdk.v3.marketplace.marketplace_product import MarketplaceProductClient
-
-    assert MarketplaceProductClient is not None
 
 
 def test_orchestrator_v3_process_execution_import():

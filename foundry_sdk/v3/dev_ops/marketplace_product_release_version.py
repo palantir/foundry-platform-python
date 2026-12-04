@@ -22,13 +22,13 @@ from foundry_sdk import _core as core
 from foundry_sdk import _errors as errors
 from foundry_sdk.v3.core import errors as core_errors
 from foundry_sdk.v3.core import models as core_models
-from foundry_sdk.v3.marketplace import errors as marketplace_errors
-from foundry_sdk.v3.marketplace import models as marketplace_models
+from foundry_sdk.v3.dev_ops import errors as dev_ops_errors
+from foundry_sdk.v3.dev_ops import models as dev_ops_models
 
 
-class MarketplaceProductClient:
+class MarketplaceProductReleaseVersionClient:
     """
-    The API client for the MarketplaceProduct Resource.
+    The API client for the MarketplaceProductReleaseVersion Resource.
 
     :param auth: Your auth configuration.
     :param hostname: The hostname supplier for resolving base URLs.
@@ -52,33 +52,37 @@ class MarketplaceProductClient:
             auth=auth, hostname=self._hostname_supplier, config=config
         )
 
-        self.with_streaming_response = _MarketplaceProductClientStreaming(self)
-        self.with_raw_response = _MarketplaceProductClientRaw(self)
+        self.with_streaming_response = _MarketplaceProductReleaseVersionClientStreaming(self)
+        self.with_raw_response = _MarketplaceProductReleaseVersionClientRaw(self)
 
     @core.maybe_ignore_preview
     @pydantic.validate_call
     @errors.handle_unexpected
     def list(
         self,
-        marketplace_rid: marketplace_models.MarketplaceRid,
+        marketplace_rid: dev_ops_models.MarketplaceRid,
+        product_id: dev_ops_models.ProductId,
         *,
         page_size: typing.Optional[core_models.PageSize] = None,
         page_token: typing.Optional[core_models.PageToken] = None,
         preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> core.ResourceIterator[marketplace_models.MarketplaceProduct]:
+    ) -> core.ResourceIterator[dev_ops_models.MarketplaceProductReleaseVersion]:
         """
-        List products with a published version available in this Marketplace, ordered by product creation time, newest
-        first. Each product's metadata describes its latest published version, including deprecated versions.
+        List published versions of a product available in this Marketplace, ordered by semantic version descending
+        (major, then minor, then patch), with version UUID descending as the tie-breaker. Includes deprecated versions.
 
-        The default and maximum page size is 100. A page may be empty even when `nextPageToken` is present;
-        continue paging until it is absent.
+        The default and maximum page size is 100. Requests for a larger page size will be clamped to 100.
+        If `pageSize` is 0, the default page size is used. Negative values are rejected.
+        A page may be empty even when `nextPageToken` is present; continue paging until it is absent.
 
-        Required scopes: [api:v3:marketplace-product:read:list]
+        Required scopes: [api:v3:marketplace-product-release-version:read:list]
 
         :param marketplace_rid:
         :type marketplace_rid: MarketplaceRid
+        :param product_id:
+        :type product_id: ProductId
         :param page_size:
         :type page_size: Optional[PageSize]
         :param page_token:
@@ -88,17 +92,18 @@ class MarketplaceProductClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: core.ResourceIterator[marketplace_models.MarketplaceProduct]
+        :rtype: core.ResourceIterator[dev_ops_models.MarketplaceProductReleaseVersion]
 
-        :raises InvalidPageSize: The provided page size was negative. Page sizes must be greater than or equal to zero.
+        :raises InvalidPageSize: The provided page size is outside the allowed range for this operation.
         :raises InvalidPageToken: The page token is invalid. Use the `nextPageToken` value returned by the previous response.
         :raises MarketplaceNotFound:
+        :raises MarketplaceProductNotFound:
         """
 
         return self._api_client.call_api(
             core.RequestInfo(
                 method="GET",
-                resource_path="/v3/platform/marketplaces/{marketplaceRid}/products",
+                resource_path="/v3/platform/marketplaces/{marketplaceRid}/products/{productId}/releaseVersions",
                 query_params={
                     "pageSize": page_size,
                     "pageToken": page_token,
@@ -106,40 +111,42 @@ class MarketplaceProductClient:
                 },
                 path_params={
                     "marketplaceRid": marketplace_rid,
+                    "productId": product_id,
                 },
                 header_params={
                     "Accept": "application/json",
                 },
                 body=None,
-                response_type=marketplace_models.ListMarketplaceProductsResponse,
+                response_type=dev_ops_models.ListMarketplaceProductReleaseVersionsResponse,
                 request_timeout=request_timeout,
                 throwable_errors={
                     "InvalidPageSize": core_errors.InvalidPageSize,
                     "InvalidPageToken": core_errors.InvalidPageToken,
-                    "MarketplaceNotFound": marketplace_errors.MarketplaceNotFound,
+                    "MarketplaceNotFound": dev_ops_errors.MarketplaceNotFound,
+                    "MarketplaceProductNotFound": dev_ops_errors.MarketplaceProductNotFound,
                 },
                 response_mode=_sdk_internal.get("response_mode", "ITERATOR"),
             ),
         )
 
 
-class _MarketplaceProductClientRaw:
-    def __init__(self, client: MarketplaceProductClient) -> None:
-        def list(_: marketplace_models.ListMarketplaceProductsResponse): ...
+class _MarketplaceProductReleaseVersionClientRaw:
+    def __init__(self, client: MarketplaceProductReleaseVersionClient) -> None:
+        def list(_: dev_ops_models.ListMarketplaceProductReleaseVersionsResponse): ...
 
         self.list = core.with_raw_response(list, client.list)
 
 
-class _MarketplaceProductClientStreaming:
-    def __init__(self, client: MarketplaceProductClient) -> None:
-        def list(_: marketplace_models.ListMarketplaceProductsResponse): ...
+class _MarketplaceProductReleaseVersionClientStreaming:
+    def __init__(self, client: MarketplaceProductReleaseVersionClient) -> None:
+        def list(_: dev_ops_models.ListMarketplaceProductReleaseVersionsResponse): ...
 
         self.list = core.with_streaming_response(list, client.list)
 
 
-class AsyncMarketplaceProductClient:
+class AsyncMarketplaceProductReleaseVersionClient:
     """
-    The API client for the MarketplaceProduct Resource.
+    The API client for the MarketplaceProductReleaseVersion Resource.
 
     :param auth: Your auth configuration.
     :param hostname: The hostname supplier for resolving base URLs.
@@ -163,33 +170,37 @@ class AsyncMarketplaceProductClient:
             auth=auth, hostname=self._hostname_supplier, config=config
         )
 
-        self.with_streaming_response = _AsyncMarketplaceProductClientStreaming(self)
-        self.with_raw_response = _AsyncMarketplaceProductClientRaw(self)
+        self.with_streaming_response = _AsyncMarketplaceProductReleaseVersionClientStreaming(self)
+        self.with_raw_response = _AsyncMarketplaceProductReleaseVersionClientRaw(self)
 
     @core.maybe_ignore_preview
     @pydantic.validate_call
     @errors.handle_unexpected
     def list(
         self,
-        marketplace_rid: marketplace_models.MarketplaceRid,
+        marketplace_rid: dev_ops_models.MarketplaceRid,
+        product_id: dev_ops_models.ProductId,
         *,
         page_size: typing.Optional[core_models.PageSize] = None,
         page_token: typing.Optional[core_models.PageToken] = None,
         preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> core.AsyncResourceIterator[marketplace_models.MarketplaceProduct]:
+    ) -> core.AsyncResourceIterator[dev_ops_models.MarketplaceProductReleaseVersion]:
         """
-        List products with a published version available in this Marketplace, ordered by product creation time, newest
-        first. Each product's metadata describes its latest published version, including deprecated versions.
+        List published versions of a product available in this Marketplace, ordered by semantic version descending
+        (major, then minor, then patch), with version UUID descending as the tie-breaker. Includes deprecated versions.
 
-        The default and maximum page size is 100. A page may be empty even when `nextPageToken` is present;
-        continue paging until it is absent.
+        The default and maximum page size is 100. Requests for a larger page size will be clamped to 100.
+        If `pageSize` is 0, the default page size is used. Negative values are rejected.
+        A page may be empty even when `nextPageToken` is present; continue paging until it is absent.
 
-        Required scopes: [api:v3:marketplace-product:read:list]
+        Required scopes: [api:v3:marketplace-product-release-version:read:list]
 
         :param marketplace_rid:
         :type marketplace_rid: MarketplaceRid
+        :param product_id:
+        :type product_id: ProductId
         :param page_size:
         :type page_size: Optional[PageSize]
         :param page_token:
@@ -199,17 +210,18 @@ class AsyncMarketplaceProductClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: core.AsyncResourceIterator[marketplace_models.MarketplaceProduct]
+        :rtype: core.AsyncResourceIterator[dev_ops_models.MarketplaceProductReleaseVersion]
 
-        :raises InvalidPageSize: The provided page size was negative. Page sizes must be greater than or equal to zero.
+        :raises InvalidPageSize: The provided page size is outside the allowed range for this operation.
         :raises InvalidPageToken: The page token is invalid. Use the `nextPageToken` value returned by the previous response.
         :raises MarketplaceNotFound:
+        :raises MarketplaceProductNotFound:
         """
 
         return self._api_client.call_api(
             core.RequestInfo(
                 method="GET",
-                resource_path="/v3/platform/marketplaces/{marketplaceRid}/products",
+                resource_path="/v3/platform/marketplaces/{marketplaceRid}/products/{productId}/releaseVersions",
                 query_params={
                     "pageSize": page_size,
                     "pageToken": page_token,
@@ -217,32 +229,34 @@ class AsyncMarketplaceProductClient:
                 },
                 path_params={
                     "marketplaceRid": marketplace_rid,
+                    "productId": product_id,
                 },
                 header_params={
                     "Accept": "application/json",
                 },
                 body=None,
-                response_type=marketplace_models.ListMarketplaceProductsResponse,
+                response_type=dev_ops_models.ListMarketplaceProductReleaseVersionsResponse,
                 request_timeout=request_timeout,
                 throwable_errors={
                     "InvalidPageSize": core_errors.InvalidPageSize,
                     "InvalidPageToken": core_errors.InvalidPageToken,
-                    "MarketplaceNotFound": marketplace_errors.MarketplaceNotFound,
+                    "MarketplaceNotFound": dev_ops_errors.MarketplaceNotFound,
+                    "MarketplaceProductNotFound": dev_ops_errors.MarketplaceProductNotFound,
                 },
                 response_mode=_sdk_internal.get("response_mode", "ITERATOR"),
             ),
         )
 
 
-class _AsyncMarketplaceProductClientRaw:
-    def __init__(self, client: AsyncMarketplaceProductClient) -> None:
-        def list(_: marketplace_models.ListMarketplaceProductsResponse): ...
+class _AsyncMarketplaceProductReleaseVersionClientRaw:
+    def __init__(self, client: AsyncMarketplaceProductReleaseVersionClient) -> None:
+        def list(_: dev_ops_models.ListMarketplaceProductReleaseVersionsResponse): ...
 
         self.list = core.async_with_raw_response(list, client.list)
 
 
-class _AsyncMarketplaceProductClientStreaming:
-    def __init__(self, client: AsyncMarketplaceProductClient) -> None:
-        def list(_: marketplace_models.ListMarketplaceProductsResponse): ...
+class _AsyncMarketplaceProductReleaseVersionClientStreaming:
+    def __init__(self, client: AsyncMarketplaceProductReleaseVersionClient) -> None:
+        def list(_: dev_ops_models.ListMarketplaceProductReleaseVersionsResponse): ...
 
         self.list = core.async_with_streaming_response(list, client.list)

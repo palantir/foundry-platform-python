@@ -7,7 +7,7 @@ The latest published version of a product available in a particular Marketplace.
 | ------------ | ------------- | ------------- | ------------- |
 **deprecated** | bool | Yes | Whether this version is deprecated. A deprecated version may still be available for installation. |
 **semantic_version** | ProductSemanticVersion | Yes |  |
-**supports_input_api_names** | bool | Yes | Whether input API names are enabled for this product version. This does not guarantee that an installation job will pass other validations. |
+**supports_input_api_names** | bool | Yes | Whether input API names are enabled for this product version. Input API names are required to discover inputs for, or create an installation job that includes, this product version.  See more about [input API names](https://palantir.com/docs/foundry/foundry-devops/input-api-names/) in the user documentation. |
 **version_id** | ProductVersionId | Yes |  |
 
 

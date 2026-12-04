@@ -44,7 +44,7 @@ preview = None
 
 
 try:
-    api_response = client.marketplace.MarketplaceInstallationJob.Details.get(
+    api_response = client.dev_ops.MarketplaceInstallationJob.Details.get(
         marketplace_installation_job_rid, preview=preview
     )
     print("The get response:\n")

@@ -45,6 +45,7 @@ from typing import get_args
 from typing import get_origin
 from urllib.parse import quote
 
+import anyio
 import httpx
 import pydantic
 from retrying import retry  # type: ignore
@@ -67,6 +68,7 @@ from foundry_sdk._core.table import ParquetTableResponse
 from foundry_sdk._errors import ApiNotFoundError
 from foundry_sdk._errors import BadRequestError
 from foundry_sdk._errors import ConflictError
+from foundry_sdk._errors import ConnectionClosedError
 from foundry_sdk._errors import ConnectionError
 from foundry_sdk._errors import ConnectTimeout
 from foundry_sdk._errors import InternalServerError
@@ -105,10 +107,25 @@ def error_handling():
         raise ConnectTimeout(str(e)) from e
     except httpx.ConnectError as e:
         raise ConnectionError(str(e)) from e
+    except (httpx.ReadError, httpx.WriteError, httpx.RemoteProtocolError) as e:
+        raise ConnectionClosedError(str(e)) from e
     except httpx.ReadTimeout as e:
         raise ReadTimeout(str(e)) from e
     except httpx.WriteTimeout as e:
         raise WriteTimeout(str(e)) from e
+
+
+@contextlib.contextmanager
+def redirect_error_handling(request: httpx.Request):
+    """Raises ConnectionClosedError if a redirect fails to connect, since the server already received the request."""
+    try:
+        yield
+    except (httpx.ConnectError, httpx.ConnectTimeout, httpx.ProxyError) as e:
+        if e.request is request:
+            raise
+        raise ConnectionClosedError(
+            f"Failed to follow redirect to {e.request.url.host}: {e}"
+        ) from e
 
 
 AnyParameters = ParamSpec("AnyParameters")
@@ -654,6 +671,10 @@ def apply_middleware(
     )
 
 
+# https://datatracker.ietf.org/doc/html/rfc7231#section-4.2.2
+_IDEMPOTENT_METHODS = ("GET", "HEAD", "OPTIONS", "PUT", "DELETE")
+
+
 class RetryingMiddleware(ApiMiddleware):
     """Middleware that implements automatic retry logic with exponential backoff."""
 
@@ -676,7 +697,7 @@ class RetryingMiddleware(ApiMiddleware):
     ) -> Any:
         @retry(
             stop_max_attempt_number=self._max_retries,
-            retry_on_exception=self._is_retryable,
+            retry_on_exception=functools.partial(self._is_retryable, request_info),
             wait_func=self._get_backoff_ms,
         )
         def call_api_retrying() -> Any:
@@ -684,13 +705,19 @@ class RetryingMiddleware(ApiMiddleware):
 
         return call_api_retrying()
 
-    def _is_retryable(self, exception: Exception) -> bool:
+    def _is_retryable(self, request_info: RequestInfo, exception: Exception) -> bool:
         """
         Determine if an exception should trigger a retry.
 
-        Retry behavior matches dialogue client:
+        Like dialogue client, retries connection failures and retryable QoS responses but not read or write timeouts,
+        except that a connection failure after the server received the request is only retried for idempotent methods:
         https://github.com/palantir/dialogue/blob/ae875833ad3b6e7a1d6786b77a853a114f73ffee/dialogue-core/src/main/java/com/palantir/dialogue/core/RetryingChannel.java#L383
+        https://github.com/palantir/dialogue/blob/ae875833ad3b6e7a1d6786b77a853a114f73ffee/dialogue-core/src/main/java/com/palantir/dialogue/core/RetryingChannel.java#L394
         """
+        if isinstance(exception, ConnectionClosedError):
+            return request_info.method in _IDEMPOTENT_METHODS
+        if isinstance(exception, ConnectionError):
+            return True
         if self._propagate_qos == "AUTOMATIC_RETRY" and isinstance(
             exception, (RateLimitError, ServiceUnavailable)
         ):
@@ -709,6 +736,24 @@ class RetryingMiddleware(ApiMiddleware):
         return self._backoff_slot_size_ms * round(
             (2**previous_attempt_number) * self._random.random()
         )
+
+
+class AsyncRetryingMiddleware(RetryingMiddleware):
+    """Middleware that applies the retry logic of RetryingMiddleware to requests that return an awaitable."""
+
+    async def call_api(
+        self,
+        request_info: RequestInfo,
+        next_call: Callable[[RequestInfo], Any],
+    ) -> Any:
+        for attempt_number in range(1, self._max_retries):
+            try:
+                return await next_call(request_info)
+            except Exception as e:
+                if not self._is_retryable(request_info, e):
+                    raise
+            await anyio.sleep(self._get_backoff_ms(attempt_number, 0) / 1000)
+        return await next_call(request_info)
 
 
 class ApiClient(BaseApiClient):
@@ -770,10 +815,11 @@ class ApiClient(BaseApiClient):
                     timeout=self._get_timeout(request_info),
                 )
 
-                return self._session.send(
-                    request=request,
-                    stream=response_mode in _STREAMED_RESPONSE_MODES,
-                )
+                with redirect_error_handling(request):
+                    return self._session.send(
+                        request=request,
+                        stream=response_mode in _STREAMED_RESPONSE_MODES,
+                    )
 
             res = self._auth.execute_with_token(make_request)
 
@@ -825,7 +871,7 @@ class AsyncApiClient(BaseApiClient):
         super().__init__(auth, hostname, config)
         self._client = AsyncHttpClient(config)
         self._middleware: list[ApiMiddleware] = [
-            RetryingMiddleware(
+            AsyncRetryingMiddleware(
                 max_retries=config.max_retries if config else None,
                 propagate_qos=config.propagate_qos if config else None,
                 backoff_slot_size_ms=config.backoff_slot_size_ms if config else None,
@@ -834,10 +880,6 @@ class AsyncApiClient(BaseApiClient):
 
     def call_api(self, request_info: RequestInfo) -> Any:
         """Makes the HTTP request (asynchronous)"""
-        # Wrap the actual call in the middleware chain
-        return apply_middleware(self._middleware, self._call_api)(request_info)
-
-    def _call_api(self, request_info: RequestInfo) -> Any:
         response_mode = self._get_response_mode(request_info)
 
         if response_mode == "ITERATOR":
@@ -875,7 +917,15 @@ class AsyncApiClient(BaseApiClient):
         else:
             return self._async_call_api(request_info, response_mode)
 
-    async def _async_call_api(self, request_info: RequestInfo, response_mode: ResponseMode) -> Any:
+    def _async_call_api(
+        self, request_info: RequestInfo, response_mode: ResponseMode
+    ) -> Awaitable[Any]:
+        # Middleware runs on each request when it is awaited, not in call_api, so retries can await the request.
+        return apply_middleware(
+            self._middleware, functools.partial(self._send, response_mode=response_mode)
+        )(request_info)
+
+    async def _send(self, request_info: RequestInfo, response_mode: ResponseMode) -> Any:
         with error_handling():
 
             async def make_request(token: Token):
@@ -888,9 +938,10 @@ class AsyncApiClient(BaseApiClient):
                     timeout=self._get_timeout(request_info),
                 )
 
-                return await self._client.send(
-                    request=request, stream=response_mode in _STREAMED_RESPONSE_MODES
-                )
+                with redirect_error_handling(request):
+                    return await self._client.send(
+                        request=request, stream=response_mode in _STREAMED_RESPONSE_MODES
+                    )
 
             res = await self._auth.execute_with_token(make_request)
 

@@ -22,8 +22,8 @@ import typing_extensions
 from foundry_sdk import _core as core
 from foundry_sdk import _errors as errors
 from foundry_sdk.v3.core import models as core_models
-from foundry_sdk.v3.marketplace import errors as marketplace_errors
-from foundry_sdk.v3.marketplace import models as marketplace_models
+from foundry_sdk.v3.dev_ops import errors as dev_ops_errors
+from foundry_sdk.v3.dev_ops import models as dev_ops_models
 
 
 class MarketplaceInstallationJobClient:
@@ -57,7 +57,7 @@ class MarketplaceInstallationJobClient:
 
     @cached_property
     def Details(self):
-        from foundry_sdk.v3.marketplace.marketplace_installation_job_details import (
+        from foundry_sdk.v3.dev_ops.marketplace_installation_job_details import (
             MarketplaceInstallationJobDetailsClient,
         )  # NOQA
 
@@ -72,7 +72,7 @@ class MarketplaceInstallationJobClient:
     @errors.handle_unexpected
     def abort(
         self,
-        marketplace_installation_job_rid: marketplace_models.MarketplaceInstallationJobRid,
+        marketplace_installation_job_rid: dev_ops_models.MarketplaceInstallationJobRid,
         *,
         preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
@@ -120,9 +120,9 @@ class MarketplaceInstallationJobClient:
                 response_type=None,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "AbortInstallationJobPermissionDenied": marketplace_errors.AbortInstallationJobPermissionDenied,
-                    "MarketplaceInstallationJobNotFound": marketplace_errors.MarketplaceInstallationJobNotFound,
-                    "MarketplaceOperationFailed": marketplace_errors.MarketplaceOperationFailed,
+                    "AbortInstallationJobPermissionDenied": dev_ops_errors.AbortInstallationJobPermissionDenied,
+                    "MarketplaceInstallationJobNotFound": dev_ops_errors.MarketplaceInstallationJobNotFound,
+                    "MarketplaceOperationFailed": dev_ops_errors.MarketplaceOperationFailed,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -134,13 +134,13 @@ class MarketplaceInstallationJobClient:
     def create(
         self,
         *,
-        installations: typing.List[marketplace_models.InstallationJobTarget],
-        recommendations: typing.List[marketplace_models.RecommendationStrategy],
+        installations: typing.List[dev_ops_models.InstallationJobTarget],
+        recommendations: typing.List[dev_ops_models.RecommendationStrategy],
         preview: typing.Optional[core_models.PreviewMode] = None,
-        submission_mode: typing.Optional[marketplace_models.InstallationJobSubmissionMode] = None,
+        submission_mode: typing.Optional[dev_ops_models.InstallationJobSubmissionMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> marketplace_models.MarketplaceInstallationJob:
+    ) -> dev_ops_models.MarketplaceInstallationJob:
         """
         Create a job to upgrade existing installations to their target versions.
 
@@ -153,6 +153,8 @@ class MarketplaceInstallationJobClient:
 
         Inputs omitted from both fields may be fulfilled by defaults, automatic mapping, or recommendations. Use
         `discoverInputs` to inspect available sources.
+
+        To reuse this installation's current credential, set its `secrets` to `{"type": "current"}`.
 
         This operation is not idempotent. Repeating it may create another draft or return a conflict.
 
@@ -169,17 +171,17 @@ class MarketplaceInstallationJobClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: marketplace_models.MarketplaceInstallationJob
+        :rtype: dev_ops_models.MarketplaceInstallationJob
 
         :raises AmbiguousInstallationRecommendation: A namespace recommendation strategy matches multiple installations of the same linked product. Narrow its suffix filter or use explicit recommendations. Overlapping recommendation inputs or sources are reported separately as `InstallationError` entries in the discovery response.
         :raises ConflictingInstallationInputIntent: An input name occurs more than once in `explicitlyUnset` or occurs in both `values` and `explicitlyUnset` for the same installation.
-        :raises ConflictingInstallationJob: An installation targeted for submission already has a running job. Draft mode may still prepare a draft.
+        :raises ConflictingInstallationJob: A target installation has a running job, or another job has run for it since draft preparation began. If a job is running, wait for it to finish before retrying. If a job has run since draft preparation began, retry by creating a new job to prepare a draft using the installation's latest state. Draft mode may still prepare a draft while a job is running.
         :raises ConflictingInstallationRecommendation: A recommendation supplies a product that is also included in the requested targets. Remove that recommendation.
         :raises CreateInstallationJobPermissionDenied: The request token cannot prepare or submit a job for one or more target installations or dependencies.
         :raises DuplicateInstallationJobInstallations: An installation occurs more than once in the target list.
         :raises DuplicateInstallationJobProducts: More than one target installation uses the same product.
         :raises InstallationDraftAlreadyExists: The caller already has a preparing or idle draft for a target installation. Complete or abort the existing draft before preparing another job or discovering inputs for that installation.
-        :raises InstallationInputApiNamesNotEnabled: One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them.
+        :raises InstallationInputApiNamesNotEnabled: One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them.  See more about [input API names](https://palantir.com/docs/foundry/foundry-devops/input-api-names/) in the user documentation.
         :raises InstallationInputNotFound: An input API name is not present in the selected product version.
         :raises InstallationJobMarketplaceConstraintViolated: The target products must belong to a single marketplace.
         :raises InstallationJobNamespaceConstraintViolated: The target installations must belong to a single namespace.
@@ -207,36 +209,36 @@ class MarketplaceInstallationJobClient:
                     "Content-Type": "application/json",
                     "Accept": "application/json",
                 },
-                body=marketplace_models.CreateMarketplaceInstallationJobRequest(
+                body=dev_ops_models.CreateMarketplaceInstallationJobRequest(
                     installations=installations,
                     recommendations=recommendations,
                     submission_mode=submission_mode,
                 ),
-                response_type=marketplace_models.MarketplaceInstallationJob,
+                response_type=dev_ops_models.MarketplaceInstallationJob,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "AmbiguousInstallationRecommendation": marketplace_errors.AmbiguousInstallationRecommendation,
-                    "ConflictingInstallationInputIntent": marketplace_errors.ConflictingInstallationInputIntent,
-                    "ConflictingInstallationJob": marketplace_errors.ConflictingInstallationJob,
-                    "ConflictingInstallationRecommendation": marketplace_errors.ConflictingInstallationRecommendation,
-                    "CreateInstallationJobPermissionDenied": marketplace_errors.CreateInstallationJobPermissionDenied,
-                    "DuplicateInstallationJobInstallations": marketplace_errors.DuplicateInstallationJobInstallations,
-                    "DuplicateInstallationJobProducts": marketplace_errors.DuplicateInstallationJobProducts,
-                    "InstallationDraftAlreadyExists": marketplace_errors.InstallationDraftAlreadyExists,
-                    "InstallationInputApiNamesNotEnabled": marketplace_errors.InstallationInputApiNamesNotEnabled,
-                    "InstallationInputNotFound": marketplace_errors.InstallationInputNotFound,
-                    "InstallationJobMarketplaceConstraintViolated": marketplace_errors.InstallationJobMarketplaceConstraintViolated,
-                    "InstallationJobNamespaceConstraintViolated": marketplace_errors.InstallationJobNamespaceConstraintViolated,
-                    "InstallationJobOntologyConstraintViolated": marketplace_errors.InstallationJobOntologyConstraintViolated,
-                    "InstallationTargetVersionNotFound": marketplace_errors.InstallationTargetVersionNotFound,
-                    "InstallationUninstallStarted": marketplace_errors.InstallationUninstallStarted,
-                    "InvalidInstallationInput": marketplace_errors.InvalidInstallationInput,
-                    "InvalidInstallationTargetVersion": marketplace_errors.InvalidInstallationTargetVersion,
-                    "MarketplaceInstallationNotFound": marketplace_errors.MarketplaceInstallationNotFound,
-                    "MarketplaceOperationFailed": marketplace_errors.MarketplaceOperationFailed,
-                    "MaxInstallationJobInstallationsCountExceeded": marketplace_errors.MaxInstallationJobInstallationsCountExceeded,
-                    "MissingInstallationInputParentValue": marketplace_errors.MissingInstallationInputParentValue,
-                    "MissingInstallationJobInstallations": marketplace_errors.MissingInstallationJobInstallations,
+                    "AmbiguousInstallationRecommendation": dev_ops_errors.AmbiguousInstallationRecommendation,
+                    "ConflictingInstallationInputIntent": dev_ops_errors.ConflictingInstallationInputIntent,
+                    "ConflictingInstallationJob": dev_ops_errors.ConflictingInstallationJob,
+                    "ConflictingInstallationRecommendation": dev_ops_errors.ConflictingInstallationRecommendation,
+                    "CreateInstallationJobPermissionDenied": dev_ops_errors.CreateInstallationJobPermissionDenied,
+                    "DuplicateInstallationJobInstallations": dev_ops_errors.DuplicateInstallationJobInstallations,
+                    "DuplicateInstallationJobProducts": dev_ops_errors.DuplicateInstallationJobProducts,
+                    "InstallationDraftAlreadyExists": dev_ops_errors.InstallationDraftAlreadyExists,
+                    "InstallationInputApiNamesNotEnabled": dev_ops_errors.InstallationInputApiNamesNotEnabled,
+                    "InstallationInputNotFound": dev_ops_errors.InstallationInputNotFound,
+                    "InstallationJobMarketplaceConstraintViolated": dev_ops_errors.InstallationJobMarketplaceConstraintViolated,
+                    "InstallationJobNamespaceConstraintViolated": dev_ops_errors.InstallationJobNamespaceConstraintViolated,
+                    "InstallationJobOntologyConstraintViolated": dev_ops_errors.InstallationJobOntologyConstraintViolated,
+                    "InstallationTargetVersionNotFound": dev_ops_errors.InstallationTargetVersionNotFound,
+                    "InstallationUninstallStarted": dev_ops_errors.InstallationUninstallStarted,
+                    "InvalidInstallationInput": dev_ops_errors.InvalidInstallationInput,
+                    "InvalidInstallationTargetVersion": dev_ops_errors.InvalidInstallationTargetVersion,
+                    "MarketplaceInstallationNotFound": dev_ops_errors.MarketplaceInstallationNotFound,
+                    "MarketplaceOperationFailed": dev_ops_errors.MarketplaceOperationFailed,
+                    "MaxInstallationJobInstallationsCountExceeded": dev_ops_errors.MaxInstallationJobInstallationsCountExceeded,
+                    "MissingInstallationInputParentValue": dev_ops_errors.MissingInstallationInputParentValue,
+                    "MissingInstallationJobInstallations": dev_ops_errors.MissingInstallationJobInstallations,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -248,13 +250,13 @@ class MarketplaceInstallationJobClient:
     def discover_inputs(
         self,
         *,
-        installations: typing.List[marketplace_models.InstallationTarget],
-        recommendations: typing.List[marketplace_models.RecommendationStrategy],
+        installations: typing.List[dev_ops_models.InstallationTarget],
+        recommendations: typing.List[dev_ops_models.RecommendationStrategy],
         preview: typing.Optional[core_models.PreviewMode] = None,
-        source_filter: typing.Optional[marketplace_models.SourceFilter] = None,
+        source_filter: typing.Optional[dev_ops_models.SourceFilter] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> marketplace_models.DiscoverInstallationJobInputsResponse:
+    ) -> dev_ops_models.DiscoverInstallationJobInputsResponse:
         """
         Discover required and optional inputs for existing installations and their proposed target versions.
 
@@ -263,6 +265,8 @@ class MarketplaceInstallationJobClient:
 
         The request token must have permission to edit each target. Every input in the target product versions must
         have an API name.
+
+        See more about [input API names](https://palantir.com/docs/foundry/foundry-devops/input-api-names/) in the user documentation.
 
         Required scopes: [api:v3:marketplace-installation-job:read:discover-inputs]
 
@@ -277,7 +281,7 @@ class MarketplaceInstallationJobClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: marketplace_models.DiscoverInstallationJobInputsResponse
+        :rtype: dev_ops_models.DiscoverInstallationJobInputsResponse
 
         :raises AmbiguousInstallationRecommendation: A namespace recommendation strategy matches multiple installations of the same linked product. Narrow its suffix filter or use explicit recommendations. Overlapping recommendation inputs or sources are reported separately as `InstallationError` entries in the discovery response.
         :raises ConflictingInstallationRecommendation: A recommendation supplies a product that is also included in the requested targets. Remove that recommendation.
@@ -286,7 +290,7 @@ class MarketplaceInstallationJobClient:
         :raises DuplicateInstallationJobInstallations: An installation occurs more than once in the target list.
         :raises DuplicateInstallationJobProducts: More than one target installation uses the same product.
         :raises InstallationDraftAlreadyExists: The caller already has a preparing or idle draft for a target installation. Complete or abort the existing draft before preparing another job or discovering inputs for that installation.
-        :raises InstallationInputApiNamesNotEnabled: One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them.
+        :raises InstallationInputApiNamesNotEnabled: One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them.  See more about [input API names](https://palantir.com/docs/foundry/foundry-devops/input-api-names/) in the user documentation.
         :raises InstallationJobMarketplaceConstraintViolated: The target products must belong to a single marketplace.
         :raises InstallationJobNamespaceConstraintViolated: The target installations must belong to a single namespace.
         :raises InstallationJobOntologyConstraintViolated: The target installations must have at most one resulting ontology after applying location overrides.
@@ -311,32 +315,32 @@ class MarketplaceInstallationJobClient:
                     "Content-Type": "application/json",
                     "Accept": "application/json",
                 },
-                body=marketplace_models.DiscoverInstallationJobInputsRequest(
+                body=dev_ops_models.DiscoverInstallationJobInputsRequest(
                     installations=installations,
                     recommendations=recommendations,
                     source_filter=source_filter,
                 ),
-                response_type=marketplace_models.DiscoverInstallationJobInputsResponse,
+                response_type=dev_ops_models.DiscoverInstallationJobInputsResponse,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "AmbiguousInstallationRecommendation": marketplace_errors.AmbiguousInstallationRecommendation,
-                    "ConflictingInstallationRecommendation": marketplace_errors.ConflictingInstallationRecommendation,
-                    "DiscoverInstallationJobInputsFailed": marketplace_errors.DiscoverInstallationJobInputsFailed,
-                    "DiscoverInstallationJobInputsPermissionDenied": marketplace_errors.DiscoverInstallationJobInputsPermissionDenied,
-                    "DuplicateInstallationJobInstallations": marketplace_errors.DuplicateInstallationJobInstallations,
-                    "DuplicateInstallationJobProducts": marketplace_errors.DuplicateInstallationJobProducts,
-                    "InstallationDraftAlreadyExists": marketplace_errors.InstallationDraftAlreadyExists,
-                    "InstallationInputApiNamesNotEnabled": marketplace_errors.InstallationInputApiNamesNotEnabled,
-                    "InstallationJobMarketplaceConstraintViolated": marketplace_errors.InstallationJobMarketplaceConstraintViolated,
-                    "InstallationJobNamespaceConstraintViolated": marketplace_errors.InstallationJobNamespaceConstraintViolated,
-                    "InstallationJobOntologyConstraintViolated": marketplace_errors.InstallationJobOntologyConstraintViolated,
-                    "InstallationTargetVersionNotFound": marketplace_errors.InstallationTargetVersionNotFound,
-                    "InstallationUninstallStarted": marketplace_errors.InstallationUninstallStarted,
-                    "InvalidInstallationTargetVersion": marketplace_errors.InvalidInstallationTargetVersion,
-                    "MarketplaceInstallationNotFound": marketplace_errors.MarketplaceInstallationNotFound,
-                    "MarketplaceOperationFailed": marketplace_errors.MarketplaceOperationFailed,
-                    "MaxInstallationJobInstallationsCountExceeded": marketplace_errors.MaxInstallationJobInstallationsCountExceeded,
-                    "MissingInstallationJobInstallations": marketplace_errors.MissingInstallationJobInstallations,
+                    "AmbiguousInstallationRecommendation": dev_ops_errors.AmbiguousInstallationRecommendation,
+                    "ConflictingInstallationRecommendation": dev_ops_errors.ConflictingInstallationRecommendation,
+                    "DiscoverInstallationJobInputsFailed": dev_ops_errors.DiscoverInstallationJobInputsFailed,
+                    "DiscoverInstallationJobInputsPermissionDenied": dev_ops_errors.DiscoverInstallationJobInputsPermissionDenied,
+                    "DuplicateInstallationJobInstallations": dev_ops_errors.DuplicateInstallationJobInstallations,
+                    "DuplicateInstallationJobProducts": dev_ops_errors.DuplicateInstallationJobProducts,
+                    "InstallationDraftAlreadyExists": dev_ops_errors.InstallationDraftAlreadyExists,
+                    "InstallationInputApiNamesNotEnabled": dev_ops_errors.InstallationInputApiNamesNotEnabled,
+                    "InstallationJobMarketplaceConstraintViolated": dev_ops_errors.InstallationJobMarketplaceConstraintViolated,
+                    "InstallationJobNamespaceConstraintViolated": dev_ops_errors.InstallationJobNamespaceConstraintViolated,
+                    "InstallationJobOntologyConstraintViolated": dev_ops_errors.InstallationJobOntologyConstraintViolated,
+                    "InstallationTargetVersionNotFound": dev_ops_errors.InstallationTargetVersionNotFound,
+                    "InstallationUninstallStarted": dev_ops_errors.InstallationUninstallStarted,
+                    "InvalidInstallationTargetVersion": dev_ops_errors.InvalidInstallationTargetVersion,
+                    "MarketplaceInstallationNotFound": dev_ops_errors.MarketplaceInstallationNotFound,
+                    "MarketplaceOperationFailed": dev_ops_errors.MarketplaceOperationFailed,
+                    "MaxInstallationJobInstallationsCountExceeded": dev_ops_errors.MaxInstallationJobInstallationsCountExceeded,
+                    "MissingInstallationJobInstallations": dev_ops_errors.MissingInstallationJobInstallations,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -347,12 +351,12 @@ class MarketplaceInstallationJobClient:
     @errors.handle_unexpected
     def get(
         self,
-        marketplace_installation_job_rid: marketplace_models.MarketplaceInstallationJobRid,
+        marketplace_installation_job_rid: dev_ops_models.MarketplaceInstallationJobRid,
         *,
         preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> marketplace_models.MarketplaceInstallationJob:
+    ) -> dev_ops_models.MarketplaceInstallationJob:
         """
         Get the current status of an installation job through draft preparation and execution.
 
@@ -368,7 +372,7 @@ class MarketplaceInstallationJobClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: marketplace_models.MarketplaceInstallationJob
+        :rtype: dev_ops_models.MarketplaceInstallationJob
 
         :raises MarketplaceInstallationJobNotFound:
         :raises MarketplaceOperationFailed: Marketplace could not complete the operation. The underlying error name and code are provided for diagnosis; its message and parameters are omitted.
@@ -388,11 +392,11 @@ class MarketplaceInstallationJobClient:
                     "Accept": "application/json",
                 },
                 body=None,
-                response_type=marketplace_models.MarketplaceInstallationJob,
+                response_type=dev_ops_models.MarketplaceInstallationJob,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "MarketplaceInstallationJobNotFound": marketplace_errors.MarketplaceInstallationJobNotFound,
-                    "MarketplaceOperationFailed": marketplace_errors.MarketplaceOperationFailed,
+                    "MarketplaceInstallationJobNotFound": dev_ops_errors.MarketplaceInstallationJobNotFound,
+                    "MarketplaceOperationFailed": dev_ops_errors.MarketplaceOperationFailed,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -402,9 +406,9 @@ class MarketplaceInstallationJobClient:
 class _MarketplaceInstallationJobClientRaw:
     def __init__(self, client: MarketplaceInstallationJobClient) -> None:
         def abort(_: None): ...
-        def create(_: marketplace_models.MarketplaceInstallationJob): ...
-        def discover_inputs(_: marketplace_models.DiscoverInstallationJobInputsResponse): ...
-        def get(_: marketplace_models.MarketplaceInstallationJob): ...
+        def create(_: dev_ops_models.MarketplaceInstallationJob): ...
+        def discover_inputs(_: dev_ops_models.DiscoverInstallationJobInputsResponse): ...
+        def get(_: dev_ops_models.MarketplaceInstallationJob): ...
 
         self.abort = core.with_raw_response(abort, client.abort)
         self.create = core.with_raw_response(create, client.create)
@@ -414,9 +418,9 @@ class _MarketplaceInstallationJobClientRaw:
 
 class _MarketplaceInstallationJobClientStreaming:
     def __init__(self, client: MarketplaceInstallationJobClient) -> None:
-        def create(_: marketplace_models.MarketplaceInstallationJob): ...
-        def discover_inputs(_: marketplace_models.DiscoverInstallationJobInputsResponse): ...
-        def get(_: marketplace_models.MarketplaceInstallationJob): ...
+        def create(_: dev_ops_models.MarketplaceInstallationJob): ...
+        def discover_inputs(_: dev_ops_models.DiscoverInstallationJobInputsResponse): ...
+        def get(_: dev_ops_models.MarketplaceInstallationJob): ...
 
         self.create = core.with_streaming_response(create, client.create)
         self.discover_inputs = core.with_streaming_response(discover_inputs, client.discover_inputs)
@@ -454,7 +458,7 @@ class AsyncMarketplaceInstallationJobClient:
 
     @cached_property
     def Details(self):
-        from foundry_sdk.v3.marketplace.marketplace_installation_job_details import (
+        from foundry_sdk.v3.dev_ops.marketplace_installation_job_details import (
             AsyncMarketplaceInstallationJobDetailsClient,
         )  # NOQA
 
@@ -469,7 +473,7 @@ class AsyncMarketplaceInstallationJobClient:
     @errors.handle_unexpected
     def abort(
         self,
-        marketplace_installation_job_rid: marketplace_models.MarketplaceInstallationJobRid,
+        marketplace_installation_job_rid: dev_ops_models.MarketplaceInstallationJobRid,
         *,
         preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
@@ -517,9 +521,9 @@ class AsyncMarketplaceInstallationJobClient:
                 response_type=None,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "AbortInstallationJobPermissionDenied": marketplace_errors.AbortInstallationJobPermissionDenied,
-                    "MarketplaceInstallationJobNotFound": marketplace_errors.MarketplaceInstallationJobNotFound,
-                    "MarketplaceOperationFailed": marketplace_errors.MarketplaceOperationFailed,
+                    "AbortInstallationJobPermissionDenied": dev_ops_errors.AbortInstallationJobPermissionDenied,
+                    "MarketplaceInstallationJobNotFound": dev_ops_errors.MarketplaceInstallationJobNotFound,
+                    "MarketplaceOperationFailed": dev_ops_errors.MarketplaceOperationFailed,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -531,13 +535,13 @@ class AsyncMarketplaceInstallationJobClient:
     def create(
         self,
         *,
-        installations: typing.List[marketplace_models.InstallationJobTarget],
-        recommendations: typing.List[marketplace_models.RecommendationStrategy],
+        installations: typing.List[dev_ops_models.InstallationJobTarget],
+        recommendations: typing.List[dev_ops_models.RecommendationStrategy],
         preview: typing.Optional[core_models.PreviewMode] = None,
-        submission_mode: typing.Optional[marketplace_models.InstallationJobSubmissionMode] = None,
+        submission_mode: typing.Optional[dev_ops_models.InstallationJobSubmissionMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> typing.Awaitable[marketplace_models.MarketplaceInstallationJob]:
+    ) -> typing.Awaitable[dev_ops_models.MarketplaceInstallationJob]:
         """
         Create a job to upgrade existing installations to their target versions.
 
@@ -550,6 +554,8 @@ class AsyncMarketplaceInstallationJobClient:
 
         Inputs omitted from both fields may be fulfilled by defaults, automatic mapping, or recommendations. Use
         `discoverInputs` to inspect available sources.
+
+        To reuse this installation's current credential, set its `secrets` to `{"type": "current"}`.
 
         This operation is not idempotent. Repeating it may create another draft or return a conflict.
 
@@ -566,17 +572,17 @@ class AsyncMarketplaceInstallationJobClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: typing.Awaitable[marketplace_models.MarketplaceInstallationJob]
+        :rtype: typing.Awaitable[dev_ops_models.MarketplaceInstallationJob]
 
         :raises AmbiguousInstallationRecommendation: A namespace recommendation strategy matches multiple installations of the same linked product. Narrow its suffix filter or use explicit recommendations. Overlapping recommendation inputs or sources are reported separately as `InstallationError` entries in the discovery response.
         :raises ConflictingInstallationInputIntent: An input name occurs more than once in `explicitlyUnset` or occurs in both `values` and `explicitlyUnset` for the same installation.
-        :raises ConflictingInstallationJob: An installation targeted for submission already has a running job. Draft mode may still prepare a draft.
+        :raises ConflictingInstallationJob: A target installation has a running job, or another job has run for it since draft preparation began. If a job is running, wait for it to finish before retrying. If a job has run since draft preparation began, retry by creating a new job to prepare a draft using the installation's latest state. Draft mode may still prepare a draft while a job is running.
         :raises ConflictingInstallationRecommendation: A recommendation supplies a product that is also included in the requested targets. Remove that recommendation.
         :raises CreateInstallationJobPermissionDenied: The request token cannot prepare or submit a job for one or more target installations or dependencies.
         :raises DuplicateInstallationJobInstallations: An installation occurs more than once in the target list.
         :raises DuplicateInstallationJobProducts: More than one target installation uses the same product.
         :raises InstallationDraftAlreadyExists: The caller already has a preparing or idle draft for a target installation. Complete or abort the existing draft before preparing another job or discovering inputs for that installation.
-        :raises InstallationInputApiNamesNotEnabled: One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them.
+        :raises InstallationInputApiNamesNotEnabled: One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them.  See more about [input API names](https://palantir.com/docs/foundry/foundry-devops/input-api-names/) in the user documentation.
         :raises InstallationInputNotFound: An input API name is not present in the selected product version.
         :raises InstallationJobMarketplaceConstraintViolated: The target products must belong to a single marketplace.
         :raises InstallationJobNamespaceConstraintViolated: The target installations must belong to a single namespace.
@@ -604,36 +610,36 @@ class AsyncMarketplaceInstallationJobClient:
                     "Content-Type": "application/json",
                     "Accept": "application/json",
                 },
-                body=marketplace_models.CreateMarketplaceInstallationJobRequest(
+                body=dev_ops_models.CreateMarketplaceInstallationJobRequest(
                     installations=installations,
                     recommendations=recommendations,
                     submission_mode=submission_mode,
                 ),
-                response_type=marketplace_models.MarketplaceInstallationJob,
+                response_type=dev_ops_models.MarketplaceInstallationJob,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "AmbiguousInstallationRecommendation": marketplace_errors.AmbiguousInstallationRecommendation,
-                    "ConflictingInstallationInputIntent": marketplace_errors.ConflictingInstallationInputIntent,
-                    "ConflictingInstallationJob": marketplace_errors.ConflictingInstallationJob,
-                    "ConflictingInstallationRecommendation": marketplace_errors.ConflictingInstallationRecommendation,
-                    "CreateInstallationJobPermissionDenied": marketplace_errors.CreateInstallationJobPermissionDenied,
-                    "DuplicateInstallationJobInstallations": marketplace_errors.DuplicateInstallationJobInstallations,
-                    "DuplicateInstallationJobProducts": marketplace_errors.DuplicateInstallationJobProducts,
-                    "InstallationDraftAlreadyExists": marketplace_errors.InstallationDraftAlreadyExists,
-                    "InstallationInputApiNamesNotEnabled": marketplace_errors.InstallationInputApiNamesNotEnabled,
-                    "InstallationInputNotFound": marketplace_errors.InstallationInputNotFound,
-                    "InstallationJobMarketplaceConstraintViolated": marketplace_errors.InstallationJobMarketplaceConstraintViolated,
-                    "InstallationJobNamespaceConstraintViolated": marketplace_errors.InstallationJobNamespaceConstraintViolated,
-                    "InstallationJobOntologyConstraintViolated": marketplace_errors.InstallationJobOntologyConstraintViolated,
-                    "InstallationTargetVersionNotFound": marketplace_errors.InstallationTargetVersionNotFound,
-                    "InstallationUninstallStarted": marketplace_errors.InstallationUninstallStarted,
-                    "InvalidInstallationInput": marketplace_errors.InvalidInstallationInput,
-                    "InvalidInstallationTargetVersion": marketplace_errors.InvalidInstallationTargetVersion,
-                    "MarketplaceInstallationNotFound": marketplace_errors.MarketplaceInstallationNotFound,
-                    "MarketplaceOperationFailed": marketplace_errors.MarketplaceOperationFailed,
-                    "MaxInstallationJobInstallationsCountExceeded": marketplace_errors.MaxInstallationJobInstallationsCountExceeded,
-                    "MissingInstallationInputParentValue": marketplace_errors.MissingInstallationInputParentValue,
-                    "MissingInstallationJobInstallations": marketplace_errors.MissingInstallationJobInstallations,
+                    "AmbiguousInstallationRecommendation": dev_ops_errors.AmbiguousInstallationRecommendation,
+                    "ConflictingInstallationInputIntent": dev_ops_errors.ConflictingInstallationInputIntent,
+                    "ConflictingInstallationJob": dev_ops_errors.ConflictingInstallationJob,
+                    "ConflictingInstallationRecommendation": dev_ops_errors.ConflictingInstallationRecommendation,
+                    "CreateInstallationJobPermissionDenied": dev_ops_errors.CreateInstallationJobPermissionDenied,
+                    "DuplicateInstallationJobInstallations": dev_ops_errors.DuplicateInstallationJobInstallations,
+                    "DuplicateInstallationJobProducts": dev_ops_errors.DuplicateInstallationJobProducts,
+                    "InstallationDraftAlreadyExists": dev_ops_errors.InstallationDraftAlreadyExists,
+                    "InstallationInputApiNamesNotEnabled": dev_ops_errors.InstallationInputApiNamesNotEnabled,
+                    "InstallationInputNotFound": dev_ops_errors.InstallationInputNotFound,
+                    "InstallationJobMarketplaceConstraintViolated": dev_ops_errors.InstallationJobMarketplaceConstraintViolated,
+                    "InstallationJobNamespaceConstraintViolated": dev_ops_errors.InstallationJobNamespaceConstraintViolated,
+                    "InstallationJobOntologyConstraintViolated": dev_ops_errors.InstallationJobOntologyConstraintViolated,
+                    "InstallationTargetVersionNotFound": dev_ops_errors.InstallationTargetVersionNotFound,
+                    "InstallationUninstallStarted": dev_ops_errors.InstallationUninstallStarted,
+                    "InvalidInstallationInput": dev_ops_errors.InvalidInstallationInput,
+                    "InvalidInstallationTargetVersion": dev_ops_errors.InvalidInstallationTargetVersion,
+                    "MarketplaceInstallationNotFound": dev_ops_errors.MarketplaceInstallationNotFound,
+                    "MarketplaceOperationFailed": dev_ops_errors.MarketplaceOperationFailed,
+                    "MaxInstallationJobInstallationsCountExceeded": dev_ops_errors.MaxInstallationJobInstallationsCountExceeded,
+                    "MissingInstallationInputParentValue": dev_ops_errors.MissingInstallationInputParentValue,
+                    "MissingInstallationJobInstallations": dev_ops_errors.MissingInstallationJobInstallations,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -645,13 +651,13 @@ class AsyncMarketplaceInstallationJobClient:
     def discover_inputs(
         self,
         *,
-        installations: typing.List[marketplace_models.InstallationTarget],
-        recommendations: typing.List[marketplace_models.RecommendationStrategy],
+        installations: typing.List[dev_ops_models.InstallationTarget],
+        recommendations: typing.List[dev_ops_models.RecommendationStrategy],
         preview: typing.Optional[core_models.PreviewMode] = None,
-        source_filter: typing.Optional[marketplace_models.SourceFilter] = None,
+        source_filter: typing.Optional[dev_ops_models.SourceFilter] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> typing.Awaitable[marketplace_models.DiscoverInstallationJobInputsResponse]:
+    ) -> typing.Awaitable[dev_ops_models.DiscoverInstallationJobInputsResponse]:
         """
         Discover required and optional inputs for existing installations and their proposed target versions.
 
@@ -660,6 +666,8 @@ class AsyncMarketplaceInstallationJobClient:
 
         The request token must have permission to edit each target. Every input in the target product versions must
         have an API name.
+
+        See more about [input API names](https://palantir.com/docs/foundry/foundry-devops/input-api-names/) in the user documentation.
 
         Required scopes: [api:v3:marketplace-installation-job:read:discover-inputs]
 
@@ -674,7 +682,7 @@ class AsyncMarketplaceInstallationJobClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: typing.Awaitable[marketplace_models.DiscoverInstallationJobInputsResponse]
+        :rtype: typing.Awaitable[dev_ops_models.DiscoverInstallationJobInputsResponse]
 
         :raises AmbiguousInstallationRecommendation: A namespace recommendation strategy matches multiple installations of the same linked product. Narrow its suffix filter or use explicit recommendations. Overlapping recommendation inputs or sources are reported separately as `InstallationError` entries in the discovery response.
         :raises ConflictingInstallationRecommendation: A recommendation supplies a product that is also included in the requested targets. Remove that recommendation.
@@ -683,7 +691,7 @@ class AsyncMarketplaceInstallationJobClient:
         :raises DuplicateInstallationJobInstallations: An installation occurs more than once in the target list.
         :raises DuplicateInstallationJobProducts: More than one target installation uses the same product.
         :raises InstallationDraftAlreadyExists: The caller already has a preparing or idle draft for a target installation. Complete or abort the existing draft before preparing another job or discovering inputs for that installation.
-        :raises InstallationInputApiNamesNotEnabled: One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them.
+        :raises InstallationInputApiNamesNotEnabled: One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them.  See more about [input API names](https://palantir.com/docs/foundry/foundry-devops/input-api-names/) in the user documentation.
         :raises InstallationJobMarketplaceConstraintViolated: The target products must belong to a single marketplace.
         :raises InstallationJobNamespaceConstraintViolated: The target installations must belong to a single namespace.
         :raises InstallationJobOntologyConstraintViolated: The target installations must have at most one resulting ontology after applying location overrides.
@@ -708,32 +716,32 @@ class AsyncMarketplaceInstallationJobClient:
                     "Content-Type": "application/json",
                     "Accept": "application/json",
                 },
-                body=marketplace_models.DiscoverInstallationJobInputsRequest(
+                body=dev_ops_models.DiscoverInstallationJobInputsRequest(
                     installations=installations,
                     recommendations=recommendations,
                     source_filter=source_filter,
                 ),
-                response_type=marketplace_models.DiscoverInstallationJobInputsResponse,
+                response_type=dev_ops_models.DiscoverInstallationJobInputsResponse,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "AmbiguousInstallationRecommendation": marketplace_errors.AmbiguousInstallationRecommendation,
-                    "ConflictingInstallationRecommendation": marketplace_errors.ConflictingInstallationRecommendation,
-                    "DiscoverInstallationJobInputsFailed": marketplace_errors.DiscoverInstallationJobInputsFailed,
-                    "DiscoverInstallationJobInputsPermissionDenied": marketplace_errors.DiscoverInstallationJobInputsPermissionDenied,
-                    "DuplicateInstallationJobInstallations": marketplace_errors.DuplicateInstallationJobInstallations,
-                    "DuplicateInstallationJobProducts": marketplace_errors.DuplicateInstallationJobProducts,
-                    "InstallationDraftAlreadyExists": marketplace_errors.InstallationDraftAlreadyExists,
-                    "InstallationInputApiNamesNotEnabled": marketplace_errors.InstallationInputApiNamesNotEnabled,
-                    "InstallationJobMarketplaceConstraintViolated": marketplace_errors.InstallationJobMarketplaceConstraintViolated,
-                    "InstallationJobNamespaceConstraintViolated": marketplace_errors.InstallationJobNamespaceConstraintViolated,
-                    "InstallationJobOntologyConstraintViolated": marketplace_errors.InstallationJobOntologyConstraintViolated,
-                    "InstallationTargetVersionNotFound": marketplace_errors.InstallationTargetVersionNotFound,
-                    "InstallationUninstallStarted": marketplace_errors.InstallationUninstallStarted,
-                    "InvalidInstallationTargetVersion": marketplace_errors.InvalidInstallationTargetVersion,
-                    "MarketplaceInstallationNotFound": marketplace_errors.MarketplaceInstallationNotFound,
-                    "MarketplaceOperationFailed": marketplace_errors.MarketplaceOperationFailed,
-                    "MaxInstallationJobInstallationsCountExceeded": marketplace_errors.MaxInstallationJobInstallationsCountExceeded,
-                    "MissingInstallationJobInstallations": marketplace_errors.MissingInstallationJobInstallations,
+                    "AmbiguousInstallationRecommendation": dev_ops_errors.AmbiguousInstallationRecommendation,
+                    "ConflictingInstallationRecommendation": dev_ops_errors.ConflictingInstallationRecommendation,
+                    "DiscoverInstallationJobInputsFailed": dev_ops_errors.DiscoverInstallationJobInputsFailed,
+                    "DiscoverInstallationJobInputsPermissionDenied": dev_ops_errors.DiscoverInstallationJobInputsPermissionDenied,
+                    "DuplicateInstallationJobInstallations": dev_ops_errors.DuplicateInstallationJobInstallations,
+                    "DuplicateInstallationJobProducts": dev_ops_errors.DuplicateInstallationJobProducts,
+                    "InstallationDraftAlreadyExists": dev_ops_errors.InstallationDraftAlreadyExists,
+                    "InstallationInputApiNamesNotEnabled": dev_ops_errors.InstallationInputApiNamesNotEnabled,
+                    "InstallationJobMarketplaceConstraintViolated": dev_ops_errors.InstallationJobMarketplaceConstraintViolated,
+                    "InstallationJobNamespaceConstraintViolated": dev_ops_errors.InstallationJobNamespaceConstraintViolated,
+                    "InstallationJobOntologyConstraintViolated": dev_ops_errors.InstallationJobOntologyConstraintViolated,
+                    "InstallationTargetVersionNotFound": dev_ops_errors.InstallationTargetVersionNotFound,
+                    "InstallationUninstallStarted": dev_ops_errors.InstallationUninstallStarted,
+                    "InvalidInstallationTargetVersion": dev_ops_errors.InvalidInstallationTargetVersion,
+                    "MarketplaceInstallationNotFound": dev_ops_errors.MarketplaceInstallationNotFound,
+                    "MarketplaceOperationFailed": dev_ops_errors.MarketplaceOperationFailed,
+                    "MaxInstallationJobInstallationsCountExceeded": dev_ops_errors.MaxInstallationJobInstallationsCountExceeded,
+                    "MissingInstallationJobInstallations": dev_ops_errors.MissingInstallationJobInstallations,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -744,12 +752,12 @@ class AsyncMarketplaceInstallationJobClient:
     @errors.handle_unexpected
     def get(
         self,
-        marketplace_installation_job_rid: marketplace_models.MarketplaceInstallationJobRid,
+        marketplace_installation_job_rid: dev_ops_models.MarketplaceInstallationJobRid,
         *,
         preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> typing.Awaitable[marketplace_models.MarketplaceInstallationJob]:
+    ) -> typing.Awaitable[dev_ops_models.MarketplaceInstallationJob]:
         """
         Get the current status of an installation job through draft preparation and execution.
 
@@ -765,7 +773,7 @@ class AsyncMarketplaceInstallationJobClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: typing.Awaitable[marketplace_models.MarketplaceInstallationJob]
+        :rtype: typing.Awaitable[dev_ops_models.MarketplaceInstallationJob]
 
         :raises MarketplaceInstallationJobNotFound:
         :raises MarketplaceOperationFailed: Marketplace could not complete the operation. The underlying error name and code are provided for diagnosis; its message and parameters are omitted.
@@ -785,11 +793,11 @@ class AsyncMarketplaceInstallationJobClient:
                     "Accept": "application/json",
                 },
                 body=None,
-                response_type=marketplace_models.MarketplaceInstallationJob,
+                response_type=dev_ops_models.MarketplaceInstallationJob,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "MarketplaceInstallationJobNotFound": marketplace_errors.MarketplaceInstallationJobNotFound,
-                    "MarketplaceOperationFailed": marketplace_errors.MarketplaceOperationFailed,
+                    "MarketplaceInstallationJobNotFound": dev_ops_errors.MarketplaceInstallationJobNotFound,
+                    "MarketplaceOperationFailed": dev_ops_errors.MarketplaceOperationFailed,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -799,9 +807,9 @@ class AsyncMarketplaceInstallationJobClient:
 class _AsyncMarketplaceInstallationJobClientRaw:
     def __init__(self, client: AsyncMarketplaceInstallationJobClient) -> None:
         def abort(_: None): ...
-        def create(_: marketplace_models.MarketplaceInstallationJob): ...
-        def discover_inputs(_: marketplace_models.DiscoverInstallationJobInputsResponse): ...
-        def get(_: marketplace_models.MarketplaceInstallationJob): ...
+        def create(_: dev_ops_models.MarketplaceInstallationJob): ...
+        def discover_inputs(_: dev_ops_models.DiscoverInstallationJobInputsResponse): ...
+        def get(_: dev_ops_models.MarketplaceInstallationJob): ...
 
         self.abort = core.async_with_raw_response(abort, client.abort)
         self.create = core.async_with_raw_response(create, client.create)
@@ -811,9 +819,9 @@ class _AsyncMarketplaceInstallationJobClientRaw:
 
 class _AsyncMarketplaceInstallationJobClientStreaming:
     def __init__(self, client: AsyncMarketplaceInstallationJobClient) -> None:
-        def create(_: marketplace_models.MarketplaceInstallationJob): ...
-        def discover_inputs(_: marketplace_models.DiscoverInstallationJobInputsResponse): ...
-        def get(_: marketplace_models.MarketplaceInstallationJob): ...
+        def create(_: dev_ops_models.MarketplaceInstallationJob): ...
+        def discover_inputs(_: dev_ops_models.DiscoverInstallationJobInputsResponse): ...
+        def get(_: dev_ops_models.MarketplaceInstallationJob): ...
 
         self.create = core.async_with_streaming_response(create, client.create)
         self.discover_inputs = core.async_with_streaming_response(

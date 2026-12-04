@@ -52,7 +52,7 @@ aggregation = [
 group_by = [
     {
         "field": "startDate",
-        "type": "range",
+        "type": "ranges",
         "ranges": [{"startValue": "2020-01-01", "endValue": "2020-06-01"}],
     },
     {"field": "city", "type": "exact"},
@@ -212,7 +212,7 @@ ontology = "palantir"
 # ObjectTypeApiName | The API name of the object type. To find the API name, use the **List object types** endpoint or check the **Ontology Manager**.
 object_type = "employee"
 # PropertyValueEscapedString | The primary key of the requested object. To look up the expected primary key for your object type, use the `Get object type` endpoint or the **Ontology Manager**.
-primary_key = 50030
+primary_key = "50030"
 # Optional[FoundryBranch] | The Foundry branch to get the object from. If not specified, the default branch is used. Branches are an experimental feature and not all workflows are supported.
 branch = None
 # Optional[bool] | A flag to exclude the retrieval of the `__rid` property.  Setting this to true may improve performance of this endpoint for object types in OSV2.

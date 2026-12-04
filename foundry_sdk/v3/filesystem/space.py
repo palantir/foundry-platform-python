@@ -339,7 +339,7 @@ class SpaceClient:
         :return: Returns the result object.
         :rtype: core.ResourceIterator[filesystem_models.Space]
 
-        :raises InvalidPageSize: The provided page size was negative. Page sizes must be greater than or equal to zero.
+        :raises InvalidPageSize: The provided page size is outside the allowed range for this operation.
         :raises ListSpacesTimedOut: The request to list spaces timed out.
         """
 
@@ -770,7 +770,7 @@ class AsyncSpaceClient:
         :return: Returns the result object.
         :rtype: core.AsyncResourceIterator[filesystem_models.Space]
 
-        :raises InvalidPageSize: The provided page size was negative. Page sizes must be greater than or equal to zero.
+        :raises InvalidPageSize: The provided page size is outside the allowed range for this operation.
         :raises ListSpacesTimedOut: The request to list spaces timed out.
         """
 

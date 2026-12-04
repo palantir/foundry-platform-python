@@ -106,7 +106,7 @@ client = FoundryClient(auth=foundry_sdk.UserTokenAuth(...), hostname="example.pa
 # OntologyIdentifier
 ontology = "palantir"
 # List[GetObjectTypeByRidBatchRequestElement]
-requests = None
+requests = [{"objectTypeRid": "ri.ontology.main.object-type.401ac022-89eb-4591-8b7e-0a912b9efb44"}]
 # Optional[FoundryBranch] | The Foundry branch to load the object type definitions from. If not specified, the default branch will be used. Branches are an experimental feature and not all workflows are supported.
 branch = None
 # Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.
@@ -183,19 +183,23 @@ object_type = "Employee"
 # Optional[FoundryBranch] | The Foundry branch from which we will get edits history. If not specified, the default branch is used. Branches are an experimental feature and not all workflows are supported.
 branch = None
 # Optional[EditsHistoryFilter]
-filters = None
+filters = {
+    "type": "timestampFilter",
+    "startTime": "2024-01-01T00:00:00Z",
+    "endTime": "2024-12-31T23:59:59Z",
+}
 # Optional[bool]
 include_all_previous_properties = None
 # Optional[ObjectPrimaryKeyV2]
 object_primary_key = None
 # Optional[int] | The maximum number of edits to return per page. Defaults to 100.
-page_size = None
+page_size = 50
 # Optional[str] | Token for retrieving the next page of results
 page_token = None
 # Optional[OntologyScenarioRid] | The resource identifier of an ontology scenario to get edits history from.
 scenario_rid = None
 # Optional[EditsHistorySortOrder]
-sort_order = None
+sort_order = "oldest_first"
 
 
 try:
@@ -467,7 +471,7 @@ The maximum batch size for this endpoint is 100.
 Name | Type | Description  | Notes |
 ------------- | ------------- | ------------- | ------------- |
 **ontology** | OntologyIdentifier |  |  |
-**filter_link_type_rids** | List[LinkTypeRid] | If provided, only return outgoing link types with RIDs in this list. If omitted, all outgoing link types for each requested object type are returned.  |  |
+**filter_link_type_rids** | List[LinkTypeRid] | If the list is nonempty, only return outgoing link types with RIDs in the list. If the list is omitted or empty, return all outgoing link types for each requested object type.  |  |
 **requests** | List[GetOutgoingLinkTypesByObjectTypeRidBatchRequestElement] |  |  |
 **branch** | Optional[FoundryBranch] | The Foundry branch to load the outgoing link type definitions from. If not specified, the default branch will be used. Branches are an experimental feature and not all workflows are supported.  | [optional] |
 **preview** | Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.  | [optional] |
@@ -486,10 +490,10 @@ client = FoundryClient(auth=foundry_sdk.UserTokenAuth(...), hostname="example.pa
 
 # OntologyIdentifier
 ontology = "palantir"
-# List[LinkTypeRid] | If provided, only return outgoing link types with RIDs in this list. If omitted, all outgoing link types for each requested object type are returned.
-filter_link_type_rids = None
+# List[LinkTypeRid] | If the list is nonempty, only return outgoing link types with RIDs in the list. If the list is omitted or empty, return all outgoing link types for each requested object type.
+filter_link_type_rids = []
 # List[GetOutgoingLinkTypesByObjectTypeRidBatchRequestElement]
-requests = None
+requests = [{"objectTypeRid": "ri.ontology.main.object-type.401ac022-89eb-4591-8b7e-0a912b9efb44"}]
 # Optional[FoundryBranch] | The Foundry branch to load the outgoing link type definitions from. If not specified, the default branch will be used. Branches are an experimental feature and not all workflows are supported.
 branch = None
 # Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.

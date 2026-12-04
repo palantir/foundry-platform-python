@@ -22,8 +22,8 @@ import typing_extensions
 from foundry_sdk import _core as core
 from foundry_sdk import _errors as errors
 from foundry_sdk.v3.core import models as core_models
-from foundry_sdk.v3.marketplace import errors as marketplace_errors
-from foundry_sdk.v3.marketplace import models as marketplace_models
+from foundry_sdk.v3.dev_ops import errors as dev_ops_errors
+from foundry_sdk.v3.dev_ops import models as dev_ops_models
 
 
 class MarketplaceClient:
@@ -57,7 +57,7 @@ class MarketplaceClient:
 
     @cached_property
     def Product(self):
-        from foundry_sdk.v3.marketplace.marketplace_product import MarketplaceProductClient  # NOQA
+        from foundry_sdk.v3.dev_ops.marketplace_product import MarketplaceProductClient
 
         return MarketplaceProductClient(
             auth=self._auth,
@@ -70,12 +70,12 @@ class MarketplaceClient:
     @errors.handle_unexpected
     def get(
         self,
-        marketplace_rid: marketplace_models.MarketplaceRid,
+        marketplace_rid: dev_ops_models.MarketplaceRid,
         *,
         preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> marketplace_models.Marketplace:
+    ) -> dev_ops_models.Marketplace:
         """
         Get a local or remote Marketplace store by its RID, including its current display metadata.
 
@@ -88,7 +88,7 @@ class MarketplaceClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: marketplace_models.Marketplace
+        :rtype: dev_ops_models.Marketplace
 
         :raises MarketplaceNotFound:
         """
@@ -107,10 +107,10 @@ class MarketplaceClient:
                     "Accept": "application/json",
                 },
                 body=None,
-                response_type=marketplace_models.Marketplace,
+                response_type=dev_ops_models.Marketplace,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "MarketplaceNotFound": marketplace_errors.MarketplaceNotFound,
+                    "MarketplaceNotFound": dev_ops_errors.MarketplaceNotFound,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -119,14 +119,14 @@ class MarketplaceClient:
 
 class _MarketplaceClientRaw:
     def __init__(self, client: MarketplaceClient) -> None:
-        def get(_: marketplace_models.Marketplace): ...
+        def get(_: dev_ops_models.Marketplace): ...
 
         self.get = core.with_raw_response(get, client.get)
 
 
 class _MarketplaceClientStreaming:
     def __init__(self, client: MarketplaceClient) -> None:
-        def get(_: marketplace_models.Marketplace): ...
+        def get(_: dev_ops_models.Marketplace): ...
 
         self.get = core.with_streaming_response(get, client.get)
 
@@ -162,9 +162,7 @@ class AsyncMarketplaceClient:
 
     @cached_property
     def Product(self):
-        from foundry_sdk.v3.marketplace.marketplace_product import (
-            AsyncMarketplaceProductClient,
-        )  # NOQA
+        from foundry_sdk.v3.dev_ops.marketplace_product import AsyncMarketplaceProductClient  # NOQA
 
         return AsyncMarketplaceProductClient(
             auth=self._auth,
@@ -177,12 +175,12 @@ class AsyncMarketplaceClient:
     @errors.handle_unexpected
     def get(
         self,
-        marketplace_rid: marketplace_models.MarketplaceRid,
+        marketplace_rid: dev_ops_models.MarketplaceRid,
         *,
         preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> typing.Awaitable[marketplace_models.Marketplace]:
+    ) -> typing.Awaitable[dev_ops_models.Marketplace]:
         """
         Get a local or remote Marketplace store by its RID, including its current display metadata.
 
@@ -195,7 +193,7 @@ class AsyncMarketplaceClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: typing.Awaitable[marketplace_models.Marketplace]
+        :rtype: typing.Awaitable[dev_ops_models.Marketplace]
 
         :raises MarketplaceNotFound:
         """
@@ -214,10 +212,10 @@ class AsyncMarketplaceClient:
                     "Accept": "application/json",
                 },
                 body=None,
-                response_type=marketplace_models.Marketplace,
+                response_type=dev_ops_models.Marketplace,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "MarketplaceNotFound": marketplace_errors.MarketplaceNotFound,
+                    "MarketplaceNotFound": dev_ops_errors.MarketplaceNotFound,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -226,13 +224,13 @@ class AsyncMarketplaceClient:
 
 class _AsyncMarketplaceClientRaw:
     def __init__(self, client: AsyncMarketplaceClient) -> None:
-        def get(_: marketplace_models.Marketplace): ...
+        def get(_: dev_ops_models.Marketplace): ...
 
         self.get = core.async_with_raw_response(get, client.get)
 
 
 class _AsyncMarketplaceClientStreaming:
     def __init__(self, client: AsyncMarketplaceClient) -> None:
-        def get(_: marketplace_models.Marketplace): ...
+        def get(_: dev_ops_models.Marketplace): ...
 
         self.get = core.async_with_streaming_response(get, client.get)
