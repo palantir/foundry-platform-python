@@ -20,7 +20,7 @@ import typing_extensions
 
 from foundry_sdk import _errors as errors
 from foundry_sdk.v3.core import models as core_models
-from foundry_sdk.v3.marketplace import models as marketplace_models
+from foundry_sdk.v3.dev_ops import models as dev_ops_models
 
 
 class AbortInstallationJobPermissionDeniedParameters(typing_extensions.TypedDict):
@@ -28,7 +28,7 @@ class AbortInstallationJobPermissionDeniedParameters(typing_extensions.TypedDict
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    installationJobRid: marketplace_models.MarketplaceInstallationJobRid
+    installationJobRid: dev_ops_models.MarketplaceInstallationJobRid
 
 
 @dataclass
@@ -43,8 +43,8 @@ class AmbiguousInstallationRecommendationParameters(typing_extensions.TypedDict)
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    productId: marketplace_models.ProductId
-    installationRids: typing.List[marketplace_models.MarketplaceInstallationRid]
+    productId: dev_ops_models.ProductId
+    installationRids: typing.List[dev_ops_models.MarketplaceInstallationRid]
 
 
 @dataclass
@@ -59,8 +59,8 @@ class ConflictingInstallationInputIntentParameters(typing_extensions.TypedDict):
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    installationRid: marketplace_models.MarketplaceInstallationRid
-    apiName: marketplace_models.InputApiName
+    installationRid: dev_ops_models.MarketplaceInstallationRid
+    apiName: dev_ops_models.InputApiName
 
 
 @dataclass
@@ -71,11 +71,11 @@ class ConflictingInstallationInputIntent(errors.BadRequestError):
 
 
 class ConflictingInstallationJobParameters(typing_extensions.TypedDict):
-    """An installation targeted for submission already has a running job. Draft mode may still prepare a draft."""
+    """A target installation has a running job, or another job has run for it since draft preparation began. If a job is running, wait for it to finish before retrying. If a job has run since draft preparation began, retry by creating a new job to prepare a draft using the installation's latest state. Draft mode may still prepare a draft while a job is running."""
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    installationRids: typing.List[marketplace_models.MarketplaceInstallationRid]
+    installationRids: typing.List[dev_ops_models.MarketplaceInstallationRid]
 
 
 @dataclass
@@ -90,8 +90,8 @@ class ConflictingInstallationRecommendationParameters(typing_extensions.TypedDic
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    recommendationInstallationRid: marketplace_models.MarketplaceInstallationRid
-    requestedInstallationRid: marketplace_models.MarketplaceInstallationRid
+    recommendationInstallationRid: dev_ops_models.MarketplaceInstallationRid
+    requestedInstallationRid: dev_ops_models.MarketplaceInstallationRid
 
 
 @dataclass
@@ -106,7 +106,7 @@ class CreateInstallationJobPermissionDeniedParameters(typing_extensions.TypedDic
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    installationRids: typing.List[marketplace_models.MarketplaceInstallationRid]
+    installationRids: typing.List[dev_ops_models.MarketplaceInstallationRid]
 
 
 @dataclass
@@ -121,8 +121,8 @@ class CreateMarketplaceInstallationPermissionDeniedParameters(typing_extensions.
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    marketplaceRid: marketplace_models.MarketplaceRid
-    productId: marketplace_models.ProductId
+    marketplaceRid: dev_ops_models.MarketplaceRid
+    productId: dev_ops_models.ProductId
     parentFolderRid: core_models.FolderRid
 
 
@@ -138,10 +138,10 @@ class DiscoverInstallationJobInputsFailedParameters(typing_extensions.TypedDict)
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    errorName: marketplace_models.ErrorName
+    errorName: dev_ops_models.ErrorName
     """The name of the underlying error that prevented input discovery."""
 
-    errorCode: marketplace_models.ErrorCode
+    errorCode: dev_ops_models.ErrorCode
     """The code of the underlying error that prevented input discovery."""
 
 
@@ -157,7 +157,7 @@ class DiscoverInstallationJobInputsPermissionDeniedParameters(typing_extensions.
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    installationRids: typing.List[marketplace_models.MarketplaceInstallationRid]
+    installationRids: typing.List[dev_ops_models.MarketplaceInstallationRid]
 
 
 @dataclass
@@ -172,7 +172,7 @@ class DuplicateInstallationJobInstallationsParameters(typing_extensions.TypedDic
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    installationRids: typing.List[marketplace_models.MarketplaceInstallationRid]
+    installationRids: typing.List[dev_ops_models.MarketplaceInstallationRid]
 
 
 @dataclass
@@ -187,8 +187,8 @@ class DuplicateInstallationJobProductsParameters(typing_extensions.TypedDict):
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    productId: marketplace_models.ProductId
-    installationRids: typing.List[marketplace_models.MarketplaceInstallationRid]
+    productId: dev_ops_models.ProductId
+    installationRids: typing.List[dev_ops_models.MarketplaceInstallationRid]
 
 
 @dataclass
@@ -202,7 +202,7 @@ class GetMarketplaceInstallationInputsPermissionDeniedParameters(typing_extensio
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    marketplaceInstallationRid: marketplace_models.MarketplaceInstallationRid
+    marketplaceInstallationRid: dev_ops_models.MarketplaceInstallationRid
 
 
 @dataclass
@@ -216,7 +216,7 @@ class GetMarketplaceInstallationJobDetailsPermissionDeniedParameters(typing_exte
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    marketplaceInstallationJobRid: marketplace_models.MarketplaceInstallationJobRid
+    marketplaceInstallationJobRid: dev_ops_models.MarketplaceInstallationJobRid
 
 
 @dataclass
@@ -231,8 +231,8 @@ class InstallationDraftAlreadyExistsParameters(typing_extensions.TypedDict):
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    installationRid: marketplace_models.MarketplaceInstallationRid
-    existingInstallationJobRid: marketplace_models.MarketplaceInstallationJobRid
+    installationRid: dev_ops_models.MarketplaceInstallationRid
+    existingInstallationJobRid: dev_ops_models.MarketplaceInstallationJobRid
 
 
 @dataclass
@@ -243,11 +243,16 @@ class InstallationDraftAlreadyExists(errors.ConflictError):
 
 
 class InstallationInputApiNamesNotEnabledParameters(typing_extensions.TypedDict):
-    """One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them."""
+    """
+    One or more installations have product inputs without API names. Enable input API name generation for
+    those products before interacting with them.
+
+    See more about [input API names](https://palantir.com/docs/foundry/foundry-devops/input-api-names/) in the user documentation.
+    """
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    installationRids: typing.List[marketplace_models.MarketplaceInstallationRid]
+    installationRids: typing.List[dev_ops_models.MarketplaceInstallationRid]
 
 
 @dataclass
@@ -262,8 +267,8 @@ class InstallationInputNotFoundParameters(typing_extensions.TypedDict):
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    installationRid: marketplace_models.MarketplaceInstallationRid
-    apiName: marketplace_models.InputApiName
+    installationRid: dev_ops_models.MarketplaceInstallationRid
+    apiName: dev_ops_models.InputApiName
 
 
 @dataclass
@@ -278,7 +283,7 @@ class InstallationJobMarketplaceConstraintViolatedParameters(typing_extensions.T
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    installationRids: typing.List[marketplace_models.MarketplaceInstallationRid]
+    installationRids: typing.List[dev_ops_models.MarketplaceInstallationRid]
 
 
 @dataclass
@@ -293,7 +298,7 @@ class InstallationJobNamespaceConstraintViolatedParameters(typing_extensions.Typ
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    installationRids: typing.List[marketplace_models.MarketplaceInstallationRid]
+    installationRids: typing.List[dev_ops_models.MarketplaceInstallationRid]
 
 
 @dataclass
@@ -308,7 +313,7 @@ class InstallationJobOntologyConstraintViolatedParameters(typing_extensions.Type
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    installationRids: typing.List[marketplace_models.MarketplaceInstallationRid]
+    installationRids: typing.List[dev_ops_models.MarketplaceInstallationRid]
 
 
 @dataclass
@@ -323,8 +328,8 @@ class InstallationTargetVersionNotFoundParameters(typing_extensions.TypedDict):
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    installationRid: marketplace_models.MarketplaceInstallationRid
-    targetVersion: marketplace_models.TargetVersion
+    installationRid: dev_ops_models.MarketplaceInstallationRid
+    targetVersion: dev_ops_models.TargetVersion
 
 
 @dataclass
@@ -339,7 +344,7 @@ class InstallationUninstallStartedParameters(typing_extensions.TypedDict):
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    installationRid: marketplace_models.MarketplaceInstallationRid
+    installationRid: dev_ops_models.MarketplaceInstallationRid
 
 
 @dataclass
@@ -354,9 +359,9 @@ class InvalidInstallationInputParameters(typing_extensions.TypedDict):
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    installationRid: marketplace_models.MarketplaceInstallationRid
-    apiName: marketplace_models.InputApiName
-    reason: marketplace_models.InvalidInstallationInputReason
+    installationRid: dev_ops_models.MarketplaceInstallationRid
+    apiName: dev_ops_models.InputApiName
+    reason: dev_ops_models.InvalidInstallationInputReason
 
 
 @dataclass
@@ -371,7 +376,7 @@ class InvalidInstallationTargetVersionParameters(typing_extensions.TypedDict):
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    version: marketplace_models.ProductSemanticVersion
+    version: dev_ops_models.ProductSemanticVersion
 
 
 @dataclass
@@ -386,7 +391,7 @@ class InvalidInstallationTargetVersionHintParameters(typing_extensions.TypedDict
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    targetVersionHint: marketplace_models.ProductSemanticVersion
+    targetVersionHint: dev_ops_models.ProductSemanticVersion
 
 
 @dataclass
@@ -400,7 +405,7 @@ class MarketplaceInstallationJobNotFoundParameters(typing_extensions.TypedDict):
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    marketplaceInstallationJobRid: marketplace_models.MarketplaceInstallationJobRid
+    marketplaceInstallationJobRid: dev_ops_models.MarketplaceInstallationJobRid
 
 
 @dataclass
@@ -414,7 +419,7 @@ class MarketplaceInstallationNotFoundParameters(typing_extensions.TypedDict):
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    marketplaceInstallationRid: marketplace_models.MarketplaceInstallationRid
+    marketplaceInstallationRid: dev_ops_models.MarketplaceInstallationRid
 
 
 @dataclass
@@ -428,7 +433,7 @@ class MarketplaceNotFoundParameters(typing_extensions.TypedDict):
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    marketplaceRid: marketplace_models.MarketplaceRid
+    marketplaceRid: dev_ops_models.MarketplaceRid
 
 
 @dataclass
@@ -443,10 +448,10 @@ class MarketplaceOperationFailedParameters(typing_extensions.TypedDict):
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    errorName: marketplace_models.ErrorName
+    errorName: dev_ops_models.ErrorName
     """The name of the underlying error that prevented the operation."""
 
-    errorCode: marketplace_models.ErrorCode
+    errorCode: dev_ops_models.ErrorCode
     """The code of the underlying error that prevented the operation. This does not determine the HTTP status."""
 
 
@@ -461,8 +466,8 @@ class MarketplaceProductNotFoundParameters(typing_extensions.TypedDict):
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    productId: marketplace_models.ProductId
-    marketplaceRid: marketplace_models.MarketplaceRid
+    productId: dev_ops_models.ProductId
+    marketplaceRid: dev_ops_models.MarketplaceRid
 
 
 @dataclass
@@ -472,14 +477,30 @@ class MarketplaceProductNotFound(errors.NotFoundError):
     error_instance_id: str
 
 
+class MarketplaceProductReleaseVersionNotFoundParameters(typing_extensions.TypedDict):
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    releaseVersionId: dev_ops_models.ProductVersionId
+    marketplaceRid: dev_ops_models.MarketplaceRid
+    productId: dev_ops_models.ProductId
+
+
+@dataclass
+class MarketplaceProductReleaseVersionNotFound(errors.NotFoundError):
+    name: typing.Literal["MarketplaceProductReleaseVersionNotFound"]
+    parameters: MarketplaceProductReleaseVersionNotFoundParameters
+    error_instance_id: str
+
+
 class MarketplaceProductVersionNotFoundParameters(typing_extensions.TypedDict):
     """The hinted product version could not be found in the specified product and marketplace."""
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    marketplaceRid: marketplace_models.MarketplaceRid
-    productId: marketplace_models.ProductId
-    targetVersionHint: marketplace_models.ProductVersionSelector
+    marketplaceRid: dev_ops_models.MarketplaceRid
+    productId: dev_ops_models.ProductId
+    targetVersionHint: dev_ops_models.ProductVersionSelector
 
 
 @dataclass
@@ -510,9 +531,9 @@ class MissingInstallationInputParentValueParameters(typing_extensions.TypedDict)
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    installationRid: marketplace_models.MarketplaceInstallationRid
-    childApiName: marketplace_models.InputApiName
-    parentApiName: marketplace_models.InputApiName
+    installationRid: dev_ops_models.MarketplaceInstallationRid
+    childApiName: dev_ops_models.InputApiName
+    parentApiName: dev_ops_models.InputApiName
 
 
 @dataclass
@@ -555,7 +576,7 @@ class SingletonMarketplaceInstallationAlreadyExistsParameters(typing_extensions.
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
-    productId: marketplace_models.ProductId
+    productId: dev_ops_models.ProductId
     namespaceRid: core_models.NamespaceRid
 
 
@@ -596,6 +617,7 @@ __all__ = [
     "MarketplaceNotFound",
     "MarketplaceOperationFailed",
     "MarketplaceProductNotFound",
+    "MarketplaceProductReleaseVersionNotFound",
     "MarketplaceProductVersionNotFound",
     "MaxInstallationJobInstallationsCountExceeded",
     "MissingInstallationInputParentValue",

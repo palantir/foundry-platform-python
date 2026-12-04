@@ -21,8 +21,8 @@ import typing_extensions
 from foundry_sdk import _core as core
 from foundry_sdk import _errors as errors
 from foundry_sdk.v3.core import models as core_models
-from foundry_sdk.v3.marketplace import errors as marketplace_errors
-from foundry_sdk.v3.marketplace import models as marketplace_models
+from foundry_sdk.v3.dev_ops import errors as dev_ops_errors
+from foundry_sdk.v3.dev_ops import models as dev_ops_models
 
 
 class MarketplaceInstallationInputsClient:
@@ -59,13 +59,13 @@ class MarketplaceInstallationInputsClient:
     @errors.handle_unexpected
     def get(
         self,
-        marketplace_installation_rid: marketplace_models.MarketplaceInstallationRid,
+        marketplace_installation_rid: dev_ops_models.MarketplaceInstallationRid,
         *,
         preview: typing.Optional[core_models.PreviewMode] = None,
-        selection: typing.Optional[marketplace_models.InstallationInputSelection] = None,
+        selection: typing.Optional[dev_ops_models.InstallationInputSelection] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> marketplace_models.MarketplaceInstallationInputs:
+    ) -> dev_ops_models.MarketplaceInstallationInputs:
         """
         Get the current fulfilled input values and explicit unset inputs of an installation.
 
@@ -76,7 +76,8 @@ class MarketplaceInstallationInputsClient:
 
         Returned values may use a different supported representation from the value originally provided.
 
-        Credential values expose secret names only, never plaintext, and cannot be submitted to another installation job.
+        Credential values contain only secret names and cannot be resubmitted. In a later job for this installation,
+        supply plaintext secrets or use `current` to keep the current credential.
 
         Required scopes: [api:v3:marketplace-installation-inputs:read:get]
 
@@ -89,9 +90,9 @@ class MarketplaceInstallationInputsClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: marketplace_models.MarketplaceInstallationInputs
+        :rtype: dev_ops_models.MarketplaceInstallationInputs
 
-        :raises InstallationInputApiNamesNotEnabled: One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them.
+        :raises InstallationInputApiNamesNotEnabled: One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them.  See more about [input API names](https://palantir.com/docs/foundry/foundry-devops/input-api-names/) in the user documentation.
         :raises MarketplaceInstallationNotFound:
         :raises MarketplaceOperationFailed: Marketplace could not complete the operation. The underlying error name and code are provided for diagnosis; its message and parameters are omitted.
         """
@@ -111,12 +112,12 @@ class MarketplaceInstallationInputsClient:
                     "Accept": "application/json",
                 },
                 body=None,
-                response_type=marketplace_models.MarketplaceInstallationInputs,
+                response_type=dev_ops_models.MarketplaceInstallationInputs,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "InstallationInputApiNamesNotEnabled": marketplace_errors.InstallationInputApiNamesNotEnabled,
-                    "MarketplaceInstallationNotFound": marketplace_errors.MarketplaceInstallationNotFound,
-                    "MarketplaceOperationFailed": marketplace_errors.MarketplaceOperationFailed,
+                    "InstallationInputApiNamesNotEnabled": dev_ops_errors.InstallationInputApiNamesNotEnabled,
+                    "MarketplaceInstallationNotFound": dev_ops_errors.MarketplaceInstallationNotFound,
+                    "MarketplaceOperationFailed": dev_ops_errors.MarketplaceOperationFailed,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -125,14 +126,14 @@ class MarketplaceInstallationInputsClient:
 
 class _MarketplaceInstallationInputsClientRaw:
     def __init__(self, client: MarketplaceInstallationInputsClient) -> None:
-        def get(_: marketplace_models.MarketplaceInstallationInputs): ...
+        def get(_: dev_ops_models.MarketplaceInstallationInputs): ...
 
         self.get = core.with_raw_response(get, client.get)
 
 
 class _MarketplaceInstallationInputsClientStreaming:
     def __init__(self, client: MarketplaceInstallationInputsClient) -> None:
-        def get(_: marketplace_models.MarketplaceInstallationInputs): ...
+        def get(_: dev_ops_models.MarketplaceInstallationInputs): ...
 
         self.get = core.with_streaming_response(get, client.get)
 
@@ -171,13 +172,13 @@ class AsyncMarketplaceInstallationInputsClient:
     @errors.handle_unexpected
     def get(
         self,
-        marketplace_installation_rid: marketplace_models.MarketplaceInstallationRid,
+        marketplace_installation_rid: dev_ops_models.MarketplaceInstallationRid,
         *,
         preview: typing.Optional[core_models.PreviewMode] = None,
-        selection: typing.Optional[marketplace_models.InstallationInputSelection] = None,
+        selection: typing.Optional[dev_ops_models.InstallationInputSelection] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
-    ) -> typing.Awaitable[marketplace_models.MarketplaceInstallationInputs]:
+    ) -> typing.Awaitable[dev_ops_models.MarketplaceInstallationInputs]:
         """
         Get the current fulfilled input values and explicit unset inputs of an installation.
 
@@ -188,7 +189,8 @@ class AsyncMarketplaceInstallationInputsClient:
 
         Returned values may use a different supported representation from the value originally provided.
 
-        Credential values expose secret names only, never plaintext, and cannot be submitted to another installation job.
+        Credential values contain only secret names and cannot be resubmitted. In a later job for this installation,
+        supply plaintext secrets or use `current` to keep the current credential.
 
         Required scopes: [api:v3:marketplace-installation-inputs:read:get]
 
@@ -201,9 +203,9 @@ class AsyncMarketplaceInstallationInputsClient:
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
-        :rtype: typing.Awaitable[marketplace_models.MarketplaceInstallationInputs]
+        :rtype: typing.Awaitable[dev_ops_models.MarketplaceInstallationInputs]
 
-        :raises InstallationInputApiNamesNotEnabled: One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them.
+        :raises InstallationInputApiNamesNotEnabled: One or more installations have product inputs without API names. Enable input API name generation for those products before interacting with them.  See more about [input API names](https://palantir.com/docs/foundry/foundry-devops/input-api-names/) in the user documentation.
         :raises MarketplaceInstallationNotFound:
         :raises MarketplaceOperationFailed: Marketplace could not complete the operation. The underlying error name and code are provided for diagnosis; its message and parameters are omitted.
         """
@@ -223,12 +225,12 @@ class AsyncMarketplaceInstallationInputsClient:
                     "Accept": "application/json",
                 },
                 body=None,
-                response_type=marketplace_models.MarketplaceInstallationInputs,
+                response_type=dev_ops_models.MarketplaceInstallationInputs,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "InstallationInputApiNamesNotEnabled": marketplace_errors.InstallationInputApiNamesNotEnabled,
-                    "MarketplaceInstallationNotFound": marketplace_errors.MarketplaceInstallationNotFound,
-                    "MarketplaceOperationFailed": marketplace_errors.MarketplaceOperationFailed,
+                    "InstallationInputApiNamesNotEnabled": dev_ops_errors.InstallationInputApiNamesNotEnabled,
+                    "MarketplaceInstallationNotFound": dev_ops_errors.MarketplaceInstallationNotFound,
+                    "MarketplaceOperationFailed": dev_ops_errors.MarketplaceOperationFailed,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -237,13 +239,13 @@ class AsyncMarketplaceInstallationInputsClient:
 
 class _AsyncMarketplaceInstallationInputsClientRaw:
     def __init__(self, client: AsyncMarketplaceInstallationInputsClient) -> None:
-        def get(_: marketplace_models.MarketplaceInstallationInputs): ...
+        def get(_: dev_ops_models.MarketplaceInstallationInputs): ...
 
         self.get = core.async_with_raw_response(get, client.get)
 
 
 class _AsyncMarketplaceInstallationInputsClientStreaming:
     def __init__(self, client: AsyncMarketplaceInstallationInputsClient) -> None:
-        def get(_: marketplace_models.MarketplaceInstallationInputs): ...
+        def get(_: dev_ops_models.MarketplaceInstallationInputs): ...
 
         self.get = core.async_with_streaming_response(get, client.get)

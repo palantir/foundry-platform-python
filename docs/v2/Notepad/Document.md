@@ -2,7 +2,7 @@
 
 Method | HTTP request | Release Stage |
 ------------- | ------------- | ----- |
-[**create**](#create) | **POST** /v2/notepad/documents/create | Private Beta |
+[**create**](#create) | **POST** /v2/notepad/documents | Private Beta |
 [**get**](#get) | **GET** /v2/notepad/documents/{documentRid}/get | Private Beta |
 
 # **create**
@@ -79,7 +79,7 @@ See [README](../../../README.md#authorization)
 ### HTTP response details
 | Status Code | Type        | Description | Content Type |
 |-------------|-------------|-------------|------------------|
-**200** | Document  |  | application/json |
+**200** | Document  | The created Document | application/json |
 
 [[Back to top]](#) [[Back to API list]](../../../README.md#apis-v2-link) [[Back to Model list]](../../../README.md#models-v2-link) [[Back to README]](../../../README.md)
 

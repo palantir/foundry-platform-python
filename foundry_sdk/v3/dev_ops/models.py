@@ -74,14 +74,25 @@ class CreateMarketplaceInstallationRequest(core.ModelBase):
 
 
 CredentialSecrets: typing_extensions.TypeAlias = typing_extensions.Annotated[
-    typing.Union["PlaintextCredentialSecrets", "RedactedCredentialSecrets"],
+    typing.Union[
+        "CurrentCredentialSecrets", "PlaintextCredentialSecrets", "RedactedCredentialSecrets"
+    ],
     pydantic.Field(discriminator="type"),
 ]
 """
-Supply the plaintext variant when configuring an installation job.
-Inspection returns the redacted variant, which contains only secret names
-and cannot be submitted as credentials for another installation job.
+Supply `plaintext` secrets or use `current` to keep the installation's current credential.
+Inspection returns `redacted` secret names, which cannot be submitted for installation.
 """
+
+
+class CurrentCredentialSecrets(core.ModelBase):
+    """
+    Reuse this installation's current credential for the input. If the installation has no current credential for it, the
+    request fails with `InvalidInstallationInput` (reason `RESOURCE_UNAVAILABLE`). If the current credential's
+    secret names do not match those required by the target version, the job draft reports a validation error.
+    """
+
+    type: typing.Literal["current"] = "current"
 
 
 class CurrentInstallationInput(core.ModelBase):
@@ -91,7 +102,7 @@ class CurrentInstallationInput(core.ModelBase):
     """The mechanism that supplied the current value."""
 
     value: InputValue
-    """The current value. Its representation may differ from the one originally supplied. Credentials contain only secret names, with no secret values, and cannot be used as input to another installation job."""
+    """The current value, which may use a different representation from the one supplied. Credential values contain only secret names. To keep the same credential in a later job for this installation, use `current`."""
 
 
 class DiscoverInstallationJobInputsRequest(core.ModelBase):
@@ -309,6 +320,7 @@ InputType: typing_extensions.TypeAlias = typing.Literal[
     "PIPELINE_BUILDER_REPLAY_OPTION",
     "PIPELINE_BUILDER_GEOTIME_CONFIGURATION",
     "EDGE_PIPELINE_PARAMETER",
+    "EDGE_PIPELINE_STREAM_TARGET_CONFIGURATION",
     "EDGE_PIPELINE_SOURCE_CONFIGURATION",
     "EVALUATION_SUITE",
     "FILES_DATA_SOURCE",
@@ -682,8 +694,8 @@ Values:
 - **INVALID_PARENT_INPUT**: A supplied parent input did not resolve to the type required by the child input.
 - **INVALID_VERSION**: The supplied version could not be parsed in the format required by this input.
 - **MISSING_VERSION**: This input requires a resource version. Supply it using the `ridWithVersion` value variant.
-- **RESOURCE_UNAVAILABLE**: The referenced resource or a required version could not be found or resolved.
-- **UNSUPPORTED_TYPE**: The supplied value variant is not supported for this input. Use one of the input's `supportedTypes`.
+- **RESOURCE_UNAVAILABLE**: The referenced resource or a required version could not be found or resolved. If `current` is used but the installation has no current credential for the input, supply plaintext secrets instead.
+- **UNSUPPORTED_TYPE**: The supplied value variant is not supported for this input. Use one of the input's `supportedTypes`. For redacted credentials, supply plaintext secrets or use `current` instead.
 """
 
 
@@ -711,6 +723,14 @@ class LibraryLocatorPath(core.ModelBase):
     """The path to the library file in the repository's Conda layout."""
 
     type: typing.Literal["path"] = "path"
+
+
+class ListMarketplaceProductReleaseVersionsResponse(core.ModelBase):
+    """ListMarketplaceProductReleaseVersionsResponse"""
+
+    data: typing.List[MarketplaceProductReleaseVersion]
+    next_page_token: typing.Optional[core_models.PageToken] = pydantic.Field(alias=str("nextPageToken"), default=None)  # type: ignore[literal-required]
+    """The token for the next page of results. Include this value in the `pageToken` parameter of the next request to retrieve that page."""
 
 
 class ListMarketplaceProductsResponse(core.ModelBase):
@@ -856,10 +876,34 @@ class MarketplaceProduct(core.ModelBase):
     """The product ID used with the parent Marketplace RID when registering an installation."""
 
     latest_published_version: ProductVersionSummary = pydantic.Field(alias=str("latestPublishedVersion"))  # type: ignore[literal-required]
-    """The latest published version available in this Marketplace. Its metadata and input API name support may differ from other versions of the product."""
+    """
+    The latest published version available in this Marketplace. Its metadata and input API name support may
+    differ from other versions of the product.
+    """
 
     title: str
     """The product title published with the version in `latestPublishedVersion`."""
+
+
+class MarketplaceProductReleaseVersion(core.ModelBase):
+    """A published version of a product available for installation from a particular Marketplace."""
+
+    deprecated: bool
+    """Whether this version is deprecated. A deprecated version may still be available for installation."""
+
+    id: ProductVersionId
+    """The UUID representation of the product's version."""
+
+    semantic_version: ProductSemanticVersion = pydantic.Field(alias=str("semanticVersion"))  # type: ignore[literal-required]
+    """The semantic representation of the product's version."""
+
+    supports_input_api_names: bool = pydantic.Field(alias=str("supportsInputApiNames"))  # type: ignore[literal-required]
+    """
+    Whether input API names are enabled for this product version. Input API names are required to discover
+    inputs for, or create an installation job that includes, this product version.
+
+    See more about [input API names](https://palantir.com/docs/foundry/foundry-devops/input-api-names/) in the user documentation.
+    """
 
 
 MarketplaceRid: typing_extensions.TypeAlias = core.RID
@@ -1357,8 +1401,10 @@ class ProductVersionSummary(core.ModelBase):
     semantic_version: ProductSemanticVersion = pydantic.Field(alias=str("semanticVersion"))  # type: ignore[literal-required]
     supports_input_api_names: bool = pydantic.Field(alias=str("supportsInputApiNames"))  # type: ignore[literal-required]
     """
-    Whether input API names are enabled for this product version. This does not guarantee that an installation
-    job will pass other validations.
+    Whether input API names are enabled for this product version. Input API names are required to discover
+    inputs for, or create an installation job that includes, this product version.
+
+    See more about [input API names](https://palantir.com/docs/foundry/foundry-devops/input-api-names/) in the user documentation.
     """
 
     version_id: ProductVersionId = pydantic.Field(alias=str("versionId"))  # type: ignore[literal-required]
@@ -1388,7 +1434,7 @@ class RecommendationStrategySameNamespace(core.ModelBase):
 
 
 class RedactedCredentialSecrets(core.ModelBase):
-    """Inspection data only. These names cannot be submitted as credentials for installation."""
+    """Secret names returned for inspection only. To install, supply plaintext secrets or use `current`."""
 
     secret_names: typing.List[SecretName] = pydantic.Field(alias=str("secretNames"))  # type: ignore[literal-required]
     """Names of the secrets whose values have been withheld."""
@@ -1735,6 +1781,7 @@ __all__ = [
     "CreateMarketplaceInstallationJobRequest",
     "CreateMarketplaceInstallationRequest",
     "CredentialSecrets",
+    "CurrentCredentialSecrets",
     "CurrentInstallationInput",
     "DiscoverInstallationJobInputsRequest",
     "DiscoverInstallationJobInputsResponse",
@@ -1795,6 +1842,7 @@ __all__ = [
     "LibraryLocator",
     "LibraryLocatorConda",
     "LibraryLocatorPath",
+    "ListMarketplaceProductReleaseVersionsResponse",
     "ListMarketplaceProductsResponse",
     "LocalGeotimeDestination",
     "LocalMarketplaceStore",
@@ -1807,6 +1855,7 @@ __all__ = [
     "MarketplaceInstallationJobStatus",
     "MarketplaceInstallationRid",
     "MarketplaceProduct",
+    "MarketplaceProductReleaseVersion",
     "MarketplaceRid",
     "MarketplaceStoreType",
     "MigrationCandidateId",

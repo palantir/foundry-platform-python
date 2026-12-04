@@ -47,9 +47,9 @@ from foundry_sdk.v2.third_party_applications import (
 )  # NOQA
 from foundry_sdk.v2.widgets import models as models_widgets_v2
 from foundry_sdk.v3.core import models as models_core_v3
+from foundry_sdk.v3.dev_ops import models as models_dev_ops_v3
 from foundry_sdk.v3.endpoints import models as models_endpoints_v3
 from foundry_sdk.v3.filesystem import models as models_filesystem_v3
-from foundry_sdk.v3.marketplace import models as models_marketplace_v3
 from foundry_sdk.v3.orchestrator import models as models_orchestrator_v3
 from foundry_sdk.v3.tiles import models as models_tiles_v3
 
@@ -93,9 +93,9 @@ def test_can_validate_types():
         ],
         *[(models_widgets_v2, model_name) for model_name in dir(models_widgets_v2)],
         *[(models_core_v3, model_name) for model_name in dir(models_core_v3)],
+        *[(models_dev_ops_v3, model_name) for model_name in dir(models_dev_ops_v3)],
         *[(models_endpoints_v3, model_name) for model_name in dir(models_endpoints_v3)],
         *[(models_filesystem_v3, model_name) for model_name in dir(models_filesystem_v3)],
-        *[(models_marketplace_v3, model_name) for model_name in dir(models_marketplace_v3)],
         *[(models_orchestrator_v3, model_name) for model_name in dir(models_orchestrator_v3)],
         *[(models_tiles_v3, model_name) for model_name in dir(models_tiles_v3)],
     ]:

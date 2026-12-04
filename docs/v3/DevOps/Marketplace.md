@@ -2,7 +2,7 @@
 
 Method | HTTP request | Release Stage |
 ------------- | ------------- | ----- |
-[**get**](#get) | **GET** /v3/platform/marketplaces/{marketplaceRid} | Private Beta |
+[**get**](#get) | **GET** /v3/platform/marketplaces/{marketplaceRid} | Public Beta |
 
 # **get**
 Get a local or remote Marketplace store by its RID, including its current display metadata.
@@ -33,7 +33,7 @@ preview = None
 
 
 try:
-    api_response = client.marketplace.Marketplace.get(marketplace_rid, preview=preview)
+    api_response = client.dev_ops.Marketplace.get(marketplace_rid, preview=preview)
     print("The get response:\n")
     pprint(api_response)
 except foundry_sdk.PalantirRPCException as e:

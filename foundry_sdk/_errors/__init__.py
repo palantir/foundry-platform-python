@@ -14,6 +14,9 @@
 
 
 from foundry_sdk._errors.api_not_found import ApiNotFoundError as ApiNotFoundError
+from foundry_sdk._errors.connection_error import (
+    ConnectionClosedError as ConnectionClosedError,
+)  # NOQA
 from foundry_sdk._errors.connection_error import ConnectionError as ConnectionError
 from foundry_sdk._errors.connection_error import ProxyError as ProxyError
 from foundry_sdk._errors.environment_not_configured import (

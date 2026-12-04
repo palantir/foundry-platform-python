@@ -19,9 +19,9 @@ from functools import cached_property
 from foundry_sdk import _core as core
 
 
-class MarketplaceClient:
+class DevOpsClient:
     """
-    The API client for the Marketplace Namespace.
+    The API client for the DevOps Namespace.
 
     :param auth: Your auth configuration.
     :param hostname: The hostname supplier for resolving base URLs.
@@ -45,7 +45,7 @@ class MarketplaceClient:
 
     @cached_property
     def Marketplace(self):
-        from foundry_sdk.v3.marketplace.marketplace import MarketplaceClient
+        from foundry_sdk.v3.dev_ops.marketplace import MarketplaceClient
 
         return MarketplaceClient(
             auth=self._auth,
@@ -55,7 +55,7 @@ class MarketplaceClient:
 
     @cached_property
     def MarketplaceInstallation(self):
-        from foundry_sdk.v3.marketplace.marketplace_installation import (
+        from foundry_sdk.v3.dev_ops.marketplace_installation import (
             MarketplaceInstallationClient,
         )  # NOQA
 
@@ -67,7 +67,7 @@ class MarketplaceClient:
 
     @cached_property
     def MarketplaceInstallationJob(self):
-        from foundry_sdk.v3.marketplace.marketplace_installation_job import (
+        from foundry_sdk.v3.dev_ops.marketplace_installation_job import (
             MarketplaceInstallationJobClient,
         )  # NOQA
 
@@ -78,9 +78,9 @@ class MarketplaceClient:
         )
 
 
-class AsyncMarketplaceClient:
+class AsyncDevOpsClient:
     """
-    The Async API client for the Marketplace Namespace.
+    The Async API client for the DevOps Namespace.
 
     :param auth: Your auth configuration.
     :param hostname: The hostname supplier for resolving base URLs.
@@ -93,11 +93,11 @@ class AsyncMarketplaceClient:
         hostname: typing.Union[str, core.HostnameSupplier],
         config: typing.Optional[core.Config] = None,
     ):
-        from foundry_sdk.v3.marketplace.marketplace import AsyncMarketplaceClient
-        from foundry_sdk.v3.marketplace.marketplace_installation import (
+        from foundry_sdk.v3.dev_ops.marketplace import AsyncMarketplaceClient
+        from foundry_sdk.v3.dev_ops.marketplace_installation import (
             AsyncMarketplaceInstallationClient,
         )  # NOQA
-        from foundry_sdk.v3.marketplace.marketplace_installation_job import (
+        from foundry_sdk.v3.dev_ops.marketplace_installation_job import (
             AsyncMarketplaceInstallationJobClient,
         )  # NOQA
 

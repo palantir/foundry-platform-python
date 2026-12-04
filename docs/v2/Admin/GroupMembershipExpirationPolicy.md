@@ -84,7 +84,7 @@ client = FoundryClient(auth=foundry_sdk.UserTokenAuth(...), hostname="example.pa
 # GroupId
 group_id = None
 # Optional[DurationSeconds] | Members in this group must be added with expirations that are less than this duration in seconds into the future from the time they are added.
-maximum_duration = 30
+maximum_duration = "30"
 # Optional[GroupMembershipExpiration] | Members in this group must be added with expiration times that occur before this value.
 maximum_value = "2026-01-31T00:00:00.000Z"
 # Optional[PreviewMode] | Enables the use of preview functionality.

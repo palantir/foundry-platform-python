@@ -14,7 +14,8 @@ Optional inputs with neither a value nor an explicit unset are omitted.
 
 Returned values may use a different supported representation from the value originally provided.
 
-Credential values expose secret names only, never plaintext, and cannot be submitted to another installation job.
+Credential values contain only secret names and cannot be resubmitted. In a later job for this installation,
+supply plaintext secrets or use `current` to keep the current credential.
 
 ### Parameters
 
@@ -45,7 +46,7 @@ selection = None
 
 
 try:
-    api_response = client.marketplace.MarketplaceInstallation.Inputs.get(
+    api_response = client.dev_ops.MarketplaceInstallation.Inputs.get(
         marketplace_installation_rid, preview=preview, selection=selection
     )
     print("The get response:\n")

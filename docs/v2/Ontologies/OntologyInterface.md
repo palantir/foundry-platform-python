@@ -58,7 +58,7 @@ aggregation = [
 group_by = [
     {
         "field": "startDate",
-        "type": "range",
+        "type": "ranges",
         "ranges": [{"startValue": "2020-01-01", "endValue": "2020-06-01"}],
     },
     {"field": "city", "type": "exact"},

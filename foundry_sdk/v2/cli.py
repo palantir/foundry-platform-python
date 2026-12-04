@@ -12923,8 +12923,8 @@ def ontologies_ontology_object_type_op_get_outgoing_link_type(
     "--filter_link_type_rids",
     type=str,
     required=True,
-    help="""If provided, only return outgoing link types with RIDs in this list.
-If omitted, all outgoing link types for each requested object type are returned.
+    help="""If the list is nonempty, only return outgoing link types with RIDs in the list.
+If the list is omitted or empty, return all outgoing link types for each requested object type.
 """,
 )
 @click.option("--requests", type=str, required=True, help="""""")

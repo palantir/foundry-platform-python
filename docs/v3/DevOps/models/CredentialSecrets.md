@@ -1,8 +1,7 @@
 # CredentialSecrets
 
-Supply the plaintext variant when configuring an installation job.
-Inspection returns the redacted variant, which contains only secret names
-and cannot be submitted as credentials for another installation job.
+Supply `plaintext` secrets or use `current` to keep the installation's current credential.
+Inspection returns `redacted` secret names, which cannot be submitted for installation.
 
 This is a discriminator type and does not contain any fields. Instead, it is a union
 of of the models listed below.
@@ -11,6 +10,7 @@ This discriminator class uses the `type` field to differentiate between classes.
 
 | Class | Value
 | ------------ | -------------
+CurrentCredentialSecrets | current
 PlaintextCredentialSecrets | plaintext
 RedactedCredentialSecrets | redacted
 

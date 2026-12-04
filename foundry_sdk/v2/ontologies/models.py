@@ -1968,8 +1968,8 @@ class GetOutgoingLinkTypesByObjectTypeRidBatchRequest(core.ModelBase):
     ]
     filter_link_type_rids: typing.List[LinkTypeRid] = pydantic.Field(alias=str("filterLinkTypeRids"))  # type: ignore[literal-required]
     """
-    If provided, only return outgoing link types with RIDs in this list.
-    If omitted, all outgoing link types for each requested object type are returned.
+    If the list is nonempty, only return outgoing link types with RIDs in the list.
+    If the list is omitted or empty, return all outgoing link types for each requested object type.
     """
 
 

@@ -180,7 +180,7 @@ view_name = "My Dataset"
 # Optional[BranchName] | The branch name of the View. If not specified, defaults to `master` for most enrollments.
 branch = "master"
 # Optional[ViewPrimaryKey]
-primary_key = {"columns": ["order_id"]}
+primary_key = {"columns": ["order_id"], "resolution": {"type": "unique"}}
 
 
 try:

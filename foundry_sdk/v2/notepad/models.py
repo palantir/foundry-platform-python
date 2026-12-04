@@ -78,24 +78,24 @@ A color value, such as a hexadecimal color ("#RRGGBB"), an RGB color ("rgb(255,0
 """
 
 
+class CreateDocumentRequest(core.ModelBase):
+    """CreateDocumentRequest"""
+
+    parent_folder_rid: FolderRid = pydantic.Field(alias=str("parentFolderRid"))  # type: ignore[literal-required]
+    """The parent folder to create the Document in."""
+
+    document_name: typing.Optional[str] = pydantic.Field(alias=str("documentName"), default=None)  # type: ignore[literal-required]
+    """The name of the Document. If not provided, a name will be generated."""
+
+    content: typing.Optional[DocumentContent] = None
+    """The content of the Document. If omitted, the Document is created empty."""
+
+
 class CreateExportJobRequest(core.ModelBase):
     """CreateExportJobRequest"""
 
     export_job_source: ExportJobSource = pydantic.Field(alias=str("exportJobSource"))  # type: ignore[literal-required]
     export_job_target: ExportJobTarget = pydantic.Field(alias=str("exportJobTarget"))  # type: ignore[literal-required]
-
-
-class CreateNotepadDocumentRequest(core.ModelBase):
-    """CreateNotepadDocumentRequest"""
-
-    document_name: typing.Optional[str] = pydantic.Field(alias=str("documentName"), default=None)  # type: ignore[literal-required]
-    """The name of the Document. If not provided, a name will be generated."""
-
-    parent_folder_rid: filesystem_models.FolderRid = pydantic.Field(alias=str("parentFolderRid"))  # type: ignore[literal-required]
-    """The parent folder to create the Document in."""
-
-    content: typing.Optional[DocumentContent] = None
-    """The content of the Document. If omitted, the Document is created empty."""
 
 
 class Document(core.ModelBase):
@@ -201,6 +201,10 @@ class ExportJobSucceeded(core.ModelBase):
 
 FileRid: typing_extensions.TypeAlias = core.RID
 """The unique identifier for a File"""
+
+
+FolderRid: typing_extensions.TypeAlias = core.RID
+"""The unique resource identifier (RID) of a Folder."""
 
 
 FontSize: typing_extensions.TypeAlias = float
@@ -632,8 +636,8 @@ __all__ = [
     "BlockSize",
     "BlockWidth",
     "Color",
+    "CreateDocumentRequest",
     "CreateExportJobRequest",
-    "CreateNotepadDocumentRequest",
     "Document",
     "DocumentContent",
     "DocumentRid",
@@ -649,6 +653,7 @@ __all__ = [
     "ExportJobSucceeded",
     "ExportJobTarget",
     "FileRid",
+    "FolderRid",
     "FontSize",
     "GenerateTemplateRequest",
     "GenerationJob",

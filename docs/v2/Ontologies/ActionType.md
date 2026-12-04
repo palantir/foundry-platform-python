@@ -167,7 +167,7 @@ client = FoundryClient(auth=foundry_sdk.UserTokenAuth(...), hostname="example.pa
 # OntologyIdentifier
 ontology = "palantir"
 # List[GetActionTypeByRidBatchRequestElement]
-requests = None
+requests = [{"actionTypeRid": "ri.ontology.main.action-type.7ed72754-7491-428a-bb18-4d7296eb2167"}]
 # Optional[FoundryBranch] | The Foundry branch to load the action type definitions from. If not specified, the default branch will be used. Branches are an experimental feature and not all workflows are supported.
 branch = None
 # Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.
