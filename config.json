@@ -235,9 +235,9 @@
     "v3": {
       "namespaces": {
         "Core": true,
+        "DevOps": true,
         "Endpoints": true,
         "Filesystem": true,
-        "Marketplace": true,
         "Orchestrator": true,
         "Tiles": true
       }
