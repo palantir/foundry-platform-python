@@ -16,8 +16,12 @@ Edits to objects or links in Object Storage V2 will be visible immediately after
 Note that a 200 HTTP status code only indicates that the request was received and processed by the server. 
 See the validation result in the response body to determine if the action was applied successfully.
 
-Note that [parameter default values](https://palantir.com/docs/foundry/action-types/parameters-default-value/) are not currently supported by
-this endpoint.
+Omitted parameters use their configured [default values](https://palantir.com/docs/foundry/action-types/parameters-default-value/).
+Without a configured default, omitted scalar parameters resolve to null and list parameters resolve to empty lists.
+Passing null explicitly does not use the parameter's default value. The resolved values must pass action validation.
+
+For rules-based actions, a property edit configured to use a parameter writes the resolved parameter value.
+Omitting that parameter does not by itself preserve the property's existing value.
 
 
 ### Parameters
@@ -120,6 +124,13 @@ Edits to objects or links in Object Storage V2 will be visible immediately after
 
 Up to 20 actions may be applied in one call. Actions that only modify objects in Object Storage v2 and do not
 call Functions may receive a higher limit.
+
+Omitted parameters use their configured [default values](https://palantir.com/docs/foundry/action-types/parameters-default-value/).
+Without a configured default, omitted scalar parameters resolve to null and list parameters resolve to empty lists.
+Passing null explicitly does not use the parameter's default value. The resolved values must pass action validation.
+
+For rules-based actions, a property edit configured to use a parameter writes the resolved parameter value.
+Omitting that parameter does not by itself preserve the property's existing value.
 
 Note that [notifications](https://palantir.com/docs/foundry/action-types/notifications/) are not currently supported by this endpoint.
 
@@ -321,6 +332,7 @@ Name | Type | Description  | Notes |
 **overrides** | ApplyActionOverrides |  |  |
 **request** | ApplyActionRequestV2 |  |  |
 **branch** | Optional[FoundryBranch] | The Foundry branch to apply the action against. If not specified, the default branch is used. Branches are an experimental feature and not all workflows are supported.  | [optional] |
+**idempotency_key** | Optional[IdempotencyKey] | A client-generated random UUID that lets this request be retried without applying the action's Ontology edits more than once. Generate a new key for each logical request, and reuse it only to retry that request.  While an earlier request with the same key is being processed, retries fail with `ApplyActionAlreadyStarted`. Once it has succeeded, retries fail with `ApplyActionAlreadyCompleted` and the action is not applied again; the original edits and return value are not returned. If it failed, or its validation result was INVALID, retries  also fail, though not necessarily with the same error or response. Use a new key to apply the action again. A  key reused with different parameters or overrides is treated as a retry of the earlier request.  A request that is still processing after 10 minutes no longer blocks retries, which may then apply the action again. Keys are retained for one week. The key is ignored when `request.options.mode` is `VALIDATE_ONLY`.  Only Ontology edits are deduplicated. Side effects configured on the action type, such as notifications and webhooks, and the effects of functions called by the action are not guaranteed to happen only once.  | [optional] |
 **preview** | Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.  | [optional] |
 **scenario_rid** | Optional[OntologyScenarioRid] | The resource identifier of an ontology scenario to apply the action against.  | [optional] |
 **sdk_package_rid** | Optional[SdkPackageRid] | The package rid of the generated SDK.  | [optional] |
@@ -354,6 +366,8 @@ overrides = {
 request = {"parameters": {"id": 80060, "newName": "Anna Smith-Doe"}}
 # Optional[FoundryBranch] | The Foundry branch to apply the action against. If not specified, the default branch is used. Branches are an experimental feature and not all workflows are supported.
 branch = None
+# Optional[IdempotencyKey] | A client-generated random UUID that lets this request be retried without applying the action's Ontology edits more than once. Generate a new key for each logical request, and reuse it only to retry that request.  While an earlier request with the same key is being processed, retries fail with `ApplyActionAlreadyStarted`. Once it has succeeded, retries fail with `ApplyActionAlreadyCompleted` and the action is not applied again; the original edits and return value are not returned. If it failed, or its validation result was INVALID, retries  also fail, though not necessarily with the same error or response. Use a new key to apply the action again. A  key reused with different parameters or overrides is treated as a retry of the earlier request.  A request that is still processing after 10 minutes no longer blocks retries, which may then apply the action again. Keys are retained for one week. The key is ignored when `request.options.mode` is `VALIDATE_ONLY`.  Only Ontology edits are deduplicated. Side effects configured on the action type, such as notifications and webhooks, and the effects of functions called by the action are not guaranteed to happen only once.
+idempotency_key = None
 # Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.
 preview = None
 # Optional[OntologyScenarioRid] | The resource identifier of an ontology scenario to apply the action against.
@@ -373,6 +387,7 @@ try:
         overrides=overrides,
         request=request,
         branch=branch,
+        idempotency_key=idempotency_key,
         preview=preview,
         scenario_rid=scenario_rid,
         sdk_package_rid=sdk_package_rid,

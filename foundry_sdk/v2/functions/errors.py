@@ -265,6 +265,19 @@ class ExecuteAsyncQueryPermissionDenied(errors.PermissionDeniedError):
     error_instance_id: str
 
 
+class ExecuteAsyncV2QueryPermissionDeniedParameters(typing_extensions.TypedDict):
+    """Could not executeAsyncV2 the Query."""
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+
+@dataclass
+class ExecuteAsyncV2QueryPermissionDenied(errors.PermissionDeniedError):
+    name: typing.Literal["ExecuteAsyncV2QueryPermissionDenied"]
+    parameters: ExecuteAsyncV2QueryPermissionDeniedParameters
+    error_instance_id: str
+
+
 class ExecuteQueryPermissionDeniedParameters(typing_extensions.TypedDict):
     """Could not execute the Query."""
 
@@ -342,6 +355,22 @@ class FunctionNotSupportedWithTransaction(errors.BadRequestError):
     error_instance_id: str
 
 
+class FunctionVersionNotFoundParameters(typing_extensions.TypedDict):
+    """The requested function version was not found on the selected branch."""
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    functionRid: functions_models.FunctionRid
+    functionVersion: functions_models.FunctionVersion
+
+
+@dataclass
+class FunctionVersionNotFound(errors.NotFoundError):
+    name: typing.Literal["FunctionVersionNotFound"]
+    parameters: FunctionVersionNotFoundParameters
+    error_instance_id: str
+
+
 class GetByRidPermissionDeniedParameters(typing_extensions.TypedDict):
     """Could not getByRid the Query."""
 
@@ -412,10 +441,7 @@ class InvalidQueryParameterValue(errors.BadRequestError):
 
 
 class InvalidVersionResolutionParametersParameters(typing_extensions.TypedDict):
-    """
-    The combination of `version`, `latestVersionResolution`, and `includePrerelease` provided is not
-    supported.
-    """
+    """The requested version or combination of version resolution parameters is invalid."""
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
 
@@ -713,11 +739,13 @@ __all__ = [
     "CancelExecutionPermissionDenied",
     "ConsistentSnapshotError",
     "ExecuteAsyncQueryPermissionDenied",
+    "ExecuteAsyncV2QueryPermissionDenied",
     "ExecuteQueryPermissionDenied",
     "ExecutionNotFound",
     "FunctionHasNoPublishedVersion",
     "FunctionNotFound",
     "FunctionNotSupportedWithTransaction",
+    "FunctionVersionNotFound",
     "GetByRidPermissionDenied",
     "GetResultExecutionPermissionDenied",
     "InvalidQueryOutputValue",

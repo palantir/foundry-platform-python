@@ -113,6 +113,31 @@ class ExecuteAsyncQueryRequest(core.ModelBase):
     include_prerelease: typing.Optional[IncludePrerelease] = pydantic.Field(alias=str("includePrerelease"), default=None)  # type: ignore[literal-required]
 
 
+class ExecuteAsyncV2QueryRequest(core.ModelBase):
+    """ExecuteAsyncV2QueryRequest"""
+
+    query: FunctionIdentifier
+    parameters: typing.Dict[ParameterId, typing.Optional[DataValue]]
+    version: typing.Optional[FunctionVersion] = None
+    """
+    The exact semantic version to execute, for example `1.2.3` or `1.2.3-rc1`. The version must exist
+    on the selected branch. If omitted, the default branch selects the highest published semantic version,
+    excluding prereleases by default. A feature branch selects its highest visible version, including
+    prereleases. Use `latestVersionResolution` and `includePrerelease` only when `version` is omitted.
+    """
+
+    branch: typing.Optional[core_models.FoundryBranch] = None
+    """The Foundry branch to execute the function from. If omitted, the default branch is used."""
+
+    latest_version_resolution: typing.Optional[LatestVersionResolution] = pydantic.Field(alias=str("latestVersionResolution"), default=None)  # type: ignore[literal-required]
+    """
+    Controls how the latest version is selected when `version` is omitted.
+    `PUBLISH_TIME` is available when identifying the function by ontology and query API name on the default branch.
+    """
+
+    include_prerelease: typing.Optional[IncludePrerelease] = pydantic.Field(alias=str("includePrerelease"), default=None)  # type: ignore[literal-required]
+
+
 ExecuteQueryAsyncResponse: typing_extensions.TypeAlias = typing_extensions.Annotated[
     typing.Union["ExecutionSubmitted", "ExecutionCompleted"], pydantic.Field(discriminator="type")
 ]
@@ -164,8 +189,32 @@ class ExecutionSubmitted(core.ModelBase):
     type: typing.Literal["submitted"] = "submitted"
 
 
+FunctionIdentifier: typing_extensions.TypeAlias = typing_extensions.Annotated[
+    typing.Union["FunctionRidIdentifier", "FunctionOntologyIdentifier"],
+    pydantic.Field(discriminator="type"),
+]
+"""Identifies a function by its ontology and query API name, or by its function RID."""
+
+
+class FunctionOntologyIdentifier(core.ModelBase):
+    """Identifies a function by its query API name within an ontology."""
+
+    ontology: ontologies_models.OntologyIdentifier
+    """Ontology identifier (RID or API name) used to look up the function."""
+
+    api_name: QueryApiName = pydantic.Field(alias=str("apiName"))  # type: ignore[literal-required]
+    type: typing.Literal["ontology"] = "ontology"
+
+
 FunctionRid: typing_extensions.TypeAlias = core.RID
 """The unique resource identifier of a Function, useful for interacting with other Foundry APIs."""
+
+
+class FunctionRidIdentifier(core.ModelBase):
+    """Identifies a function by RID, including functions without a query API name."""
+
+    rid: FunctionRid
+    type: typing.Literal["rid"] = "rid"
 
 
 FunctionVersion: typing_extensions.TypeAlias = str
@@ -844,13 +893,17 @@ __all__ = [
     "EntrySetType",
     "EnumConstraint",
     "ExecuteAsyncQueryRequest",
+    "ExecuteAsyncV2QueryRequest",
     "ExecuteQueryAsyncResponse",
     "ExecuteQueryRequest",
     "ExecuteQueryResponse",
     "ExecutionCompleted",
     "ExecutionId",
     "ExecutionSubmitted",
+    "FunctionIdentifier",
+    "FunctionOntologyIdentifier",
     "FunctionRid",
+    "FunctionRidIdentifier",
     "FunctionVersion",
     "GetByRidQueriesBatchRequestElement",
     "GetByRidQueriesBatchResponse",

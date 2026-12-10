@@ -3901,6 +3901,12 @@ def datasets_view_op_create(
 ):
     """
     Create a new View.
+
+    To read the View immediately, use
+    [Create Build](https://palantir.com/docs/foundry/api/v2/orchestration-v2-resources/builds/create-build) with the returned
+    `datasetRid` as a manual target on the View's branch, then wait for `SUCCEEDED` using
+    [Get Build](https://palantir.com/docs/foundry/api/v2/orchestration-v2-resources/builds/get-build).
+
     """
     result = client.datasets.View.create(
         backing_datasets=json.loads(backing_datasets),
@@ -6299,6 +6305,111 @@ def functions_query_op_execute_async(
         include_prerelease=include_prerelease,
         latest_version_resolution=latest_version_resolution,
         ontology=ontology,
+        preview=preview,
+        scenario_rid=scenario_rid,
+        sdk_package_rid=sdk_package_rid,
+        sdk_version=sdk_version,
+        trace_parent=trace_parent,
+        trace_state=trace_state,
+        transaction_id=transaction_id,
+        version=version,
+    )
+    click.echo(repr(result))
+
+
+@functions_query.command("execute_async_v2")
+@click.option("--parameters", type=str, required=True, help="""""")
+@click.option("--query", type=str, required=True, help="""""")
+@click.option("--attribution", type=str, required=False, help="""""")
+@click.option(
+    "--branch",
+    type=str,
+    required=False,
+    help="""The Foundry branch to execute the function from. If omitted, the default branch is used.""",
+)
+@click.option("--include_prerelease", type=bool, required=False, help="""""")
+@click.option(
+    "--latest_version_resolution",
+    type=click.Choice(["PUBLISH_TIME", "SEMANTIC_VERSION"]),
+    required=False,
+    help="""Controls how the latest version is selected when `version` is omitted.
+`PUBLISH_TIME` is available when identifying the function by ontology and query API name on the default branch.
+""",
+)
+@click.option(
+    "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
+)
+@click.option(
+    "--scenario_rid",
+    type=str,
+    required=False,
+    help="""The resource identifier of an ontology scenario to execute the query on.
+If omitted, no explicit scenario is used.
+""",
+)
+@click.option(
+    "--sdk_package_rid",
+    type=str,
+    required=False,
+    help="""The package rid of the generated SDK. Not supported for a function identified by RID.
+""",
+)
+@click.option(
+    "--sdk_version",
+    type=str,
+    required=False,
+    help="""The version of the generated SDK. Not supported for a function identified by RID.
+""",
+)
+@click.option("--trace_parent", type=str, required=False, help="""""")
+@click.option("--trace_state", type=str, required=False, help="""""")
+@click.option(
+    "--transaction_id",
+    type=str,
+    required=False,
+    help="""The ID of a transaction to read from. Transactions are an experimental feature and not all workflows may be supported.""",
+)
+@click.option(
+    "--version",
+    type=str,
+    required=False,
+    help="""The exact semantic version to execute, for example `1.2.3` or `1.2.3-rc1`. The version must exist
+on the selected branch. If omitted, the default branch selects the highest published semantic version,
+excluding prereleases by default. A feature branch selects its highest visible version, including
+prereleases. Use `latestVersionResolution` and `includePrerelease` only when `version` is omitted.
+""",
+)
+@click.pass_obj
+def functions_query_op_execute_async_v2(
+    client: FoundryClient,
+    parameters: str,
+    query: str,
+    attribution: typing.Optional[str],
+    branch: typing.Optional[str],
+    include_prerelease: typing.Optional[bool],
+    latest_version_resolution: typing.Optional[typing.Literal["PUBLISH_TIME", "SEMANTIC_VERSION"]],
+    preview: typing.Optional[bool],
+    scenario_rid: typing.Optional[str],
+    sdk_package_rid: typing.Optional[str],
+    sdk_version: typing.Optional[str],
+    trace_parent: typing.Optional[str],
+    trace_state: typing.Optional[str],
+    transaction_id: typing.Optional[str],
+    version: typing.Optional[str],
+):
+    """
+    Submits a function for asynchronous execution. Identify the function by its ontology and query API name,
+    or by its function RID. A RID can identify a function without a query API name. Returns the result if
+    execution finishes immediately, or an execution ID to poll with `Execution.getResult`.
+
+    """
+    result = client.functions.Query.execute_async_v2(
+        parameters=json.loads(parameters),
+        query=json.loads(query),
+        attribution=attribution,
+        branch=branch,
+        include_prerelease=include_prerelease,
+        latest_version_resolution=latest_version_resolution,
         preview=preview,
         scenario_rid=scenario_rid,
         sdk_package_rid=sdk_package_rid,
@@ -9202,10 +9313,7 @@ def observability_log():
 
 @observability_log.command("search")
 @click.option(
-    "--trace_owning_rid",
-    type=str,
-    required=True,
-    help="""The RID of the resource that owns the trace context to search within.""",
+    "--scope", type=str, required=True, help="""Non-empty resource or project scope to search."""
 )
 @click.option(
     "--end_time",
@@ -9217,7 +9325,8 @@ def observability_log():
     "--page_size",
     type=int,
     required=False,
-    help="""The maximum number of log entries to return per page. Maximum value is 100.
+    help="""The maximum number of log entries to return per page. Defaults to 25 and cannot
+exceed 25.
 """,
 )
 @click.option(
@@ -9231,47 +9340,55 @@ def observability_log():
     "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
 )
 @click.option(
+    "--sort_order",
+    type=click.Choice(["TIME_ASC", "TIME_DESC"]),
+    required=False,
+    help="""Sort order for matching logs. Defaults to `TIME_DESC`.""",
+)
+@click.option(
     "--start_time",
     type=click.DateTime(),
     required=False,
-    help="""Return log entries emitted at or after this time. Defaults to 24 hours ago.""",
+    help="""Return log entries emitted at or after this time. Defaults to 24 hours before
+`endTime`.
+""",
 )
 @click.option(
     "--where",
     type=str,
     required=False,
-    help="""Optional filter to narrow the log search results. Supports filtering by
-log level, resource, log line content, and boolean combinations (and/or/not).
+    help="""Optional filter to narrow results. Use `and` to require multiple clauses.
 """,
 )
 @click.pass_obj
 def observability_log_op_search(
     client: FoundryClient,
-    trace_owning_rid: str,
+    scope: str,
     end_time: typing.Optional[datetime],
     page_size: typing.Optional[int],
     page_token: typing.Optional[str],
     preview: typing.Optional[bool],
+    sort_order: typing.Optional[typing.Literal["TIME_ASC", "TIME_DESC"]],
     start_time: typing.Optional[datetime],
     where: typing.Optional[str],
 ):
     """
-    Search logs across multiple resources. Returns log lines in the internal format,
-    matching the optional filter, in chronological order. Default sort order is
-    time ascending (oldest first). Maximum page size is 100.
+    Search logs across a non-empty resource or project scope, optionally narrowed by a
+    `where` filter. Matching logs are sorted by time; the default sort order is
+    `TIME_DESC`. The default and maximum page size is 25.
 
     If neither `startTime` nor `endTime` is specified, log entries from the last 24
-    hours are returned.
-
-    Scoping by `traceOwningRid` may be relaxed in a future release.
+    hours are returned. A search returns at most 250 logs. The response indicates when
+    additional matching logs were truncated.
 
     """
     result = client.observability.Log.search(
-        trace_owning_rid=trace_owning_rid,
+        scope=json.loads(scope),
         end_time=end_time,
         page_size=page_size,
         page_token=page_token,
         preview=preview,
+        sort_order=sort_order,
         start_time=start_time,
         where=None if where is None else json.loads(where),
     )
@@ -14697,8 +14814,12 @@ def ontologies_action_op_apply(
     Note that a 200 HTTP status code only indicates that the request was received and processed by the server.
     See the validation result in the response body to determine if the action was applied successfully.
 
-    Note that [parameter default values](https://palantir.com/docs/foundry/action-types/parameters-default-value/) are not currently supported by
-    this endpoint.
+    Omitted parameters use their configured [default values](https://palantir.com/docs/foundry/action-types/parameters-default-value/).
+    Without a configured default, omitted scalar parameters resolve to null and list parameters resolve to empty lists.
+    Passing null explicitly does not use the parameter's default value. The resolved values must pass action validation.
+
+    For rules-based actions, a property edit configured to use a parameter writes the resolved parameter value.
+    Omitting that parameter does not by itself preserve the property's existing value.
 
     """
     result = client.ontologies.Action.apply(
@@ -14772,6 +14893,13 @@ def ontologies_action_op_apply_batch(
 
     Up to 20 actions may be applied in one call. Actions that only modify objects in Object Storage v2 and do not
     call Functions may receive a higher limit.
+
+    Omitted parameters use their configured [default values](https://palantir.com/docs/foundry/action-types/parameters-default-value/).
+    Without a configured default, omitted scalar parameters resolve to null and list parameters resolve to empty lists.
+    Passing null explicitly does not use the parameter's default value. The resolved values must pass action validation.
+
+    For rules-based actions, a property edit configured to use a parameter writes the resolved parameter value.
+    Omitting that parameter does not by itself preserve the property's existing value.
 
     Note that [notifications](https://palantir.com/docs/foundry/action-types/notifications/) are not currently supported by this endpoint.
 
@@ -14884,6 +15012,27 @@ Branches are an experimental feature and not all workflows are supported.
 """,
 )
 @click.option(
+    "--idempotency_key",
+    type=str,
+    required=False,
+    help="""A client-generated random UUID that lets this request be retried without applying the action's Ontology
+edits more than once. Generate a new key for each logical request, and reuse it only to retry that request.
+
+While an earlier request with the same key is being processed, retries fail with `ApplyActionAlreadyStarted`.
+Once it has succeeded, retries fail with `ApplyActionAlreadyCompleted` and the action is not applied again;
+the original edits and return value are not returned. If it failed, or its validation result was INVALID, retries 
+also fail, though not necessarily with the same error or response. Use a new key to apply the action again. A 
+key reused with different parameters or overrides is treated as a retry of the earlier request.
+
+A request that is still processing after 10 minutes no longer blocks retries, which may then apply the
+action again. Keys are retained for one week. The key is ignored when `request.options.mode` is
+`VALIDATE_ONLY`.
+
+Only Ontology edits are deduplicated. Side effects configured on the action type, such as notifications and
+webhooks, and the effects of functions called by the action are not guaranteed to happen only once.
+""",
+)
+@click.option(
     "--preview",
     type=bool,
     required=False,
@@ -14927,6 +15076,7 @@ def ontologies_action_op_apply_with_overrides(
     overrides: str,
     request: str,
     branch: typing.Optional[str],
+    idempotency_key: typing.Optional[str],
     preview: typing.Optional[bool],
     scenario_rid: typing.Optional[str],
     sdk_package_rid: typing.Optional[str],
@@ -14944,6 +15094,7 @@ def ontologies_action_op_apply_with_overrides(
         overrides=json.loads(overrides),
         request=json.loads(request),
         branch=branch,
+        idempotency_key=idempotency_key,
         preview=preview,
         scenario_rid=scenario_rid,
         sdk_package_rid=sdk_package_rid,

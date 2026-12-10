@@ -1,6 +1,6 @@
 # LogSpanId
 
-The OpenTelemetry-compliant span ID uniquely identifying this log entry within its trace.
+The OpenTelemetry-compliant span ID associated with this log entry.
 
 ## Type
 ```python

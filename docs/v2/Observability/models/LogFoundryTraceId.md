@@ -1,8 +1,6 @@
 # LogFoundryTraceId
 
-The Foundry trace ID associated with this log entry. Correlates with
-`Execution.foundryTraceId` for the same trace.
-
+The Foundry trace ID associated with this log entry.
 
 ## Type
 ```python

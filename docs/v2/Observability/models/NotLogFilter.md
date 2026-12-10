@@ -1,11 +1,11 @@
 # NotLogFilter
 
-Negates a filter.
+Negates a field filter.
 
 ## Properties
 | Name | Type | Required | Description |
 | ------------ | ------------- | ------------- | ------------- |
-**filter** | LogFilter | Yes |  |
+**filter** | NegatableLogFilter | Yes |  |
 **type** | Literal["not"] | Yes | None |
 
 

@@ -20,8 +20,8 @@ import typing_extensions
 
 from foundry_sdk import _core as core
 from foundry_sdk import _errors as errors
+from foundry_sdk.v2.core import errors as core_errors
 from foundry_sdk.v2.core import models as core_models
-from foundry_sdk.v2.filesystem import models as filesystem_models
 from foundry_sdk.v2.observability import errors as observability_errors
 from foundry_sdk.v2.observability import models as observability_models
 
@@ -61,51 +61,61 @@ class LogClient:
     def search(
         self,
         *,
-        trace_owning_rid: filesystem_models.ResourceRid,
+        scope: observability_models.LogSearchScope,
         end_time: typing.Optional[core.AwareDatetime] = None,
         page_size: typing.Optional[core_models.PageSize] = None,
         page_token: typing.Optional[core_models.PageToken] = None,
         preview: typing.Optional[core_models.PreviewMode] = None,
+        sort_order: typing.Optional[observability_models.LogSortOrder] = None,
         start_time: typing.Optional[core.AwareDatetime] = None,
         where: typing.Optional[observability_models.LogFilter] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
     ) -> observability_models.SearchLogsResponse:
         """
-        Search logs across multiple resources. Returns log lines in the internal format,
-        matching the optional filter, in chronological order. Default sort order is
-        time ascending (oldest first). Maximum page size is 100.
+        Search logs across a non-empty resource or project scope, optionally narrowed by a
+        `where` filter. Matching logs are sorted by time; the default sort order is
+        `TIME_DESC`. The default and maximum page size is 25.
 
         If neither `startTime` nor `endTime` is specified, log entries from the last 24
-        hours are returned.
-
-        Scoping by `traceOwningRid` may be relaxed in a future release.
+        hours are returned. A search returns at most 250 logs. The response indicates when
+        additional matching logs were truncated.
 
 
         Required scopes: [api:observability-read]
 
-        :param trace_owning_rid: The RID of the resource that owns the trace context to search within.
-        :type trace_owning_rid: ResourceRid
+        :param scope: Non-empty resource or project scope to search.
+        :type scope: LogSearchScope
         :param end_time: Return log entries emitted before this time (exclusive). Defaults to now.
         :type end_time: Optional[datetime]
-        :param page_size: The maximum number of log entries to return per page. Maximum value is 100.
+        :param page_size: The maximum number of log entries to return per page. Defaults to 25 and cannot exceed 25.
         :type page_size: Optional[PageSize]
         :param page_token: A token to retrieve the next page of results from a previous request.
         :type page_token: Optional[PageToken]
         :param preview: Enables the use of preview functionality.
         :type preview: Optional[PreviewMode]
-        :param start_time: Return log entries emitted at or after this time. Defaults to 24 hours ago.
+        :param sort_order: Sort order for matching logs. Defaults to `TIME_DESC`.
+        :type sort_order: Optional[LogSortOrder]
+        :param start_time: Return log entries emitted at or after this time. Defaults to 24 hours before `endTime`.
         :type start_time: Optional[datetime]
-        :param where: Optional filter to narrow the log search results. Supports filtering by log level, resource, log line content, and boolean combinations (and/or/not).
+        :param where: Optional filter to narrow results. Use `and` to require multiple clauses.
         :type where: Optional[LogFilter]
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
         :rtype: observability_models.SearchLogsResponse
 
-        :raises GlobalSearchDisabled: Global log search is not available in this environment. A `traceOwningRid` must be provided when searching logs.
-        :raises InvalidSearchLogsFilter: The provided log search filter is invalid.
+        :raises GlobalSearchLogsUnavailable: Global log search is not available in this environment.
+        :raises InvalidPageSize: The provided page size was zero or negative. Page sizes must be greater than zero.
+        :raises InvalidPageToken: The provided page token is invalid.
+        :raises SearchLogsFailed: The log search could not be completed because of an internal search failure.
+        :raises SearchLogsInvalidFilter: The provided log search filter is invalid.
+        :raises SearchLogsInvalidScope: The provided log search scope is empty, unsupported, or otherwise invalid.
+        :raises SearchLogsInvalidTimeRange: The log search start time must be before the end time.
         :raises SearchLogsPermissionDenied: Could not search the Log.
+        :raises SearchLogsQueryTooBroad: The search scope resolved to too many trace-owning resources. Narrow the resource or project scope and retry.
+        :raises SearchLogsResultTooLarge: The log search result exceeded the backend byte limit. Narrow the query and retry.
+        :raises SearchLogsTimedOut: The log search did not complete before the request deadline.
         """
 
         return self._api_client.call_api(
@@ -121,19 +131,28 @@ class LogClient:
                     "Accept": "application/json",
                 },
                 body=observability_models.SearchLogsRequest(
-                    trace_owning_rid=trace_owning_rid,
+                    scope=scope,
                     start_time=start_time,
                     end_time=end_time,
                     where=where,
+                    sort_order=sort_order,
                     page_size=page_size,
                     page_token=page_token,
                 ),
                 response_type=observability_models.SearchLogsResponse,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "GlobalSearchDisabled": observability_errors.GlobalSearchDisabled,
-                    "InvalidSearchLogsFilter": observability_errors.InvalidSearchLogsFilter,
+                    "GlobalSearchLogsUnavailable": observability_errors.GlobalSearchLogsUnavailable,
+                    "InvalidPageSize": core_errors.InvalidPageSize,
+                    "InvalidPageToken": core_errors.InvalidPageToken,
+                    "SearchLogsFailed": observability_errors.SearchLogsFailed,
+                    "SearchLogsInvalidFilter": observability_errors.SearchLogsInvalidFilter,
+                    "SearchLogsInvalidScope": observability_errors.SearchLogsInvalidScope,
+                    "SearchLogsInvalidTimeRange": observability_errors.SearchLogsInvalidTimeRange,
                     "SearchLogsPermissionDenied": observability_errors.SearchLogsPermissionDenied,
+                    "SearchLogsQueryTooBroad": observability_errors.SearchLogsQueryTooBroad,
+                    "SearchLogsResultTooLarge": observability_errors.SearchLogsResultTooLarge,
+                    "SearchLogsTimedOut": observability_errors.SearchLogsTimedOut,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -189,51 +208,61 @@ class AsyncLogClient:
     def search(
         self,
         *,
-        trace_owning_rid: filesystem_models.ResourceRid,
+        scope: observability_models.LogSearchScope,
         end_time: typing.Optional[core.AwareDatetime] = None,
         page_size: typing.Optional[core_models.PageSize] = None,
         page_token: typing.Optional[core_models.PageToken] = None,
         preview: typing.Optional[core_models.PreviewMode] = None,
+        sort_order: typing.Optional[observability_models.LogSortOrder] = None,
         start_time: typing.Optional[core.AwareDatetime] = None,
         where: typing.Optional[observability_models.LogFilter] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
     ) -> typing.Awaitable[observability_models.SearchLogsResponse]:
         """
-        Search logs across multiple resources. Returns log lines in the internal format,
-        matching the optional filter, in chronological order. Default sort order is
-        time ascending (oldest first). Maximum page size is 100.
+        Search logs across a non-empty resource or project scope, optionally narrowed by a
+        `where` filter. Matching logs are sorted by time; the default sort order is
+        `TIME_DESC`. The default and maximum page size is 25.
 
         If neither `startTime` nor `endTime` is specified, log entries from the last 24
-        hours are returned.
-
-        Scoping by `traceOwningRid` may be relaxed in a future release.
+        hours are returned. A search returns at most 250 logs. The response indicates when
+        additional matching logs were truncated.
 
 
         Required scopes: [api:observability-read]
 
-        :param trace_owning_rid: The RID of the resource that owns the trace context to search within.
-        :type trace_owning_rid: ResourceRid
+        :param scope: Non-empty resource or project scope to search.
+        :type scope: LogSearchScope
         :param end_time: Return log entries emitted before this time (exclusive). Defaults to now.
         :type end_time: Optional[datetime]
-        :param page_size: The maximum number of log entries to return per page. Maximum value is 100.
+        :param page_size: The maximum number of log entries to return per page. Defaults to 25 and cannot exceed 25.
         :type page_size: Optional[PageSize]
         :param page_token: A token to retrieve the next page of results from a previous request.
         :type page_token: Optional[PageToken]
         :param preview: Enables the use of preview functionality.
         :type preview: Optional[PreviewMode]
-        :param start_time: Return log entries emitted at or after this time. Defaults to 24 hours ago.
+        :param sort_order: Sort order for matching logs. Defaults to `TIME_DESC`.
+        :type sort_order: Optional[LogSortOrder]
+        :param start_time: Return log entries emitted at or after this time. Defaults to 24 hours before `endTime`.
         :type start_time: Optional[datetime]
-        :param where: Optional filter to narrow the log search results. Supports filtering by log level, resource, log line content, and boolean combinations (and/or/not).
+        :param where: Optional filter to narrow results. Use `and` to require multiple clauses.
         :type where: Optional[LogFilter]
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
         :rtype: typing.Awaitable[observability_models.SearchLogsResponse]
 
-        :raises GlobalSearchDisabled: Global log search is not available in this environment. A `traceOwningRid` must be provided when searching logs.
-        :raises InvalidSearchLogsFilter: The provided log search filter is invalid.
+        :raises GlobalSearchLogsUnavailable: Global log search is not available in this environment.
+        :raises InvalidPageSize: The provided page size was zero or negative. Page sizes must be greater than zero.
+        :raises InvalidPageToken: The provided page token is invalid.
+        :raises SearchLogsFailed: The log search could not be completed because of an internal search failure.
+        :raises SearchLogsInvalidFilter: The provided log search filter is invalid.
+        :raises SearchLogsInvalidScope: The provided log search scope is empty, unsupported, or otherwise invalid.
+        :raises SearchLogsInvalidTimeRange: The log search start time must be before the end time.
         :raises SearchLogsPermissionDenied: Could not search the Log.
+        :raises SearchLogsQueryTooBroad: The search scope resolved to too many trace-owning resources. Narrow the resource or project scope and retry.
+        :raises SearchLogsResultTooLarge: The log search result exceeded the backend byte limit. Narrow the query and retry.
+        :raises SearchLogsTimedOut: The log search did not complete before the request deadline.
         """
 
         return self._api_client.call_api(
@@ -249,19 +278,28 @@ class AsyncLogClient:
                     "Accept": "application/json",
                 },
                 body=observability_models.SearchLogsRequest(
-                    trace_owning_rid=trace_owning_rid,
+                    scope=scope,
                     start_time=start_time,
                     end_time=end_time,
                     where=where,
+                    sort_order=sort_order,
                     page_size=page_size,
                     page_token=page_token,
                 ),
                 response_type=observability_models.SearchLogsResponse,
                 request_timeout=request_timeout,
                 throwable_errors={
-                    "GlobalSearchDisabled": observability_errors.GlobalSearchDisabled,
-                    "InvalidSearchLogsFilter": observability_errors.InvalidSearchLogsFilter,
+                    "GlobalSearchLogsUnavailable": observability_errors.GlobalSearchLogsUnavailable,
+                    "InvalidPageSize": core_errors.InvalidPageSize,
+                    "InvalidPageToken": core_errors.InvalidPageToken,
+                    "SearchLogsFailed": observability_errors.SearchLogsFailed,
+                    "SearchLogsInvalidFilter": observability_errors.SearchLogsInvalidFilter,
+                    "SearchLogsInvalidScope": observability_errors.SearchLogsInvalidScope,
+                    "SearchLogsInvalidTimeRange": observability_errors.SearchLogsInvalidTimeRange,
                     "SearchLogsPermissionDenied": observability_errors.SearchLogsPermissionDenied,
+                    "SearchLogsQueryTooBroad": observability_errors.SearchLogsQueryTooBroad,
+                    "SearchLogsResultTooLarge": observability_errors.SearchLogsResultTooLarge,
+                    "SearchLogsTimedOut": observability_errors.SearchLogsTimedOut,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),

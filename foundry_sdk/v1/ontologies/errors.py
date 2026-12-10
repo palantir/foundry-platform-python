@@ -308,6 +308,44 @@ class AggregationNestedObjectSetSizeExceededLimit(errors.BadRequestError):
     error_instance_id: str
 
 
+class ApplyActionAlreadyCompletedParameters(typing_extensions.TypedDict):
+    """
+    An earlier request with the same `idempotencyKey` already succeeded, so the action was not applied again.
+    `actionRid` is the `operationId` of the earlier request.
+    """
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    idempotencyKey: ontologies_models.IdempotencyKey
+    actionRid: ontologies_models.ActionRid
+
+
+@dataclass
+class ApplyActionAlreadyCompleted(errors.ConflictError):
+    name: typing.Literal["ApplyActionAlreadyCompleted"]
+    parameters: ApplyActionAlreadyCompletedParameters
+    error_instance_id: str
+
+
+class ApplyActionAlreadyStartedParameters(typing_extensions.TypedDict):
+    """
+    An earlier request with the same `idempotencyKey` is still being processed, so the action was not applied again.
+    Retry later with the same key to learn whether the earlier request succeeded.
+    """
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    idempotencyKey: ontologies_models.IdempotencyKey
+    actionRid: ontologies_models.ActionRid
+
+
+@dataclass
+class ApplyActionAlreadyStarted(errors.ConflictError):
+    name: typing.Literal["ApplyActionAlreadyStarted"]
+    parameters: ApplyActionAlreadyStartedParameters
+    error_instance_id: str
+
+
 class ApplyActionFailedParameters(typing_extensions.TypedDict):
 
     __pydantic_config__ = {"extra": "allow"}  # type: ignore
@@ -1843,6 +1881,33 @@ class ObjectSetNotFound(errors.NotFoundError):
     error_instance_id: str
 
 
+class ObjectTypeDatasourceChangedParameters(typing_extensions.TypedDict):
+    """
+    The action failed because a backing datasource of an edited object type was rebuilt during execution.
+
+    Retrying the request may resolve this error. External write side effects may already have completed,
+    even though the action failed. Only retry automatically if the action has no external write side
+    effects or those effects are safe to repeat.
+
+    If conflicts persist, consider running the action after datasource updates finish or reducing how
+    often the datasource updates. Consider changing the action type to read committed isolation only
+    if it meets the action's consistency requirements.
+    """
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    functionRid: typing_extensions.NotRequired[ontologies_models.FunctionRid]
+    functionVersion: typing_extensions.NotRequired[ontologies_models.FunctionVersion]
+    objectTypeRid: typing_extensions.NotRequired[ontologies_models.ObjectTypeRid]
+
+
+@dataclass
+class ObjectTypeDatasourceChanged(errors.ConflictError):
+    name: typing.Literal["ObjectTypeDatasourceChanged"]
+    parameters: ObjectTypeDatasourceChangedParameters
+    error_instance_id: str
+
+
 class ObjectTypeDerivedPropertyNotSupportedParameters(typing_extensions.TypedDict):
     """
     The request uses an object type derived property in a way that is not supported. This occurs when results
@@ -2681,6 +2746,30 @@ class UndecryptableValue(errors.BadRequestError):
     error_instance_id: str
 
 
+class UnexpectedLinkTypeParameters(typing_extensions.TypedDict):
+    """
+    The operation does not support the cardinality of the supplied link type. Use one of the supported cardinalities
+    listed in expectedLinkTypeCardinalities. If the list is empty, consult the operation's documentation for
+    supported link type cardinalities.
+    """
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    linkTypeCardinality: ontologies_models.LinkTypeCardinality
+    expectedLinkTypeCardinalities: typing.List[ontologies_models.LinkTypeCardinality]
+    """
+    The link type cardinalities supported by the operation. May be empty; in that case, consult the
+    operation's documentation for supported cardinalities.
+    """
+
+
+@dataclass
+class UnexpectedLinkType(errors.BadRequestError):
+    name: typing.Literal["UnexpectedLinkType"]
+    parameters: UnexpectedLinkTypeParameters
+    error_instance_id: str
+
+
 class UniqueIdentifierLinkIdsDoNotExistInActionTypeParameters(typing_extensions.TypedDict):
     """
     One or more unique identifier link IDs specified in apply action overrides could not be found
@@ -2828,6 +2917,8 @@ __all__ = [
     "AggregationMemoryExceededLimit",
     "AggregationMetricNotSupported",
     "AggregationNestedObjectSetSizeExceededLimit",
+    "ApplyActionAlreadyCompleted",
+    "ApplyActionAlreadyStarted",
     "ApplyActionFailed",
     "AttachmentNotFound",
     "AttachmentRidAlreadyExists",
@@ -2919,6 +3010,7 @@ __all__ = [
     "ObjectEditMissingPrimaryKey",
     "ObjectNotFound",
     "ObjectSetNotFound",
+    "ObjectTypeDatasourceChanged",
     "ObjectTypeDerivedPropertyNotSupported",
     "ObjectTypeNotFound",
     "ObjectTypeNotSynced",
@@ -2968,6 +3060,7 @@ __all__ = [
     "TooManyNearestNeighborsRequested",
     "UnauthorizedCipherOperation",
     "UndecryptableValue",
+    "UnexpectedLinkType",
     "UniqueIdentifierLinkIdsDoNotExistInActionType",
     "UnknownParameter",
     "UnsupportedAnalyzerSelection",

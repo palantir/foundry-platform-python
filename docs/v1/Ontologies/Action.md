@@ -12,8 +12,12 @@ Applies an action using the given parameters.
 Changes to objects or links stored in Object Storage V1 are eventually consistent and may take some time to be visible.
 Edits to objects or links in Object Storage V2 will be visible immediately after the action completes.
 
-Note that [parameter default values](https://palantir.com/docs/foundry/action-types/parameters-default-value/) are not currently supported by
-this endpoint.
+Omitted parameters use their configured [default values](https://palantir.com/docs/foundry/action-types/parameters-default-value/).
+Without a configured default, omitted scalar parameters resolve to null and list parameters resolve to empty lists.
+Passing null explicitly does not use the parameter's default value. The resolved values must pass action validation.
+
+For rules-based actions, a property edit configured to use a parameter writes the resolved parameter value.
+Omitting that parameter does not by itself preserve the property's existing value.
 
 
 ### Parameters
@@ -76,8 +80,14 @@ Edits to objects or links in Object Storage V2 will be visible immediately after
 Up to 20 actions may be applied in one call. Actions that only modify objects in Object Storage v2 and do not
 call Functions may receive a higher limit.
 
-Note that [parameter default values](https://palantir.com/docs/foundry/action-types/parameters-default-value/) and
-[notifications](https://palantir.com/docs/foundry/action-types/notifications/) are not currently supported by this endpoint.
+Omitted parameters use their configured [default values](https://palantir.com/docs/foundry/action-types/parameters-default-value/).
+Without a configured default, omitted scalar parameters resolve to null and list parameters resolve to empty lists.
+Passing null explicitly does not use the parameter's default value. The resolved values must pass action validation.
+
+For rules-based actions, a property edit configured to use a parameter writes the resolved parameter value.
+Omitting that parameter does not by itself preserve the property's existing value.
+
+Note that [notifications](https://palantir.com/docs/foundry/action-types/notifications/) are not currently supported by this endpoint.
 
 
 ### Parameters

@@ -508,6 +508,13 @@ class GteQuery(core.ModelBase):
     type: typing.Literal["gte"] = "gte"
 
 
+IdempotencyKey: typing_extensions.TypeAlias = core.UUID
+"""
+A client-generated random UUID that identifies one logical apply action request, so that the request can be
+retried without applying the action's Ontology edits more than once.
+"""
+
+
 InterfaceLinkTypeApiName: typing_extensions.TypeAlias = str
 """
 The name of the interface link type in the API. To find the API name for your Interface Link Type, check the 
@@ -570,6 +577,22 @@ LinkTypeApiName: typing_extensions.TypeAlias = str
 """
 The name of the link type in the API. To find the API name for your Link Type, check the **Ontology Manager**
 application.
+"""
+
+
+LinkTypeCardinality: typing_extensions.TypeAlias = typing.Literal[
+    "ONE_TO_MANY", "MANY_TO_MANY", "OBJECT_BACKED", "UNKNOWN"
+]
+"""
+The cardinality of a link type as a whole, as opposed to the cardinality of one side of the link type
+(see LinkTypeSideCardinality):
+- `ONE_TO_MANY`: A link type defined by a foreign key property on an object type. This includes
+  one-to-one link types.
+- `MANY_TO_MANY`: A link type backed by a dataset containing pairs of object primary keys.
+- `OBJECT_BACKED`: A link type backed by an object type that connects the two endpoint object types
+  through many-to-one links. The backing object can hold additional metadata about the relationship.
+  See [object-backed links](https://www.palantir.com/docs/foundry/object-link-types/create-link-type#objectbacked-links).
+- `UNKNOWN`: The link type cardinality could not be determined.
 """
 
 
@@ -1689,6 +1712,7 @@ __all__ = [
     "GroupMemberConstraint",
     "GtQuery",
     "GteQuery",
+    "IdempotencyKey",
     "InterfaceLinkTypeApiName",
     "InterfaceLinkTypeRid",
     "InterfacePropertyApiName",
@@ -1699,6 +1723,7 @@ __all__ = [
     "LegacyObjectTypeId",
     "LegacyPropertyId",
     "LinkTypeApiName",
+    "LinkTypeCardinality",
     "LinkTypeId",
     "LinkTypeSide",
     "LinkTypeSideCardinality",

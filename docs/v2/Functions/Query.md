@@ -4,6 +4,7 @@ Method | HTTP request | Release Stage |
 ------------- | ------------- | ----- |
 [**execute**](#execute) | **POST** /v2/functions/queries/{queryApiName}/execute | Public Beta |
 [**execute_async**](#execute_async) | **POST** /v2/functions/queries/{queryApiName}/executeAsync | Private Beta |
+[**execute_async_v2**](#execute_async_v2) | **POST** /v2/functions/queries/executeAsyncV2 | Private Beta |
 [**get**](#get) | **GET** /v2/functions/queries/{queryApiName} | Public Beta |
 [**get_by_rid**](#get_by_rid) | **GET** /v2/functions/queries/getByRid | Public Beta |
 [**get_by_rid_batch**](#get_by_rid_batch) | **POST** /v2/functions/queries/getByRidBatch | Public Beta |
@@ -206,6 +207,112 @@ try:
     pprint(api_response)
 except foundry_sdk.PalantirRPCException as e:
     print("HTTP error when calling Query.execute_async: %s\n" % e)
+
+```
+
+
+
+### Authorization
+
+Required scopes: [api:functions-execute]
+
+See [README](../../../README.md#authorization)
+
+### HTTP response details
+| Status Code | Type        | Description | Content Type |
+|-------------|-------------|-------------|------------------|
+**200** | ExecuteQueryAsyncResponse  |  | application/json |
+
+[[Back to top]](#) [[Back to API list]](../../../README.md#apis-v2-link) [[Back to Model list]](../../../README.md#models-v2-link) [[Back to README]](../../../README.md)
+
+# **execute_async_v2**
+Submits a function for asynchronous execution. Identify the function by its ontology and query API name,
+or by its function RID. A RID can identify a function without a query API name. Returns the result if
+execution finishes immediately, or an execution ID to poll with `Execution.getResult`.
+
+
+### Parameters
+
+Name | Type | Description  | Notes |
+------------- | ------------- | ------------- | ------------- |
+**parameters** | Dict[ParameterId, Optional[DataValue]] |  |  |
+**query** | FunctionIdentifier |  |  |
+**attribution** | Optional[Attribution] |  | [optional] |
+**branch** | Optional[FoundryBranch] | The Foundry branch to execute the function from. If omitted, the default branch is used. | [optional] |
+**include_prerelease** | Optional[IncludePrerelease] |  | [optional] |
+**latest_version_resolution** | Optional[LatestVersionResolution] | Controls how the latest version is selected when `version` is omitted. `PUBLISH_TIME` is available when identifying the function by ontology and query API name on the default branch.  | [optional] |
+**preview** | Optional[PreviewMode] | Enables the use of preview functionality. | [optional] |
+**scenario_rid** | Optional[ScenarioRid] | The resource identifier of an ontology scenario to execute the query on. If omitted, no explicit scenario is used.  | [optional] |
+**sdk_package_rid** | Optional[SdkPackageRid] | The package rid of the generated SDK. Not supported for a function identified by RID.  | [optional] |
+**sdk_version** | Optional[SdkVersion] | The version of the generated SDK. Not supported for a function identified by RID.  | [optional] |
+**trace_parent** | Optional[TraceParent] |  | [optional] |
+**trace_state** | Optional[TraceState] |  | [optional] |
+**transaction_id** | Optional[TransactionId] | The ID of a transaction to read from. Transactions are an experimental feature and not all workflows may be supported. | [optional] |
+**version** | Optional[FunctionVersion] | The exact semantic version to execute, for example `1.2.3` or `1.2.3-rc1`. The version must exist on the selected branch. If omitted, the default branch selects the highest published semantic version, excluding prereleases by default. A feature branch selects its highest visible version, including prereleases. Use `latestVersionResolution` and `includePrerelease` only when `version` is omitted.  | [optional] |
+
+### Return type
+**ExecuteQueryAsyncResponse**
+
+### Example
+
+```python
+from foundry_sdk import FoundryClient
+import foundry_sdk
+from pprint import pprint
+
+client = FoundryClient(auth=foundry_sdk.UserTokenAuth(...), hostname="example.palantirfoundry.com")
+
+# Dict[ParameterId, Optional[DataValue]]
+parameters = {"price": 29.99}
+# FunctionIdentifier
+query = {"type": "ontology", "ontology": "myOntology", "apiName": "myQueryFunction"}
+# Optional[Attribution]
+attribution = None
+# Optional[FoundryBranch] | The Foundry branch to execute the function from. If omitted, the default branch is used.
+branch = "ri.branch..branch.d827184f-ee0e-4351-8b70-efbe51e07252"
+# Optional[IncludePrerelease]
+include_prerelease = None
+# Optional[LatestVersionResolution] | Controls how the latest version is selected when `version` is omitted. `PUBLISH_TIME` is available when identifying the function by ontology and query API name on the default branch.
+latest_version_resolution = "PUBLISH_TIME"
+# Optional[PreviewMode] | Enables the use of preview functionality.
+preview = None
+# Optional[ScenarioRid] | The resource identifier of an ontology scenario to execute the query on. If omitted, no explicit scenario is used.
+scenario_rid = None
+# Optional[SdkPackageRid] | The package rid of the generated SDK. Not supported for a function identified by RID.
+sdk_package_rid = None
+# Optional[SdkVersion] | The version of the generated SDK. Not supported for a function identified by RID.
+sdk_version = None
+# Optional[TraceParent]
+trace_parent = None
+# Optional[TraceState]
+trace_state = None
+# Optional[TransactionId] | The ID of a transaction to read from. Transactions are an experimental feature and not all workflows may be supported.
+transaction_id = None
+# Optional[FunctionVersion] | The exact semantic version to execute, for example `1.2.3` or `1.2.3-rc1`. The version must exist on the selected branch. If omitted, the default branch selects the highest published semantic version, excluding prereleases by default. A feature branch selects its highest visible version, including prereleases. Use `latestVersionResolution` and `includePrerelease` only when `version` is omitted.
+version = "1.2.3"
+
+
+try:
+    api_response = client.functions.Query.execute_async_v2(
+        parameters=parameters,
+        query=query,
+        attribution=attribution,
+        branch=branch,
+        include_prerelease=include_prerelease,
+        latest_version_resolution=latest_version_resolution,
+        preview=preview,
+        scenario_rid=scenario_rid,
+        sdk_package_rid=sdk_package_rid,
+        sdk_version=sdk_version,
+        trace_parent=trace_parent,
+        trace_state=trace_state,
+        transaction_id=transaction_id,
+        version=version,
+    )
+    print("The execute_async_v2 response:\n")
+    pprint(api_response)
+except foundry_sdk.PalantirRPCException as e:
+    print("HTTP error when calling Query.execute_async_v2: %s\n" % e)
 
 ```
 

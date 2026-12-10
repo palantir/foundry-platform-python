@@ -1,8 +1,6 @@
 # LogResourceVersion
 
-The version of the resource at the time the log was emitted.
-The format is determined by the resource type.
-
+The version of the producing resource when the log was emitted.
 
 ## Type
 ```python
