@@ -1,11 +1,6 @@
 # LogFilter
 
-Filter for log search. Operators (`eq`, `matches`, `in`, `isNull`) are the
-discriminator; the `field` parameter names the Log property to filter on;
-`value` is the operand. Compose with `and`, `or`, and `not`.
-
-Not every operator is valid for every field; invalid combinations are rejected with
-`InvalidSearchLogsFilter`. See `LogField` for the available fields.
+A log-search filter. Supports a single field filter, negation, or a flat conjunction.
 
 
 This is a discriminator type and does not contain any fields. Instead, it is a union
@@ -15,13 +10,15 @@ This discriminator class uses the `type` field to differentiate between classes.
 
 | Class | Value
 | ------------ | -------------
+SpanIdLogFilter | spanId
+OriginTypeLogFilter | originType
 NotLogFilter | not
-OrLogFilter | or
-InLogFilter | in
+FoundryTraceIdLogFilter | foundryTraceId
+LogLineContainsLogFilter | logLineContains
+LevelLogFilter | level
 AndLogFilter | and
-IsNullLogFilter | isNull
-EqLogFilter | eq
-MatchesLogFilter | matches
+TraceOwningRidLogFilter | traceOwningRid
+ResourceRidLogFilter | resourceRid
 
 
 [[Back to Model list]](../../../../README.md#models-v2-link) [[Back to API list]](../../../../README.md#apis-v2-link) [[Back to README]](../../../../README.md)

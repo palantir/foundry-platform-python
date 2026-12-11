@@ -5,11 +5,12 @@ SearchLogsRequest
 ## Properties
 | Name | Type | Required | Description |
 | ------------ | ------------- | ------------- | ------------- |
-**trace_owning_rid** | ResourceRid | Yes | The RID of the resource that owns the trace context to search within. |
-**start_time** | Optional[datetime] | No | Return log entries emitted at or after this time. Defaults to 24 hours ago. |
+**scope** | LogSearchScope | Yes | Non-empty resource or project scope to search. |
+**start_time** | Optional[datetime] | No | Return log entries emitted at or after this time. Defaults to 24 hours before `endTime`.  |
 **end_time** | Optional[datetime] | No | Return log entries emitted before this time (exclusive). Defaults to now. |
-**where** | Optional[LogFilter] | No | Optional filter to narrow the log search results. Supports filtering by log level, resource, log line content, and boolean combinations (and/or/not).  |
-**page_size** | Optional[PageSize] | No | The maximum number of log entries to return per page. Maximum value is 100.  |
+**where** | Optional[LogFilter] | No | Optional filter to narrow results. Use `and` to require multiple clauses.  |
+**sort_order** | Optional[LogSortOrder] | No | Sort order for matching logs. Defaults to `TIME_DESC`. |
+**page_size** | Optional[PageSize] | No | The maximum number of log entries to return per page. Defaults to 25 and cannot exceed 25.  |
 **page_token** | Optional[PageToken] | No | A token to retrieve the next page of results from a previous request.  |
 
 

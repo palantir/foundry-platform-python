@@ -273,6 +273,115 @@ class QueryClient:
     @core.maybe_ignore_preview
     @pydantic.validate_call
     @errors.handle_unexpected
+    def execute_async_v2(
+        self,
+        *,
+        parameters: typing.Dict[
+            functions_models.ParameterId, typing.Optional[functions_models.DataValue]
+        ],
+        query: functions_models.FunctionIdentifier,
+        attribution: typing.Optional[core_models.Attribution] = None,
+        branch: typing.Optional[core_models.FoundryBranch] = None,
+        include_prerelease: typing.Optional[functions_models.IncludePrerelease] = None,
+        latest_version_resolution: typing.Optional[functions_models.LatestVersionResolution] = None,
+        preview: typing.Optional[core_models.PreviewMode] = None,
+        scenario_rid: typing.Optional[functions_models.ScenarioRid] = None,
+        sdk_package_rid: typing.Optional[ontologies_models.SdkPackageRid] = None,
+        sdk_version: typing.Optional[ontologies_models.SdkVersion] = None,
+        trace_parent: typing.Optional[core_models.TraceParent] = None,
+        trace_state: typing.Optional[core_models.TraceState] = None,
+        transaction_id: typing.Optional[functions_models.TransactionId] = None,
+        version: typing.Optional[functions_models.FunctionVersion] = None,
+        request_timeout: typing.Optional[core.Timeout] = None,
+        _sdk_internal: core.SdkInternal = {},
+    ) -> functions_models.ExecuteQueryAsyncResponse:
+        """
+        Submits a function for asynchronous execution. Identify the function by its ontology and query API name,
+        or by its function RID. A RID can identify a function without a query API name. Returns the result if
+        execution finishes immediately, or an execution ID to poll with `Execution.getResult`.
+
+
+        Required scopes: [api:functions-execute]
+
+        :param parameters:
+        :type parameters: Dict[ParameterId, Optional[DataValue]]
+        :param query:
+        :type query: FunctionIdentifier
+        :param attribution:
+        :type attribution: Optional[Attribution]
+        :param branch: The Foundry branch to execute the function from. If omitted, the default branch is used.
+        :type branch: Optional[FoundryBranch]
+        :param include_prerelease:
+        :type include_prerelease: Optional[IncludePrerelease]
+        :param latest_version_resolution: Controls how the latest version is selected when `version` is omitted. `PUBLISH_TIME` is available when identifying the function by ontology and query API name on the default branch.
+        :type latest_version_resolution: Optional[LatestVersionResolution]
+        :param preview: Enables the use of preview functionality.
+        :type preview: Optional[PreviewMode]
+        :param scenario_rid: The resource identifier of an ontology scenario to execute the query on. If omitted, no explicit scenario is used.
+        :type scenario_rid: Optional[ScenarioRid]
+        :param sdk_package_rid: The package rid of the generated SDK. Not supported for a function identified by RID.
+        :type sdk_package_rid: Optional[SdkPackageRid]
+        :param sdk_version: The version of the generated SDK. Not supported for a function identified by RID.
+        :type sdk_version: Optional[SdkVersion]
+        :param trace_parent:
+        :type trace_parent: Optional[TraceParent]
+        :param trace_state:
+        :type trace_state: Optional[TraceState]
+        :param transaction_id: The ID of a transaction to read from. Transactions are an experimental feature and not all workflows may be supported.
+        :type transaction_id: Optional[TransactionId]
+        :param version: The exact semantic version to execute, for example `1.2.3` or `1.2.3-rc1`. The version must exist on the selected branch. If omitted, the default branch selects the highest published semantic version, excluding prereleases by default. A feature branch selects its highest visible version, including prereleases. Use `latestVersionResolution` and `includePrerelease` only when `version` is omitted.
+        :type version: Optional[FunctionVersion]
+        :param request_timeout: timeout setting for this request in seconds.
+        :type request_timeout: Optional[int]
+        :return: Returns the result object.
+        :rtype: functions_models.ExecuteQueryAsyncResponse
+
+        :raises ExecuteAsyncV2QueryPermissionDenied: Could not executeAsyncV2 the Query.
+        :raises FunctionVersionNotFound: The requested function version was not found on the selected branch.
+        :raises InvalidVersionResolutionParameters: The requested version or combination of version resolution parameters is invalid.
+        """
+
+        return self._api_client.call_api(
+            core.RequestInfo(
+                method="POST",
+                resource_path="/v2/functions/queries/executeAsyncV2",
+                query_params={
+                    "preview": preview,
+                    "scenarioRid": scenario_rid,
+                    "sdkPackageRid": sdk_package_rid,
+                    "sdkVersion": sdk_version,
+                    "transactionId": transaction_id,
+                },
+                path_params={},
+                header_params={
+                    "attribution": attribution,
+                    "traceParent": trace_parent,
+                    "traceState": trace_state,
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                },
+                body=functions_models.ExecuteAsyncV2QueryRequest(
+                    query=query,
+                    parameters=parameters,
+                    version=version,
+                    branch=branch,
+                    latest_version_resolution=latest_version_resolution,
+                    include_prerelease=include_prerelease,
+                ),
+                response_type=functions_models.ExecuteQueryAsyncResponse,
+                request_timeout=request_timeout,
+                throwable_errors={
+                    "ExecuteAsyncV2QueryPermissionDenied": functions_errors.ExecuteAsyncV2QueryPermissionDenied,
+                    "FunctionVersionNotFound": functions_errors.FunctionVersionNotFound,
+                    "InvalidVersionResolutionParameters": functions_errors.InvalidVersionResolutionParameters,
+                },
+                response_mode=_sdk_internal.get("response_mode"),
+            ),
+        )
+
+    @core.maybe_ignore_preview
+    @pydantic.validate_call
+    @errors.handle_unexpected
     def get(
         self,
         query_api_name: functions_models.QueryApiName,
@@ -682,6 +791,7 @@ class _QueryClientRaw:
     def __init__(self, client: QueryClient) -> None:
         def execute(_: functions_models.ExecuteQueryResponse): ...
         def execute_async(_: functions_models.ExecuteQueryAsyncResponse): ...
+        def execute_async_v2(_: functions_models.ExecuteQueryAsyncResponse): ...
         def get(_: functions_models.Query): ...
         def get_by_rid(_: functions_models.Query): ...
         def get_by_rid_batch(_: functions_models.GetByRidQueriesBatchResponse): ...
@@ -690,6 +800,7 @@ class _QueryClientRaw:
 
         self.execute = core.with_raw_response(execute, client.execute)
         self.execute_async = core.with_raw_response(execute_async, client.execute_async)
+        self.execute_async_v2 = core.with_raw_response(execute_async_v2, client.execute_async_v2)
         self.get = core.with_raw_response(get, client.get)
         self.get_by_rid = core.with_raw_response(get_by_rid, client.get_by_rid)
         self.get_by_rid_batch = core.with_raw_response(get_by_rid_batch, client.get_by_rid_batch)
@@ -703,6 +814,7 @@ class _QueryClientStreaming:
     def __init__(self, client: QueryClient) -> None:
         def execute(_: functions_models.ExecuteQueryResponse): ...
         def execute_async(_: functions_models.ExecuteQueryAsyncResponse): ...
+        def execute_async_v2(_: functions_models.ExecuteQueryAsyncResponse): ...
         def get(_: functions_models.Query): ...
         def get_by_rid(_: functions_models.Query): ...
         def get_by_rid_batch(_: functions_models.GetByRidQueriesBatchResponse): ...
@@ -711,6 +823,9 @@ class _QueryClientStreaming:
 
         self.execute = core.with_streaming_response(execute, client.execute)
         self.execute_async = core.with_streaming_response(execute_async, client.execute_async)
+        self.execute_async_v2 = core.with_streaming_response(
+            execute_async_v2, client.execute_async_v2
+        )
         self.get = core.with_streaming_response(get, client.get)
         self.get_by_rid = core.with_streaming_response(get_by_rid, client.get_by_rid)
         self.get_by_rid_batch = core.with_streaming_response(
@@ -960,6 +1075,115 @@ class AsyncQueryClient:
                 request_timeout=request_timeout,
                 throwable_errors={
                     "ExecuteAsyncQueryPermissionDenied": functions_errors.ExecuteAsyncQueryPermissionDenied,
+                },
+                response_mode=_sdk_internal.get("response_mode"),
+            ),
+        )
+
+    @core.maybe_ignore_preview
+    @pydantic.validate_call
+    @errors.handle_unexpected
+    def execute_async_v2(
+        self,
+        *,
+        parameters: typing.Dict[
+            functions_models.ParameterId, typing.Optional[functions_models.DataValue]
+        ],
+        query: functions_models.FunctionIdentifier,
+        attribution: typing.Optional[core_models.Attribution] = None,
+        branch: typing.Optional[core_models.FoundryBranch] = None,
+        include_prerelease: typing.Optional[functions_models.IncludePrerelease] = None,
+        latest_version_resolution: typing.Optional[functions_models.LatestVersionResolution] = None,
+        preview: typing.Optional[core_models.PreviewMode] = None,
+        scenario_rid: typing.Optional[functions_models.ScenarioRid] = None,
+        sdk_package_rid: typing.Optional[ontologies_models.SdkPackageRid] = None,
+        sdk_version: typing.Optional[ontologies_models.SdkVersion] = None,
+        trace_parent: typing.Optional[core_models.TraceParent] = None,
+        trace_state: typing.Optional[core_models.TraceState] = None,
+        transaction_id: typing.Optional[functions_models.TransactionId] = None,
+        version: typing.Optional[functions_models.FunctionVersion] = None,
+        request_timeout: typing.Optional[core.Timeout] = None,
+        _sdk_internal: core.SdkInternal = {},
+    ) -> typing.Awaitable[functions_models.ExecuteQueryAsyncResponse]:
+        """
+        Submits a function for asynchronous execution. Identify the function by its ontology and query API name,
+        or by its function RID. A RID can identify a function without a query API name. Returns the result if
+        execution finishes immediately, or an execution ID to poll with `Execution.getResult`.
+
+
+        Required scopes: [api:functions-execute]
+
+        :param parameters:
+        :type parameters: Dict[ParameterId, Optional[DataValue]]
+        :param query:
+        :type query: FunctionIdentifier
+        :param attribution:
+        :type attribution: Optional[Attribution]
+        :param branch: The Foundry branch to execute the function from. If omitted, the default branch is used.
+        :type branch: Optional[FoundryBranch]
+        :param include_prerelease:
+        :type include_prerelease: Optional[IncludePrerelease]
+        :param latest_version_resolution: Controls how the latest version is selected when `version` is omitted. `PUBLISH_TIME` is available when identifying the function by ontology and query API name on the default branch.
+        :type latest_version_resolution: Optional[LatestVersionResolution]
+        :param preview: Enables the use of preview functionality.
+        :type preview: Optional[PreviewMode]
+        :param scenario_rid: The resource identifier of an ontology scenario to execute the query on. If omitted, no explicit scenario is used.
+        :type scenario_rid: Optional[ScenarioRid]
+        :param sdk_package_rid: The package rid of the generated SDK. Not supported for a function identified by RID.
+        :type sdk_package_rid: Optional[SdkPackageRid]
+        :param sdk_version: The version of the generated SDK. Not supported for a function identified by RID.
+        :type sdk_version: Optional[SdkVersion]
+        :param trace_parent:
+        :type trace_parent: Optional[TraceParent]
+        :param trace_state:
+        :type trace_state: Optional[TraceState]
+        :param transaction_id: The ID of a transaction to read from. Transactions are an experimental feature and not all workflows may be supported.
+        :type transaction_id: Optional[TransactionId]
+        :param version: The exact semantic version to execute, for example `1.2.3` or `1.2.3-rc1`. The version must exist on the selected branch. If omitted, the default branch selects the highest published semantic version, excluding prereleases by default. A feature branch selects its highest visible version, including prereleases. Use `latestVersionResolution` and `includePrerelease` only when `version` is omitted.
+        :type version: Optional[FunctionVersion]
+        :param request_timeout: timeout setting for this request in seconds.
+        :type request_timeout: Optional[int]
+        :return: Returns the result object.
+        :rtype: typing.Awaitable[functions_models.ExecuteQueryAsyncResponse]
+
+        :raises ExecuteAsyncV2QueryPermissionDenied: Could not executeAsyncV2 the Query.
+        :raises FunctionVersionNotFound: The requested function version was not found on the selected branch.
+        :raises InvalidVersionResolutionParameters: The requested version or combination of version resolution parameters is invalid.
+        """
+
+        return self._api_client.call_api(
+            core.RequestInfo(
+                method="POST",
+                resource_path="/v2/functions/queries/executeAsyncV2",
+                query_params={
+                    "preview": preview,
+                    "scenarioRid": scenario_rid,
+                    "sdkPackageRid": sdk_package_rid,
+                    "sdkVersion": sdk_version,
+                    "transactionId": transaction_id,
+                },
+                path_params={},
+                header_params={
+                    "attribution": attribution,
+                    "traceParent": trace_parent,
+                    "traceState": trace_state,
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                },
+                body=functions_models.ExecuteAsyncV2QueryRequest(
+                    query=query,
+                    parameters=parameters,
+                    version=version,
+                    branch=branch,
+                    latest_version_resolution=latest_version_resolution,
+                    include_prerelease=include_prerelease,
+                ),
+                response_type=functions_models.ExecuteQueryAsyncResponse,
+                request_timeout=request_timeout,
+                throwable_errors={
+                    "ExecuteAsyncV2QueryPermissionDenied": functions_errors.ExecuteAsyncV2QueryPermissionDenied,
+                    "FunctionVersionNotFound": functions_errors.FunctionVersionNotFound,
+                    "InvalidVersionResolutionParameters": functions_errors.InvalidVersionResolutionParameters,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
             ),
@@ -1377,6 +1601,7 @@ class _AsyncQueryClientRaw:
     def __init__(self, client: AsyncQueryClient) -> None:
         def execute(_: functions_models.ExecuteQueryResponse): ...
         def execute_async(_: functions_models.ExecuteQueryAsyncResponse): ...
+        def execute_async_v2(_: functions_models.ExecuteQueryAsyncResponse): ...
         def get(_: functions_models.Query): ...
         def get_by_rid(_: functions_models.Query): ...
         def get_by_rid_batch(_: functions_models.GetByRidQueriesBatchResponse): ...
@@ -1385,6 +1610,9 @@ class _AsyncQueryClientRaw:
 
         self.execute = core.async_with_raw_response(execute, client.execute)
         self.execute_async = core.async_with_raw_response(execute_async, client.execute_async)
+        self.execute_async_v2 = core.async_with_raw_response(
+            execute_async_v2, client.execute_async_v2
+        )
         self.get = core.async_with_raw_response(get, client.get)
         self.get_by_rid = core.async_with_raw_response(get_by_rid, client.get_by_rid)
         self.get_by_rid_batch = core.async_with_raw_response(
@@ -1402,6 +1630,7 @@ class _AsyncQueryClientStreaming:
     def __init__(self, client: AsyncQueryClient) -> None:
         def execute(_: functions_models.ExecuteQueryResponse): ...
         def execute_async(_: functions_models.ExecuteQueryAsyncResponse): ...
+        def execute_async_v2(_: functions_models.ExecuteQueryAsyncResponse): ...
         def get(_: functions_models.Query): ...
         def get_by_rid(_: functions_models.Query): ...
         def get_by_rid_batch(_: functions_models.GetByRidQueriesBatchResponse): ...
@@ -1410,6 +1639,9 @@ class _AsyncQueryClientStreaming:
 
         self.execute = core.async_with_streaming_response(execute, client.execute)
         self.execute_async = core.async_with_streaming_response(execute_async, client.execute_async)
+        self.execute_async_v2 = core.async_with_streaming_response(
+            execute_async_v2, client.execute_async_v2
+        )
         self.get = core.async_with_streaming_response(get, client.get)
         self.get_by_rid = core.async_with_streaming_response(get_by_rid, client.get_by_rid)
         self.get_by_rid_batch = core.async_with_streaming_response(

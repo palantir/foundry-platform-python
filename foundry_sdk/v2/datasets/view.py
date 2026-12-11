@@ -214,6 +214,12 @@ class ViewClient:
         """
         Create a new View.
 
+        To read the View immediately, use
+        [Create Build](https://palantir.com/docs/foundry/api/v2/orchestration-v2-resources/builds/create-build) with the returned
+        `datasetRid` as a manual target on the View's branch, then wait for `SUCCEEDED` using
+        [Get Build](https://palantir.com/docs/foundry/api/v2/orchestration-v2-resources/builds/get-build).
+
+
         Required scopes: [api:datasets-write]
 
         :param backing_datasets:
@@ -704,6 +710,12 @@ class AsyncViewClient:
     ) -> typing.Awaitable[datasets_models.View]:
         """
         Create a new View.
+
+        To read the View immediately, use
+        [Create Build](https://palantir.com/docs/foundry/api/v2/orchestration-v2-resources/builds/create-build) with the returned
+        `datasetRid` as a manual target on the View's branch, then wait for `SUCCEEDED` using
+        [Get Build](https://palantir.com/docs/foundry/api/v2/orchestration-v2-resources/builds/get-build).
+
 
         Required scopes: [api:datasets-write]
 

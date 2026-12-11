@@ -1,11 +1,11 @@
 # AndLogFilter
 
-Combines multiple filters with AND logic. All filters must match.
+Combines a non-empty list of clauses with AND logic. All clauses must match.
 
 ## Properties
 | Name | Type | Required | Description |
 | ------------ | ------------- | ------------- | ------------- |
-**filters** | List[LogFilter] | Yes |  |
+**filters** | List[LogFilterClause] | Yes |  |
 **type** | Literal["and"] | Yes | None |
 
 

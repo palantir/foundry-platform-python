@@ -33,9 +33,9 @@ class AndExecutionFilter(core.ModelBase):
 
 
 class AndLogFilter(core.ModelBase):
-    """Combines multiple filters with AND logic. All filters must match."""
+    """Combines a non-empty list of clauses with AND logic. All clauses must match."""
 
-    filters: typing.List[LogFilter]
+    filters: typing.List[LogFilterClause]
     type: typing.Literal["and"] = "and"
 
 
@@ -45,16 +45,6 @@ class EqExecutionFilter(core.ModelBase):
     field: ExecutionField
     value: typing.Any
     """The value to match against. Type depends on the field — see `ExecutionField` docs."""
-
-    type: typing.Literal["eq"] = "eq"
-
-
-class EqLogFilter(core.ModelBase):
-    """Matches log entries where the specified field equals the value exactly."""
-
-    field: LogField
-    value: typing.Any
-    """The value to match against. Type depends on the field — see `LogField` docs."""
 
     type: typing.Literal["eq"] = "eq"
 
@@ -156,6 +146,15 @@ ExecutionStatus: typing_extensions.TypeAlias = typing.Literal["SUCCEEDED", "FAIL
 """The status of an execution."""
 
 
+class FoundryTraceIdLogFilter(core.ModelBase):
+    """FoundryTraceIdLogFilter"""
+
+    values: typing.List[str]
+    """Non-empty list of Foundry trace IDs, any of which may match."""
+
+    type: typing.Literal["foundryTraceId"] = "foundryTraceId"
+
+
 class GteExecutionFilter(core.ModelBase):
     """
     Matches executions where the specified field is greater than or equal to the value.
@@ -182,16 +181,6 @@ class InExecutionFilter(core.ModelBase):
     type: typing.Literal["in"] = "in"
 
 
-class InLogFilter(core.ModelBase):
-    """Matches log entries where the specified field is one of the values in the list."""
-
-    field: LogField
-    value: typing.List[typing.Any]
-    """List of values to match against. Element type depends on the field."""
-
-    type: typing.Literal["in"] = "in"
-
-
 class IsNullExecutionFilter(core.ModelBase):
     """
     Matches executions where the specified field is absent. Only valid for optional fields
@@ -202,14 +191,13 @@ class IsNullExecutionFilter(core.ModelBase):
     type: typing.Literal["isNull"] = "isNull"
 
 
-class IsNullLogFilter(core.ModelBase):
-    """
-    Matches log entries where the specified field is absent. Only valid for optional fields
-    (currently `originType`).
-    """
+class LevelLogFilter(core.ModelBase):
+    """LevelLogFilter"""
 
-    field: LogField
-    type: typing.Literal["isNull"] = "isNull"
+    values: typing.List[LogLevel]
+    """Non-empty list of log levels, any of which may match."""
+
+    type: typing.Literal["level"] = "level"
 
 
 class ListExecutionsResourceRequest(core.ModelBase):
@@ -243,11 +231,14 @@ class ListExecutionsResponse(core.ModelBase):
 class Log(core.ModelBase):
     """Log"""
 
+    log_id: LogId = pydantic.Field(alias=str("logId"))  # type: ignore[literal-required]
+    """The stable identifier of this log entry."""
+
     span_id: LogSpanId = pydantic.Field(alias=str("spanId"))  # type: ignore[literal-required]
-    """The OpenTelemetry-compliant span ID uniquely identifying this log entry within its trace."""
+    """The OpenTelemetry-compliant span ID associated with this log entry."""
 
     resource_rid: filesystem_models.ResourceRid = pydantic.Field(alias=str("resourceRid"))  # type: ignore[literal-required]
-    """The Resource Identifier (RID) of the resource that emitted this log."""
+    """The RID of the resource that emitted this log."""
 
     level: LogLevel
     """The severity level of the log entry."""
@@ -259,25 +250,16 @@ class Log(core.ModelBase):
     """The log message."""
 
     foundry_trace_id: LogFoundryTraceId = pydantic.Field(alias=str("foundryTraceId"))  # type: ignore[literal-required]
-    """
-    The Foundry trace ID associated with this log entry. Correlates with
-    `Execution.foundryTraceId` for the same trace.
-    """
+    """The Foundry trace ID associated with this log entry."""
 
     trace_owning_rid: filesystem_models.ResourceRid = pydantic.Field(alias=str("traceOwningRid"))  # type: ignore[literal-required]
     """The RID of the resource that owns the trace context for this log entry."""
 
-    content: typing.Optional[str] = None
-    """
-    The raw log payload, which may be a plain string or a structured JSON object
-    containing additional attributes beyond the log message.
-    """
+    content: typing.Optional[typing.Any] = None
+    """The raw log payload, which may be plain text or structured JSON."""
 
     resource_version: LogResourceVersion = pydantic.Field(alias=str("resourceVersion"))  # type: ignore[literal-required]
-    """
-    The version of the resource at the time the log was emitted.
-    The format is determined by the resource type.
-    """
+    """The version of the producing resource when the log was emitted."""
 
     user_id: typing.Optional[core_models.UserId] = pydantic.Field(alias=str("userId"), default=None)  # type: ignore[literal-required]
     """The ID of the user whose action produced this log entry."""
@@ -286,52 +268,63 @@ class Log(core.ModelBase):
     """Type of origin that emitted this log line."""
 
     tags: typing.Dict[str, str]
-    """
-    Service-defined tags attached to this log entry. The `x-b3-traceId` is exposed
-    here when present.
-    """
+    """Service-defined tags attached to this log entry."""
 
+    service_name: LogServiceName = pydantic.Field(alias=str("serviceName"))  # type: ignore[literal-required]
+    """The name of the service that emitted the log."""
 
-LogField: typing_extensions.TypeAlias = typing.Literal[
-    "level", "resourceRid", "logLine", "originType"
-]
-"""
-The Log property being filtered. Each field supports a specific set of operators:
-- `level` (enum: FATAL/ERROR/WARN/INFO/DEBUG/TRACE): `eq`, `in`
-- `resourceRid` (Filesystem.ResourceRid): `eq`, `in`
-- `logLine` (string): `matches` — substring match against the serialized form of
-  the log entry
-- `originType` (enum: USER/FOUNDRY): `eq`, `in`
-"""
+    resource_branch_rid: typing.Optional[filesystem_models.ResourceRid] = pydantic.Field(alias=str("resourceBranchRid"), default=None)  # type: ignore[literal-required]
+    """The global branch RID of the resource that emitted the log."""
+
+    scenario_rid: typing.Optional[filesystem_models.ResourceRid] = pydantic.Field(alias=str("scenarioRid"), default=None)  # type: ignore[literal-required]
+    """The scenario associated with the execution that emitted the log."""
+
+    parameters: typing.Dict[str, typing.Any]
+    """Service-defined parameters attached to this log entry."""
+
+    log_group_id: typing.Optional[str] = pydantic.Field(alias=str("logGroupId"), default=None)  # type: ignore[literal-required]
+    """A stable activity identifier shared by related logs when available."""
 
 
 LogFilter: typing_extensions.TypeAlias = typing_extensions.Annotated[
     typing.Union[
+        "SpanIdLogFilter",
+        "OriginTypeLogFilter",
         "NotLogFilter",
-        "OrLogFilter",
-        "InLogFilter",
+        "FoundryTraceIdLogFilter",
+        "LogLineContainsLogFilter",
+        "LevelLogFilter",
         "AndLogFilter",
-        "IsNullLogFilter",
-        "EqLogFilter",
-        "MatchesLogFilter",
+        "TraceOwningRidLogFilter",
+        "ResourceRidLogFilter",
     ],
     pydantic.Field(discriminator="type"),
 ]
-"""
-Filter for log search. Operators (`eq`, `matches`, `in`, `isNull`) are the
-discriminator; the `field` parameter names the Log property to filter on;
-`value` is the operand. Compose with `and`, `or`, and `not`.
+"""A log-search filter. Supports a single field filter, negation, or a flat conjunction."""
 
-Not every operator is valid for every field; invalid combinations are rejected with
-`InvalidSearchLogsFilter`. See `LogField` for the available fields.
-"""
+
+LogFilterClause: typing_extensions.TypeAlias = typing_extensions.Annotated[
+    typing.Union[
+        "SpanIdLogFilter",
+        "OriginTypeLogFilter",
+        "NotLogFilter",
+        "FoundryTraceIdLogFilter",
+        "LogLineContainsLogFilter",
+        "LevelLogFilter",
+        "TraceOwningRidLogFilter",
+        "ResourceRidLogFilter",
+    ],
+    pydantic.Field(discriminator="type"),
+]
+"""A field filter or negation within a conjunction."""
 
 
 LogFoundryTraceId: typing_extensions.TypeAlias = str
-"""
-The Foundry trace ID associated with this log entry. Correlates with
-`Execution.foundryTraceId` for the same trace.
-"""
+"""The Foundry trace ID associated with this log entry."""
+
+
+LogId: typing_extensions.TypeAlias = core.UUID
+"""The stable identifier of a log entry."""
 
 
 LogLevel: typing_extensions.TypeAlias = typing.Literal[
@@ -340,19 +333,44 @@ LogLevel: typing_extensions.TypeAlias = typing.Literal[
 """The severity level of a log entry."""
 
 
+class LogLineContainsLogFilter(core.ModelBase):
+    """
+    Matches the serialized log line against one or more non-empty snippets. `*` is a glob
+    wildcard matching zero or more characters; there is no literal-asterisk escape. A log
+    matches when its serialized line contains any of the provided snippets.
+    """
+
+    values: typing.List[str]
+    """Non-empty list of snippets, any of which may match."""
+
+    type: typing.Literal["logLineContains"] = "logLineContains"
+
+
 LogMessage: typing_extensions.TypeAlias = str
 """The log message."""
 
 
 LogResourceVersion: typing_extensions.TypeAlias = str
-"""
-The version of the resource at the time the log was emitted.
-The format is determined by the resource type.
-"""
+"""The version of the producing resource when the log was emitted."""
+
+
+LogSearchScope: typing_extensions.TypeAlias = typing_extensions.Annotated[
+    typing.Union["ProjectLogSearchScope", "ResourceLogSearchScope"],
+    pydantic.Field(discriminator="type"),
+]
+"""The non-empty set of resources or projects whose logs should be searched."""
+
+
+LogServiceName: typing_extensions.TypeAlias = str
+"""The name of the service that emitted the log."""
+
+
+LogSortOrder: typing_extensions.TypeAlias = typing.Literal["TIME_ASC", "TIME_DESC"]
+"""The order in which matching logs are returned."""
 
 
 LogSpanId: typing_extensions.TypeAlias = str
-"""The OpenTelemetry-compliant span ID uniquely identifying this log entry within its trace."""
+"""The OpenTelemetry-compliant span ID associated with this log entry."""
 
 
 LogTime: typing_extensions.TypeAlias = core.AwareDatetime
@@ -375,22 +393,18 @@ class LteExecutionFilter(core.ModelBase):
     type: typing.Literal["lte"] = "lte"
 
 
-class MatchesLogFilter(core.ModelBase):
-    """
-    Matches log entries where the specified field contains the given substring.
-    Only valid for string-typed fields (currently `logLine`).
-    """
-
-    field: LogField
-    value: str
-    """
-    Substring to match against, e.g. `"timeout"`. The `*` character is a glob
-    wildcard matching zero or more characters at that position; for example,
-    `"foo*bar"` matches any line where `"foo"` appears before `"bar"`.
-    Consecutive `*` collapse. There is currently no way to match a literal `*`.
-    """
-
-    type: typing.Literal["matches"] = "matches"
+NegatableLogFilter: typing_extensions.TypeAlias = typing_extensions.Annotated[
+    typing.Union[
+        "OriginTypeLogFilter",
+        "FoundryTraceIdLogFilter",
+        "LogLineContainsLogFilter",
+        "LevelLogFilter",
+        "TraceOwningRidLogFilter",
+        "ResourceRidLogFilter",
+    ],
+    pydantic.Field(discriminator="type"),
+]
+"""A field filter that supports negation."""
 
 
 class NotExecutionFilter(core.ModelBase):
@@ -401,9 +415,9 @@ class NotExecutionFilter(core.ModelBase):
 
 
 class NotLogFilter(core.ModelBase):
-    """Negates a filter."""
+    """Negates a field filter."""
 
-    filter: LogFilter
+    filter: NegatableLogFilter
     type: typing.Literal["not"] = "not"
 
 
@@ -414,37 +428,93 @@ class OrExecutionFilter(core.ModelBase):
     type: typing.Literal["or"] = "or"
 
 
-class OrLogFilter(core.ModelBase):
-    """Combines multiple filters with OR logic. At least one filter must match."""
-
-    filters: typing.List[LogFilter]
-    type: typing.Literal["or"] = "or"
-
-
 OriginType: typing_extensions.TypeAlias = typing.Literal["USER", "FOUNDRY"]
 """Indicates whether a log entry was emitted by user code or Foundry platform code."""
+
+
+class OriginTypeLogFilter(core.ModelBase):
+    """OriginTypeLogFilter"""
+
+    values: typing.List[OriginType]
+    """Non-empty list of origin types, any of which may match."""
+
+    type: typing.Literal["originType"] = "originType"
+
+
+class ProjectLogSearchScope(core.ModelBase):
+    """ProjectLogSearchScope"""
+
+    project_rids: typing.List[filesystem_models.ProjectRid] = pydantic.Field(alias=str("projectRids"))  # type: ignore[literal-required]
+    """Projects whose resources should be included in the search scope. Must not be empty."""
+
+    strategy: typing.Optional[ResourceScopeStrategy] = None
+    """Defaults to `ANY_RELATED`."""
+
+    type: typing.Literal["projects"] = "projects"
+
+
+class ResourceLogSearchScope(core.ModelBase):
+    """ResourceLogSearchScope"""
+
+    resource_rids: typing.List[filesystem_models.ResourceRid] = pydantic.Field(alias=str("resourceRids"))  # type: ignore[literal-required]
+    """Resources to include in the search scope. Must not be empty."""
+
+    strategy: typing.Optional[ResourceScopeStrategy] = None
+    """Defaults to `ANY_RELATED`."""
+
+    type: typing.Literal["resources"] = "resources"
+
+
+class ResourceRidLogFilter(core.ModelBase):
+    """
+    Narrows results within the search scope to logs produced by any of these resources. This
+    does not expand the search scope; every matching log must also satisfy the selected scope.
+    """
+
+    values: typing.List[filesystem_models.ResourceRid]
+    """Non-empty list of resource RIDs, any of which may match."""
+
+    type: typing.Literal["resourceRid"] = "resourceRid"
+
+
+ResourceScopeStrategy: typing_extensions.TypeAlias = typing.Literal["ANY_RELATED", "CALL_CHAIN"]
+"""
+Determines how multiple selected resources are matched. `ANY_RELATED` returns a log when
+any selected resource either produced the log or owns its trace. `CALL_CHAIN` returns a log
+when its producing resource and trace-owning resource are both selected, showing activity
+that connects the selected resources. When only trace-owning resources are selected,
+`CALL_CHAIN` also includes logs produced by their downstream resources.
+
+Both strategies behave the same when only one resource is selected.
+"""
 
 
 class SearchLogsRequest(core.ModelBase):
     """SearchLogsRequest"""
 
-    trace_owning_rid: filesystem_models.ResourceRid = pydantic.Field(alias=str("traceOwningRid"))  # type: ignore[literal-required]
-    """The RID of the resource that owns the trace context to search within."""
+    scope: LogSearchScope
+    """Non-empty resource or project scope to search."""
 
     start_time: typing.Optional[core.AwareDatetime] = pydantic.Field(alias=str("startTime"), default=None)  # type: ignore[literal-required]
-    """Return log entries emitted at or after this time. Defaults to 24 hours ago."""
+    """
+    Return log entries emitted at or after this time. Defaults to 24 hours before
+    `endTime`.
+    """
 
     end_time: typing.Optional[core.AwareDatetime] = pydantic.Field(alias=str("endTime"), default=None)  # type: ignore[literal-required]
     """Return log entries emitted before this time (exclusive). Defaults to now."""
 
     where: typing.Optional[LogFilter] = None
-    """
-    Optional filter to narrow the log search results. Supports filtering by
-    log level, resource, log line content, and boolean combinations (and/or/not).
-    """
+    """Optional filter to narrow results. Use `and` to require multiple clauses."""
+
+    sort_order: typing.Optional[LogSortOrder] = pydantic.Field(alias=str("sortOrder"), default=None)  # type: ignore[literal-required]
+    """Sort order for matching logs. Defaults to `TIME_DESC`."""
 
     page_size: typing.Optional[core_models.PageSize] = pydantic.Field(alias=str("pageSize"), default=None)  # type: ignore[literal-required]
-    """The maximum number of log entries to return per page. Maximum value is 100."""
+    """
+    The maximum number of log entries to return per page. Defaults to 25 and cannot
+    exceed 25.
+    """
 
     page_token: typing.Optional[core_models.PageToken] = pydantic.Field(alias=str("pageToken"), default=None)  # type: ignore[literal-required]
     """A token to retrieve the next page of results from a previous request."""
@@ -454,9 +524,30 @@ class SearchLogsResponse(core.ModelBase):
     """A page of log search results."""
 
     data: typing.List[Log]
-    """The list of log entries matching the query, in chronological order."""
+    """The log entries matching the query in the requested order."""
 
     next_page_token: typing.Optional[core_models.PageToken] = pydantic.Field(alias=str("nextPageToken"), default=None)  # type: ignore[literal-required]
+    result_truncated: bool = pydantic.Field(alias=str("resultTruncated"))  # type: ignore[literal-required]
+    """Whether additional matching logs were omitted because the search reached its result limit."""
+
+
+class SpanIdLogFilter(core.ModelBase):
+    """Matches logs from up to 100 spans within one Foundry trace."""
+
+    foundry_trace_id: str = pydantic.Field(alias=str("foundryTraceId"))  # type: ignore[literal-required]
+    span_ids: typing.List[str] = pydantic.Field(alias=str("spanIds"))  # type: ignore[literal-required]
+    """Non-empty list of 16-character lowercase hexadecimal span IDs."""
+
+    type: typing.Literal["spanId"] = "spanId"
+
+
+class TraceOwningRidLogFilter(core.ModelBase):
+    """TraceOwningRidLogFilter"""
+
+    values: typing.List[filesystem_models.ResourceRid]
+    """Non-empty list of trace-owning resource RIDs, any of which may match."""
+
+    type: typing.Literal["traceOwningRid"] = "traceOwningRid"
 
 
 core.resolve_forward_references_in_module(__name__)
@@ -465,34 +556,44 @@ __all__ = [
     "AndExecutionFilter",
     "AndLogFilter",
     "EqExecutionFilter",
-    "EqLogFilter",
     "Execution",
     "ExecutionField",
     "ExecutionFilter",
     "ExecutionStatus",
+    "FoundryTraceIdLogFilter",
     "GteExecutionFilter",
     "InExecutionFilter",
-    "InLogFilter",
     "IsNullExecutionFilter",
-    "IsNullLogFilter",
+    "LevelLogFilter",
     "ListExecutionsResourceRequest",
     "ListExecutionsResponse",
     "Log",
-    "LogField",
     "LogFilter",
+    "LogFilterClause",
     "LogFoundryTraceId",
+    "LogId",
     "LogLevel",
+    "LogLineContainsLogFilter",
     "LogMessage",
     "LogResourceVersion",
+    "LogSearchScope",
+    "LogServiceName",
+    "LogSortOrder",
     "LogSpanId",
     "LogTime",
     "LteExecutionFilter",
-    "MatchesLogFilter",
+    "NegatableLogFilter",
     "NotExecutionFilter",
     "NotLogFilter",
     "OrExecutionFilter",
-    "OrLogFilter",
     "OriginType",
+    "OriginTypeLogFilter",
+    "ProjectLogSearchScope",
+    "ResourceLogSearchScope",
+    "ResourceRidLogFilter",
+    "ResourceScopeStrategy",
     "SearchLogsRequest",
     "SearchLogsResponse",
+    "SpanIdLogFilter",
+    "TraceOwningRidLogFilter",
 ]

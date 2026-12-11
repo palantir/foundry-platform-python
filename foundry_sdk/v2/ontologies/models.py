@@ -2086,6 +2086,13 @@ class HumanReadableFormat(core.ModelBase):
     type: typing.Literal["humanReadable"] = "humanReadable"
 
 
+IdempotencyKey: typing_extensions.TypeAlias = core.UUID
+"""
+A client-generated random UUID that identifies one logical apply action request, so that the request can be
+retried without applying the action's Ontology edits more than once.
+"""
+
+
 class InQuery(core.ModelBase):
     """
     Returns objects where the specified field equals any of the provided values. Allows you to
@@ -2489,6 +2496,22 @@ application.
 """
 
 
+LinkTypeCardinality: typing_extensions.TypeAlias = typing.Literal[
+    "ONE_TO_MANY", "MANY_TO_MANY", "OBJECT_BACKED", "UNKNOWN"
+]
+"""
+The cardinality of a link type as a whole, as opposed to the cardinality of one side of the link type
+(see LinkTypeSideCardinality):
+- `ONE_TO_MANY`: A link type defined by a foreign key property on an object type. This includes
+  one-to-one link types.
+- `MANY_TO_MANY`: A link type backed by a dataset containing pairs of object primary keys.
+- `OBJECT_BACKED`: A link type backed by an object type that connects the two endpoint object types
+  through many-to-one links. The backing object can hold additional metadata about the relationship.
+  See [object-backed links](https://www.palantir.com/docs/foundry/object-link-types/create-link-type#objectbacked-links).
+- `UNKNOWN`: The link type cardinality could not be determined.
+"""
+
+
 LinkTypeId: typing_extensions.TypeAlias = str
 """The unique ID of a link type. To find the ID for your link type, check the **Ontology Manager** application."""
 
@@ -2513,6 +2536,16 @@ class LinkTypeSideV2(core.ModelBase):
     object_type_api_name: ObjectTypeApiName = pydantic.Field(alias=str("objectTypeApiName"))  # type: ignore[literal-required]
     cardinality: LinkTypeSideCardinality
     foreign_key_property_api_name: typing.Optional[PropertyApiName] = pydantic.Field(alias=str("foreignKeyPropertyApiName"), default=None)  # type: ignore[literal-required]
+    forward: typing.Optional[bool] = None
+    """
+    Distinguishes the two sides of a link type: exactly one side is `true` and the other is `false`. This
+    holds even for links between an object type and itself, where both sides belong to the same object type.
+
+    For one-to-many and one-to-one links, the forward side is the object type whose primary key is
+    referenced. The other side holds the foreign key and returns `foreignKeyPropertyApiName`. For
+    many-to-many links, one side is designated as forward.
+    """
+
     link_type_rid: LinkTypeRid = pydantic.Field(alias=str("linkTypeRid"))  # type: ignore[literal-required]
 
 
@@ -7059,6 +7092,7 @@ __all__ = [
     "HasWebhookActionTypesQueryV2",
     "HumanReadableFormat",
     "Icon",
+    "IdempotencyKey",
     "InQuery",
     "InputObjectTypeRidActionTypesQueryV2",
     "IntegerValue",
@@ -7098,6 +7132,7 @@ __all__ = [
     "LengthConstraint",
     "LinkSideObject",
     "LinkTypeApiName",
+    "LinkTypeCardinality",
     "LinkTypeId",
     "LinkTypeRid",
     "LinkTypeSideCardinality",
