@@ -74,6 +74,18 @@ class ModelsClient:
         )
 
     @cached_property
+    def ModelStudioCheckpoint(self):
+        from foundry_sdk.v2.models.model_studio_checkpoint import (
+            ModelStudioCheckpointClient,
+        )  # NOQA
+
+        return ModelStudioCheckpointClient(
+            auth=self._auth,
+            hostname=self._hostname_supplier,
+            config=self._config,
+        )
+
+    @cached_property
     def ModelStudioTrainer(self):
         from foundry_sdk.v2.models.model_studio_trainer import ModelStudioTrainerClient
 
@@ -102,6 +114,9 @@ class AsyncModelsClient:
         from foundry_sdk.v2.models.live_deployment import AsyncLiveDeploymentClient
         from foundry_sdk.v2.models.model import AsyncModelClient
         from foundry_sdk.v2.models.model_studio import AsyncModelStudioClient
+        from foundry_sdk.v2.models.model_studio_checkpoint import (
+            AsyncModelStudioCheckpointClient,
+        )  # NOQA
         from foundry_sdk.v2.models.model_studio_trainer import AsyncModelStudioTrainerClient  # NOQA
 
         self.LiveDeployment = AsyncLiveDeploymentClient(auth=auth, hostname=hostname, config=config)
@@ -109,6 +124,10 @@ class AsyncModelsClient:
         self.Model = AsyncModelClient(auth=auth, hostname=hostname, config=config)
 
         self.ModelStudio = AsyncModelStudioClient(auth=auth, hostname=hostname, config=config)
+
+        self.ModelStudioCheckpoint = AsyncModelStudioCheckpointClient(
+            auth=auth, hostname=hostname, config=config
+        )
 
         self.ModelStudioTrainer = AsyncModelStudioTrainerClient(
             auth=auth, hostname=hostname, config=config

@@ -493,6 +493,12 @@ def test_models_v2_model_studio_import():
     assert ModelStudioClient is not None
 
 
+def test_models_v2_model_studio_checkpoint_import():
+    from foundry_sdk.v2.models.model_studio_checkpoint import ModelStudioCheckpointClient  # NOQA
+
+    assert ModelStudioCheckpointClient is not None
+
+
 def test_models_v2_model_studio_config_version_import():
     from foundry_sdk.v2.models.model_studio_config_version import (
         ModelStudioConfigVersionClient,

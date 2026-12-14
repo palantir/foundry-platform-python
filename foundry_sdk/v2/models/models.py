@@ -21,11 +21,55 @@ import pydantic
 import typing_extensions
 
 from foundry_sdk import _core as core
+from foundry_sdk.v2.agents import models as agents_models
 from foundry_sdk.v2.connectivity import models as connectivity_models
 from foundry_sdk.v2.core import models as core_models
 from foundry_sdk.v2.filesystem import models as filesystem_models
+from foundry_sdk.v2.functions import models as functions_models
 from foundry_sdk.v2.ontologies import models as ontologies_models
 from foundry_sdk.v2.orchestration import models as orchestration_models
+
+
+class AgentFunctionNotFoundError(core.ModelBase):
+    """The function backing the selected agent could not be found."""
+
+    function_rid: functions_models.FunctionRid = pydantic.Field(alias=str("functionRid"))  # type: ignore[literal-required]
+    function_version: functions_models.FunctionVersion = pydantic.Field(alias=str("functionVersion"))  # type: ignore[literal-required]
+    type: typing.Literal["agentFunctionNotFound"] = "agentFunctionNotFound"
+
+
+class AgentFunctionNotTypeScriptV2Error(core.ModelBase):
+    """The function backing the selected agent must be a TypeScript v2 function."""
+
+    function_rid: functions_models.FunctionRid = pydantic.Field(alias=str("functionRid"))  # type: ignore[literal-required]
+    function_version: functions_models.FunctionVersion = pydantic.Field(alias=str("functionVersion"))  # type: ignore[literal-required]
+    message: str
+    type: typing.Literal["agentFunctionNotTypeScriptV2"] = "agentFunctionNotTypeScriptV2"
+
+
+class AgentInput(core.ModelBase):
+    """A published agent backed by a durable function."""
+
+    agent_rid: agents_models.AgentRid = pydantic.Field(alias=str("agentRid"))  # type: ignore[literal-required]
+    agent_version: agents_models.AgentVersion = pydantic.Field(alias=str("agentVersion"))  # type: ignore[literal-required]
+    type: typing.Literal["agent"] = "agent"
+
+
+class AgentInputNotFoundError(core.ModelBase):
+    """The selected agent or agent version could not be found."""
+
+    agent_rid: agents_models.AgentRid = pydantic.Field(alias=str("agentRid"))  # type: ignore[literal-required]
+    agent_version: agents_models.AgentVersion = pydantic.Field(alias=str("agentVersion"))  # type: ignore[literal-required]
+    type: typing.Literal["agentInputNotFound"] = "agentInputNotFound"
+
+
+class AgentNotBackedByDurableFunctionError(core.ModelBase):
+    """The selected agent must be backed by a durable function."""
+
+    agent_rid: agents_models.AgentRid = pydantic.Field(alias=str("agentRid"))  # type: ignore[literal-required]
+    agent_version: agents_models.AgentVersion = pydantic.Field(alias=str("agentVersion"))  # type: ignore[literal-required]
+    message: str
+    type: typing.Literal["agentNotBackedByDurableFunction"] = "agentNotBackedByDurableFunction"
 
 
 class BooleanParameter(core.ModelBase):
@@ -47,6 +91,10 @@ class ChangelogTooLongError(core.ModelBase):
     type: typing.Literal["changelogTooLong"] = "changelogTooLong"
 
 
+CheckpointProgressUnit: typing_extensions.TypeAlias = typing.Literal["EPOCH", "STEP"]
+"""Trainers that save by epoch report `EPOCH`. In environments that support step-based checkpoints, trainers that save by optimizer step report `STEP` and the global optimizer step count."""
+
+
 ColumnTypeSpecId: typing_extensions.TypeAlias = str
 """An identifier for a column type specification."""
 
@@ -56,17 +104,28 @@ CreateConfigValidationFailureReason: typing_extensions.TypeAlias = typing_extens
         "JsonSchemaValidationError",
         "OutputResourceInDifferentProjectError",
         "OtherValidationError",
+        "UnsupportedFunctionInputError",
         "MissingWorkerConfigOutputError",
         "MissingRequiredDatasetColumnError",
         "MultiplePropertiesNotAllowedForTrainerError",
+        "UnsupportedAgentFunctionArtifactError",
         "FieldValidationError",
-        "UnsupportedDatasetFieldTypeError",
-        "ChangelogTooLongError",
+        "UnsupportedModelInputSourceError",
         "UnknownColumnSpecIdInConfigColumnMappingError",
+        "NoCommittedTransactionsForDatasetError",
+        "InvalidWorkerConfigInputTypeError",
+        "AgentFunctionNotFoundError",
+        "AgentInputNotFoundError",
+        "ModelInputAlsoOutputError",
+        "AgentNotBackedByDurableFunctionError",
+        "FunctionInputNotFoundError",
+        "ModelInputVersionNotFoundError",
+        "UnsupportedDatasetFieldTypeError",
+        "AgentFunctionNotTypeScriptV2Error",
+        "ChangelogTooLongError",
         "MultipleColumnsNotAllowedForTrainerError",
         "MissingWorkerConfigInputDatasetColumnMappingError",
         "DatasetSchemaNotFoundError",
-        "InvalidWorkerConfigInputTypeError",
         "MissingWorkerConfigInputError",
         "MissingWorkerConfigInputObjectSetPropertyMappingError",
         "OutputResourceNotFoundError",
@@ -328,10 +387,35 @@ class FieldValidationError(core.ModelBase):
     type: typing.Literal["fieldValidationFailure"] = "fieldValidationFailure"
 
 
+class FunctionInput(core.ModelBase):
+    """A function version used by the trainer, such as a GRPO scoring function."""
+
+    function_rid: functions_models.FunctionRid = pydantic.Field(alias=str("functionRid"))  # type: ignore[literal-required]
+    function_version: functions_models.FunctionVersion = pydantic.Field(alias=str("functionVersion"))  # type: ignore[literal-required]
+    type: typing.Literal["function"] = "function"
+
+
+class FunctionInputNotFoundError(core.ModelBase):
+    """The selected function or function version could not be found."""
+
+    function_rid: functions_models.FunctionRid = pydantic.Field(alias=str("functionRid"))  # type: ignore[literal-required]
+    function_version: functions_models.FunctionVersion = pydantic.Field(alias=str("functionVersion"))  # type: ignore[literal-required]
+    type: typing.Literal["functionInputNotFound"] = "functionInputNotFound"
+
+
 GpuType: typing_extensions.TypeAlias = typing.Literal[
     "A100", "A10G", "A16", "B200", "B300", "H100", "H200", "L4", "L40S", "T4", "V100"
 ]
 """The specific type of GPU hardware to use."""
+
+
+class GroupOfInput(core.ModelBase):
+    """Configures a group of inputs from the trainer's input specification."""
+
+    inputs: typing.Dict[InputAlias, ModelStudioInput]
+    """The inputs in this group, keyed by their aliases within the group."""
+
+    type: typing.Literal["groupOf"] = "groupOf"
 
 
 class InconsistentArrayDimensionsError(core.ModelBase):
@@ -446,6 +530,13 @@ class ListLiveDeploymentsResponse(core.ModelBase):
     """ListLiveDeploymentsResponse"""
 
     data: typing.List[LiveDeployment]
+
+
+class ListModelStudioCheckpointsResponse(core.ModelBase):
+    """ListModelStudioCheckpointsResponse"""
+
+    data: typing.List[ModelStudioCheckpoint]
+    next_page_token: typing.Optional[core_models.PageToken] = pydantic.Field(alias=str("nextPageToken"), default=None)  # type: ignore[literal-required]
 
 
 class ListModelStudioConfigVersionsResponse(core.ModelBase):
@@ -791,6 +882,28 @@ ModelFunctionIsRowWise: typing_extensions.TypeAlias = bool
 """ModelFunctionIsRowWise"""
 
 
+class ModelInput(core.ModelBase):
+    """A published model used as an input, such as the starting model for another fine-tuning run."""
+
+    model_rid: ModelRid = pydantic.Field(alias=str("modelRid"))  # type: ignore[literal-required]
+    type: typing.Literal["model"] = "model"
+
+
+class ModelInputAlsoOutputError(core.ModelBase):
+    """The same model was selected as both an input and an output."""
+
+    model_rid: ModelRid = pydantic.Field(alias=str("modelRid"))  # type: ignore[literal-required]
+    type: typing.Literal["modelInputAlsoOutput"] = "modelInputAlsoOutput"
+
+
+class ModelInputVersionNotFoundError(core.ModelBase):
+    """The input model has no published version on the selected branch or its default branch."""
+
+    model_rid: ModelRid = pydantic.Field(alias=str("modelRid"))  # type: ignore[literal-required]
+    branch_name: core_models.BranchName = pydantic.Field(alias=str("branchName"))  # type: ignore[literal-required]
+    type: typing.Literal["modelInputVersionNotFound"] = "modelInputVersionNotFound"
+
+
 ModelName: typing_extensions.TypeAlias = str
 """ModelName"""
 
@@ -816,6 +929,37 @@ class ModelStudio(core.ModelBase):
     """The parent folder containing this Model Studio."""
 
     created_time: core_models.CreatedTime = pydantic.Field(alias=str("createdTime"))  # type: ignore[literal-required]
+
+
+class ModelStudioCheckpoint(core.ModelBase):
+    """ModelStudioCheckpoint"""
+
+    rid: ModelStudioCheckpointRid
+    created_time: core_models.CreatedTime = pydantic.Field(alias=str("createdTime"))  # type: ignore[literal-required]
+    expires_time: typing.Optional[core.AwareDatetime] = pydantic.Field(alias=str("expiresTime"), default=None)  # type: ignore[literal-required]
+    """When the checkpoint expires. Absent if no expiration is scheduled."""
+
+    progress_unit: CheckpointProgressUnit = pydantic.Field(alias=str("progressUnit"))  # type: ignore[literal-required]
+    progress_value: ModelStudioCheckpointProgressValue = pydantic.Field(alias=str("progressValue"))  # type: ignore[literal-required]
+    """Total epochs or optimizer steps completed, including progress before the run resumed. Compare values only when their `progressUnit` is the same."""
+
+
+ModelStudioCheckpointProgressValue: typing_extensions.TypeAlias = core.Long
+"""Total epochs or optimizer steps completed, including progress before the run resumed. Compare values only when their `progressUnit` is the same."""
+
+
+ModelStudioCheckpointResumeFailureReason: typing_extensions.TypeAlias = typing.Literal[
+    "CHECKPOINT_EXPIRED",
+    "CONFIG_VERSION_CHANGED",
+    "CHECKPOINT_ARTIFACTS_UNAVAILABLE",
+    "SOURCE_INPUTS_UNAVAILABLE",
+    "TRAINER_DOES_NOT_SUPPORT_RESUME",
+]
+"""The reason a Model Studio run cannot resume from a checkpoint."""
+
+
+ModelStudioCheckpointRid: typing_extensions.TypeAlias = core.RID
+"""The Resource Identifier (RID) of a Model Studio training checkpoint."""
 
 
 class ModelStudioConfigVersion(core.ModelBase):
@@ -854,6 +998,15 @@ ModelStudioConfigVersionNumber: typing_extensions.TypeAlias = int
 """The version number of a Model Studio Configuration."""
 
 
+ModelStudioInput: typing_extensions.TypeAlias = typing_extensions.Annotated[
+    typing.Union[
+        "OneOfInput", "AgentInput", "FunctionInput", "ModelInput", "GroupOfInput", "DatasetInput"
+    ],
+    pydantic.Field(discriminator="type"),
+]
+"""Input specification for a Model Studio configuration."""
+
+
 ModelStudioRid: typing_extensions.TypeAlias = core.RID
 """The Resource Identifier (RID) of a Model Studio."""
 
@@ -875,6 +1028,9 @@ class ModelStudioRun(core.ModelBase):
 
     started_by: core_models.CreatedBy = pydantic.Field(alias=str("startedBy"))  # type: ignore[literal-required]
     """The user who started this run."""
+
+    resumed_from_checkpoint_rid: typing.Optional[ModelStudioCheckpointRid] = pydantic.Field(alias=str("resumedFromCheckpointRid"), default=None)  # type: ignore[literal-required]
+    """The checkpoint this run resumed from, if any."""
 
     started_time: core_models.CreatedTime = pydantic.Field(alias=str("startedTime"))  # type: ignore[literal-required]
     """When this run was started."""
@@ -1062,6 +1218,26 @@ class MultiplePropertiesNotAllowedForTrainerError(core.ModelBase):
     type: typing.Literal["multiplePropertiesNotAllowedForTrainer"] = (
         "multiplePropertiesNotAllowedForTrainer"
     )
+
+
+class NoCommittedTransactionsForDatasetError(core.ModelBase):
+    """The input dataset has no committed transactions on the selected branch."""
+
+    dataset_rid: core_models.DatasetRid = pydantic.Field(alias=str("datasetRid"))  # type: ignore[literal-required]
+    branch_name: typing.Optional[core_models.BranchName] = pydantic.Field(alias=str("branchName"), default=None)  # type: ignore[literal-required]
+    type: typing.Literal["noCommittedTransactionsForDataset"] = "noCommittedTransactionsForDataset"
+
+
+class OneOfInput(core.ModelBase):
+    """Selects one of the alternatives in the trainer's input specification."""
+
+    alias: InputAlias
+    """The alias of the selected alternative."""
+
+    input: ModelStudioInput
+    """The configuration for that alternative."""
+
+    type: typing.Literal["oneOf"] = "oneOf"
 
 
 class OtherValidationError(core.ModelBase):
@@ -1544,6 +1720,15 @@ class UnknownInputNameError(core.ModelBase):
     type: typing.Literal["unknownInputName"] = "unknownInputName"
 
 
+class UnsupportedAgentFunctionArtifactError(core.ModelBase):
+    """The artifact for the function backing the selected agent is unsupported."""
+
+    function_rid: functions_models.FunctionRid = pydantic.Field(alias=str("functionRid"))  # type: ignore[literal-required]
+    function_version: functions_models.FunctionVersion = pydantic.Field(alias=str("functionVersion"))  # type: ignore[literal-required]
+    message: str
+    type: typing.Literal["unsupportedAgentFunctionArtifact"] = "unsupportedAgentFunctionArtifact"
+
+
 class UnsupportedDatasetFieldTypeError(core.ModelBase):
     """A dataset field has a type that is not supported by the trainer."""
 
@@ -1557,6 +1742,30 @@ class UnsupportedDatasetFieldTypeError(core.ModelBase):
     """The unsupported field type."""
 
     type: typing.Literal["unsupportedDatasetFieldType"] = "unsupportedDatasetFieldType"
+
+
+class UnsupportedFunctionInputError(core.ModelBase):
+    """The selected function declares source access or Ontology edits."""
+
+    function_rid: functions_models.FunctionRid = pydantic.Field(alias=str("functionRid"))  # type: ignore[literal-required]
+    function_version: functions_models.FunctionVersion = pydantic.Field(alias=str("functionVersion"))  # type: ignore[literal-required]
+    reason: UnsupportedFunctionInputReason
+    message: str
+    type: typing.Literal["unsupportedFunctionInput"] = "unsupportedFunctionInput"
+
+
+UnsupportedFunctionInputReason: typing_extensions.TypeAlias = typing.Literal[
+    "SOURCE_ACCESS", "ONTOLOGY_EDITS"
+]
+"""The capability that prevents a function from being used as a training input."""
+
+
+class UnsupportedModelInputSourceError(core.ModelBase):
+    """The input model version was produced by a trainer that this input does not support."""
+
+    model_rid: ModelRid = pydantic.Field(alias=str("modelRid"))  # type: ignore[literal-required]
+    model_version_rid: ModelVersionRid = pydantic.Field(alias=str("modelVersionRid"))  # type: ignore[literal-required]
+    type: typing.Literal["unsupportedModelInputSource"] = "unsupportedModelInputSource"
 
 
 class UnsupportedTypeError(core.ModelBase):
@@ -1583,10 +1792,6 @@ Must be a base64-encoded string of a dill-serialized model function.
 """
 
 
-ModelStudioInput: typing_extensions.TypeAlias = DatasetInput
-"""Input specification for a Model Studio configuration."""
-
-
 ModelStudioOutput: typing_extensions.TypeAlias = ModelOutput
 """Output specification for a Model Studio configuration."""
 
@@ -1606,8 +1811,14 @@ SeriesAggregationsValue: typing_extensions.TypeAlias = DoubleSeriesAggregations
 core.resolve_forward_references_in_module(__name__)
 
 __all__ = [
+    "AgentFunctionNotFoundError",
+    "AgentFunctionNotTypeScriptV2Error",
+    "AgentInput",
+    "AgentInputNotFoundError",
+    "AgentNotBackedByDurableFunctionError",
     "BooleanParameter",
     "ChangelogTooLongError",
+    "CheckpointProgressUnit",
     "ColumnTypeSpecId",
     "CreateConfigValidationFailureReason",
     "CreateLiveDeploymentRequest",
@@ -1639,7 +1850,10 @@ __all__ = [
     "ExperimentStatus",
     "ExperimentTagText",
     "FieldValidationError",
+    "FunctionInput",
+    "FunctionInputNotFoundError",
     "GpuType",
+    "GroupOfInput",
     "InconsistentArrayDimensionsError",
     "InferenceInputErrorType",
     "InputAlias",
@@ -1651,6 +1865,7 @@ __all__ = [
     "InvalidWorkerConfigInputTypeError",
     "JsonSchemaValidationError",
     "ListLiveDeploymentsResponse",
+    "ListModelStudioCheckpointsResponse",
     "ListModelStudioConfigVersionsResponse",
     "ListModelStudioRunsResponse",
     "ListModelStudioTrainersResponse",
@@ -1687,10 +1902,17 @@ __all__ = [
     "ModelFunctionFunctionRid",
     "ModelFunctionFunctionVersion",
     "ModelFunctionIsRowWise",
+    "ModelInput",
+    "ModelInputAlsoOutputError",
+    "ModelInputVersionNotFoundError",
     "ModelName",
     "ModelOutput",
     "ModelRid",
     "ModelStudio",
+    "ModelStudioCheckpoint",
+    "ModelStudioCheckpointProgressValue",
+    "ModelStudioCheckpointResumeFailureReason",
+    "ModelStudioCheckpointRid",
     "ModelStudioConfigVersion",
     "ModelStudioConfigVersionName",
     "ModelStudioConfigVersionNumber",
@@ -1717,6 +1939,8 @@ __all__ = [
     "ModelVersionSource",
     "MultipleColumnsNotAllowedForTrainerError",
     "MultiplePropertiesNotAllowedForTrainerError",
+    "NoCommittedTransactionsForDatasetError",
+    "OneOfInput",
     "OtherValidationError",
     "OutputAlias",
     "OutputResourceInDifferentProjectError",
@@ -1772,6 +1996,10 @@ __all__ = [
     "TypeMismatchError",
     "UnknownColumnSpecIdInConfigColumnMappingError",
     "UnknownInputNameError",
+    "UnsupportedAgentFunctionArtifactError",
     "UnsupportedDatasetFieldTypeError",
+    "UnsupportedFunctionInputError",
+    "UnsupportedFunctionInputReason",
+    "UnsupportedModelInputSourceError",
     "UnsupportedTypeError",
 ]
