@@ -307,9 +307,7 @@ from foundry import PalantirRPCException
 foundry_client = foundry.FoundryV1Client(auth=foundry.UserTokenAuth(...), hostname="example.palantirfoundry.com")
 
 try:
-    api_response = foundry_client.datasets.Dataset.read(
-        dataset_rid="...", format="CSV", columns=[...]
-    )
+    api_response = foundry_client.datasets.Dataset.read(dataset_rid="...", format="CSV", columns=[...])
 
     with open("my_table.csv", "wb") as f:
         f.write(api_response)

@@ -524,30 +524,6 @@ ScenarioRid: typing_extensions.TypeAlias = core.RID
 """The unique resource identifier of an ontology scenario."""
 
 
-class StreamingExecuteEventsQueryRequest(core.ModelBase):
-    """StreamingExecuteEventsQueryRequest"""
-
-    ontology: typing.Optional[ontologies_models.OntologyIdentifier] = None
-    """
-    Optional ontology identifier (RID or API name). When provided, executes an ontology-scoped
-    function. When omitted, executes a global function.
-    """
-
-    parameters: typing.Dict[ParameterId, typing.Optional[DataValue]]
-    version: typing.Optional[FunctionVersion] = None
-    """The version of the query to execute. When used with `branch`, the specified version must exist on the branch."""
-
-    branch: typing.Optional[core_models.FoundryBranch] = None
-    """
-    The Foundry branch to execute the query from. If not specified, the default branch is used.
-    When provided without `version`, the latest version on this branch is used.
-    When provided with `version`, the specified version must exist on the branch.
-    """
-
-    latest_version_resolution: typing.Optional[LatestVersionResolution] = pydantic.Field(alias=str("latestVersionResolution"), default=None)  # type: ignore[literal-required]
-    include_prerelease: typing.Optional[IncludePrerelease] = pydantic.Field(alias=str("includePrerelease"), default=None)  # type: ignore[literal-required]
-
-
 class StreamingExecuteQueryRequest(core.ModelBase):
     """StreamingExecuteQueryRequest"""
 
@@ -940,7 +916,6 @@ __all__ = [
     "RidConstraint",
     "RunningExecution",
     "ScenarioRid",
-    "StreamingExecuteEventsQueryRequest",
     "StreamingExecuteQueryRequest",
     "StreamingExecuteQueryResponse",
     "StreamingQueryData",

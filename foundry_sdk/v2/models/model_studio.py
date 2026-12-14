@@ -201,6 +201,7 @@ class ModelStudioClient:
         *,
         branch: typing.Optional[core_models.FoundryBranch] = None,
         preview: typing.Optional[core_models.PreviewMode] = None,
+        resume_from_checkpoint_rid: typing.Optional[models_models.ModelStudioCheckpointRid] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
     ) -> models_models.ModelStudioRun:
@@ -215,12 +216,17 @@ class ModelStudioClient:
         :type branch: Optional[FoundryBranch]
         :param preview: Enables the use of preview functionality.
         :type preview: Optional[PreviewMode]
+        :param resume_from_checkpoint_rid: Resume training from this checkpoint. The checkpoint must belong to the same studio, configuration version, and branch, and the trainer must support resuming. Omit this parameter to start training from scratch.
+        :type resume_from_checkpoint_rid: Optional[ModelStudioCheckpointRid]
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
         :rtype: models_models.ModelStudioRun
 
+        :raises CannotResumeModelStudioCheckpoint: The run cannot resume from this checkpoint. Omit `resumeFromCheckpointRid` to start a fresh run, or use the `reason` to decide how to proceed.  - `CHECKPOINT_EXPIRED`: Select an unexpired checkpoint. - `CONFIG_VERSION_CHANGED`: Select a checkpoint from a run that used the latest configuration version on this branch. - `CHECKPOINT_ARTIFACTS_UNAVAILABLE`: Select a checkpoint whose saved training artifacts are available. - `SOURCE_INPUTS_UNAVAILABLE`: Select a checkpoint whose original input versions or snapshots are still available. - `TRAINER_DOES_NOT_SUPPORT_RESUME`: This trainer version requires a fresh run. Omit `resumeFromCheckpointRid`.
+        :raises InvalidModelStudioCheckpoint: The checkpoint does not belong to a run of this Model Studio configuration and branch.
         :raises LaunchModelStudioPermissionDenied: Permission denied to launch a Model Studio run.
+        :raises ModelStudioCheckpointNotFound: The requested training checkpoint could not be found.
         :raises ModelStudioNotFound: The requested Model Studio was not found.
         """
 
@@ -231,6 +237,7 @@ class ModelStudioClient:
                 query_params={
                     "branch": branch,
                     "preview": preview,
+                    "resumeFromCheckpointRid": resume_from_checkpoint_rid,
                 },
                 path_params={
                     "modelStudioRid": model_studio_rid,
@@ -242,7 +249,10 @@ class ModelStudioClient:
                 response_type=models_models.ModelStudioRun,
                 request_timeout=request_timeout,
                 throwable_errors={
+                    "CannotResumeModelStudioCheckpoint": models_errors.CannotResumeModelStudioCheckpoint,
+                    "InvalidModelStudioCheckpoint": models_errors.InvalidModelStudioCheckpoint,
                     "LaunchModelStudioPermissionDenied": models_errors.LaunchModelStudioPermissionDenied,
+                    "ModelStudioCheckpointNotFound": models_errors.ModelStudioCheckpointNotFound,
                     "ModelStudioNotFound": models_errors.ModelStudioNotFound,
                 },
                 response_mode=_sdk_internal.get("response_mode"),
@@ -445,6 +455,7 @@ class AsyncModelStudioClient:
         *,
         branch: typing.Optional[core_models.FoundryBranch] = None,
         preview: typing.Optional[core_models.PreviewMode] = None,
+        resume_from_checkpoint_rid: typing.Optional[models_models.ModelStudioCheckpointRid] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
     ) -> typing.Awaitable[models_models.ModelStudioRun]:
@@ -459,12 +470,17 @@ class AsyncModelStudioClient:
         :type branch: Optional[FoundryBranch]
         :param preview: Enables the use of preview functionality.
         :type preview: Optional[PreviewMode]
+        :param resume_from_checkpoint_rid: Resume training from this checkpoint. The checkpoint must belong to the same studio, configuration version, and branch, and the trainer must support resuming. Omit this parameter to start training from scratch.
+        :type resume_from_checkpoint_rid: Optional[ModelStudioCheckpointRid]
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
         :rtype: typing.Awaitable[models_models.ModelStudioRun]
 
+        :raises CannotResumeModelStudioCheckpoint: The run cannot resume from this checkpoint. Omit `resumeFromCheckpointRid` to start a fresh run, or use the `reason` to decide how to proceed.  - `CHECKPOINT_EXPIRED`: Select an unexpired checkpoint. - `CONFIG_VERSION_CHANGED`: Select a checkpoint from a run that used the latest configuration version on this branch. - `CHECKPOINT_ARTIFACTS_UNAVAILABLE`: Select a checkpoint whose saved training artifacts are available. - `SOURCE_INPUTS_UNAVAILABLE`: Select a checkpoint whose original input versions or snapshots are still available. - `TRAINER_DOES_NOT_SUPPORT_RESUME`: This trainer version requires a fresh run. Omit `resumeFromCheckpointRid`.
+        :raises InvalidModelStudioCheckpoint: The checkpoint does not belong to a run of this Model Studio configuration and branch.
         :raises LaunchModelStudioPermissionDenied: Permission denied to launch a Model Studio run.
+        :raises ModelStudioCheckpointNotFound: The requested training checkpoint could not be found.
         :raises ModelStudioNotFound: The requested Model Studio was not found.
         """
 
@@ -475,6 +491,7 @@ class AsyncModelStudioClient:
                 query_params={
                     "branch": branch,
                     "preview": preview,
+                    "resumeFromCheckpointRid": resume_from_checkpoint_rid,
                 },
                 path_params={
                     "modelStudioRid": model_studio_rid,
@@ -486,7 +503,10 @@ class AsyncModelStudioClient:
                 response_type=models_models.ModelStudioRun,
                 request_timeout=request_timeout,
                 throwable_errors={
+                    "CannotResumeModelStudioCheckpoint": models_errors.CannotResumeModelStudioCheckpoint,
+                    "InvalidModelStudioCheckpoint": models_errors.InvalidModelStudioCheckpoint,
                     "LaunchModelStudioPermissionDenied": models_errors.LaunchModelStudioPermissionDenied,
+                    "ModelStudioCheckpointNotFound": models_errors.ModelStudioCheckpointNotFound,
                     "ModelStudioNotFound": models_errors.ModelStudioNotFound,
                 },
                 response_mode=_sdk_internal.get("response_mode"),

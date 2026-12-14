@@ -39,6 +39,12 @@ class AndLogFilter(core.ModelBase):
     type: typing.Literal["and"] = "and"
 
 
+class DefaultExecutionBranch(core.ModelBase):
+    """The execution ran on the default branch."""
+
+    type: typing.Literal["default"] = "default"
+
+
 class EqExecutionFilter(core.ModelBase):
     """Matches executions where the specified field equals the value exactly."""
 
@@ -95,6 +101,16 @@ class Execution(core.ModelBase):
     or automation that initiated it).
     """
 
+    branch: typing.Optional[ExecutionBranch] = None
+    """The branch the execution ran on. Empty if the execution has no recorded branch."""
+
+
+ExecutionBranch: typing_extensions.TypeAlias = typing_extensions.Annotated[
+    typing.Union["DefaultExecutionBranch", "FoundryExecutionBranch"],
+    pydantic.Field(discriminator="type"),
+]
+"""The branch an execution ran on."""
+
 
 ExecutionField: typing_extensions.TypeAlias = typing.Literal[
     "status",
@@ -105,6 +121,7 @@ ExecutionField: typing_extensions.TypeAlias = typing.Literal[
     "failureReason",
     "foundryTraceId",
     "traceOwningRid",
+    "branch",
 ]
 """
 The Execution property being filtered. Each field supports a specific set of operators:
@@ -116,6 +133,11 @@ The Execution property being filtered. Each field supports a specific set of ope
 - `failureReason` (string): `eq`, `in`
 - `foundryTraceId` (string): `eq`, `in`
 - `traceOwningRid` (string): `eq`, `in`
+- `branch` (string): `eq`, `in`, `isNull`. The Foundry branch, specified as either its RID or dataset
+  branch identifier. Other branch names, including `main` and `master`, match the default branch.
+  RIDs and dataset branch identifiers that cannot be found are rejected with `FoundryBranchNotFound`.
+  `isNull` matches executions with no recorded branch. Omit this field to include executions from all
+  branches.
 """
 
 
@@ -144,6 +166,15 @@ Not every operator is valid for every field; invalid combinations are rejected w
 
 ExecutionStatus: typing_extensions.TypeAlias = typing.Literal["SUCCEEDED", "FAILED"]
 """The status of an execution."""
+
+
+class FoundryExecutionBranch(core.ModelBase):
+    """The execution ran on a Foundry branch other than the default branch."""
+
+    branch: core_models.FoundryBranch
+    """The RID of the branch."""
+
+    type: typing.Literal["branch"] = "branch"
 
 
 class FoundryTraceIdLogFilter(core.ModelBase):
@@ -555,11 +586,14 @@ core.resolve_forward_references_in_module(__name__)
 __all__ = [
     "AndExecutionFilter",
     "AndLogFilter",
+    "DefaultExecutionBranch",
     "EqExecutionFilter",
     "Execution",
+    "ExecutionBranch",
     "ExecutionField",
     "ExecutionFilter",
     "ExecutionStatus",
+    "FoundryExecutionBranch",
     "FoundryTraceIdLogFilter",
     "GteExecutionFilter",
     "InExecutionFilter",

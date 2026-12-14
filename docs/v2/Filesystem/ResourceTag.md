@@ -2,9 +2,9 @@
 
 Method | HTTP request | Release Stage |
 ------------- | ------------- | ----- |
-[**add**](#add) | **POST** /v2/filesystem/resources/{resourceRid}/tags/add | Private Beta |
-[**list**](#list) | **GET** /v2/filesystem/resources/{resourceRid}/tags | Private Beta |
-[**remove**](#remove) | **POST** /v2/filesystem/resources/{resourceRid}/tags/remove | Private Beta |
+[**add**](#add) | **POST** /v2/filesystem/resources/{resourceRid}/tags/add | Public Beta |
+[**list**](#list) | **GET** /v2/filesystem/resources/{resourceRid}/tags | Public Beta |
+[**remove**](#remove) | **POST** /v2/filesystem/resources/{resourceRid}/tags/remove | Public Beta |
 
 # **add**
 Apply tags to a resource.

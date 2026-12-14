@@ -6625,107 +6625,6 @@ def functions_query_op_streaming_execute(
     click.echo(repr(result))
 
 
-@functions_query.command("streaming_execute_events")
-@click.argument("query_api_name", type=str, required=True)
-@click.option("--parameters", type=str, required=True, help="""""")
-@click.option("--attribution", type=str, required=False, help="""""")
-@click.option(
-    "--branch",
-    type=str,
-    required=False,
-    help="""The Foundry branch to execute the query from. If not specified, the default branch is used.
-When provided without `version`, the latest version on this branch is used.
-When provided with `version`, the specified version must exist on the branch.
-""",
-)
-@click.option("--include_prerelease", type=bool, required=False, help="""""")
-@click.option(
-    "--latest_version_resolution",
-    type=click.Choice(["PUBLISH_TIME", "SEMANTIC_VERSION"]),
-    required=False,
-    help="""""",
-)
-@click.option(
-    "--ontology",
-    type=str,
-    required=False,
-    help="""Optional ontology identifier (RID or API name). When provided, executes an ontology-scoped
-function. When omitted, executes a global function.
-""",
-)
-@click.option(
-    "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
-)
-@click.option("--trace_parent", type=str, required=False, help="""""")
-@click.option("--trace_state", type=str, required=False, help="""""")
-@click.option(
-    "--transaction_id",
-    type=str,
-    required=False,
-    help="""The ID of a transaction to read from. Transactions are an experimental feature and not all workflows may be supported.""",
-)
-@click.option(
-    "--version",
-    type=str,
-    required=False,
-    help="""The version of the query to execute. When used with `branch`, the specified version must exist on the branch.
-""",
-)
-@click.pass_obj
-def functions_query_op_streaming_execute_events(
-    client: FoundryClient,
-    query_api_name: str,
-    parameters: str,
-    attribution: typing.Optional[str],
-    branch: typing.Optional[str],
-    include_prerelease: typing.Optional[bool],
-    latest_version_resolution: typing.Optional[typing.Literal["PUBLISH_TIME", "SEMANTIC_VERSION"]],
-    ontology: typing.Optional[str],
-    preview: typing.Optional[bool],
-    trace_parent: typing.Optional[str],
-    trace_state: typing.Optional[str],
-    transaction_id: typing.Optional[str],
-    version: typing.Optional[str],
-):
-    """
-    Executes a Query and returns results as a Server-Sent Events (`text/event-stream`) stream.
-    By default, this executes the highest semantic version of the query, excluding pre-release
-    versions. To resolve the most recently published version instead, including pre-release
-    versions, set `latestVersionResolution` to `PUBLISH_TIME`.
-
-    This endpoint supports all Query functions. Each SSE event's `data` field is a JSON-encoded
-    `StreamingExecuteQueryResponse` – either a data batch (`type: data`) carrying one or more
-    result values, or an error (`type: error`) emitted before stream termination if execution
-    fails. Non-streaming functions emit a single data event containing the entire result;
-    streaming functions emit a data event per batch as results become available.
-
-    Per the Server-Sent Events specification, each event is terminated by a blank line:
-
-    ```
-    data: {"type":"data","value":[{"productId":"SKU-001","price":29.99}]}
-
-    data: {"type":"error","errorCode":"INVALID_ARGUMENT","errorName":"QueryRuntimeError","errorInstanceId":"3f8a9c7b-2e4d-4a1f-9b8c-7d6e5f4a3b2c","errorDescription":"Division by zero","parameters":{}}
-
-    ```
-
-    """
-    result = client.functions.Query.streaming_execute_events(
-        query_api_name=query_api_name,
-        parameters=json.loads(parameters),
-        attribution=attribution,
-        branch=branch,
-        include_prerelease=include_prerelease,
-        latest_version_resolution=latest_version_resolution,
-        ontology=ontology,
-        preview=preview,
-        trace_parent=trace_parent,
-        trace_state=trace_state,
-        transaction_id=transaction_id,
-        version=version,
-    )
-    click.echo(repr(result))
-
-
 @functions.group("execution")
 def functions_execution():
     pass
@@ -7896,6 +7795,50 @@ def models_model_studio_trainer_op_list(
     click.echo(repr(result))
 
 
+@models.group("model_studio_checkpoint")
+def models_model_studio_checkpoint():
+    pass
+
+
+@models_model_studio_checkpoint.command("list")
+@click.option(
+    "--job_rid", type=str, required=True, help="""The jobRid returned by the Model Studio run."""
+)
+@click.option(
+    "--page_size", type=int, required=False, help="""The page size to use for the endpoint."""
+)
+@click.option(
+    "--page_token",
+    type=str,
+    required=False,
+    help="""The page token indicates where to start paging. This should be omitted from the first page's request.
+To fetch the next page, clients should take the value from the `nextPageToken` field of the previous response
+and use it to populate the `pageToken` field of the next request.""",
+)
+@click.option(
+    "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
+)
+@click.pass_obj
+def models_model_studio_checkpoint_op_list(
+    client: FoundryClient,
+    job_rid: str,
+    page_size: typing.Optional[int],
+    page_token: typing.Optional[str],
+    preview: typing.Optional[bool],
+):
+    """
+    Lists the checkpoints you can view for the specified run, ordered by descending training progress. Omit `pageSize` or set it to `0` to request up to 100 checkpoints. Values above 100 are capped at 100. Negative values return `InvalidPageSize`.
+
+    """
+    result = client.models.ModelStudioCheckpoint.list(
+        job_rid=job_rid,
+        page_size=page_size,
+        page_token=page_token,
+        preview=preview,
+    )
+    click.echo(repr(result))
+
+
 @models.group("model_studio")
 def models_model_studio():
     pass
@@ -7966,12 +7909,20 @@ If omitted, uses the latest configuration version on the default branch.
 @click.option(
     "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
 )
+@click.option(
+    "--resume_from_checkpoint_rid",
+    type=str,
+    required=False,
+    help="""Resume training from this checkpoint. The checkpoint must belong to the same studio, configuration version, and branch, and the trainer must support resuming. Omit this parameter to start training from scratch.
+""",
+)
 @click.pass_obj
 def models_model_studio_op_launch(
     client: FoundryClient,
     model_studio_rid: str,
     branch: typing.Optional[str],
     preview: typing.Optional[bool],
+    resume_from_checkpoint_rid: typing.Optional[str],
 ):
     """
     Launches a new training run for the Model Studio using the latest configuration version.
@@ -7980,6 +7931,7 @@ def models_model_studio_op_launch(
         model_studio_rid=model_studio_rid,
         branch=branch,
         preview=preview,
+        resume_from_checkpoint_rid=resume_from_checkpoint_rid,
     )
     click.echo(repr(result))
 
