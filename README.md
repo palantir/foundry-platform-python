@@ -849,6 +849,9 @@ Namespace | Resource | Operation | HTTP request |
 **Filesystem** | ResourceRole | [**add**](docs/v2/Filesystem/ResourceRole.md#add) | **POST** /v2/filesystem/resources/{resourceRid}/roles/add |
 **Filesystem** | ResourceRole | [**list**](docs/v2/Filesystem/ResourceRole.md#list) | **GET** /v2/filesystem/resources/{resourceRid}/roles |
 **Filesystem** | ResourceRole | [**remove**](docs/v2/Filesystem/ResourceRole.md#remove) | **POST** /v2/filesystem/resources/{resourceRid}/roles/remove |
+**Filesystem** | ResourceTag | [**add**](docs/v2/Filesystem/ResourceTag.md#add) | **POST** /v2/filesystem/resources/{resourceRid}/tags/add |
+**Filesystem** | ResourceTag | [**list**](docs/v2/Filesystem/ResourceTag.md#list) | **GET** /v2/filesystem/resources/{resourceRid}/tags |
+**Filesystem** | ResourceTag | [**remove**](docs/v2/Filesystem/ResourceTag.md#remove) | **POST** /v2/filesystem/resources/{resourceRid}/tags/remove |
 **Filesystem** | Space | [**list**](docs/v2/Filesystem/Space.md#list) | **GET** /v2/filesystem/spaces |
 **Functions** | Query | [**execute**](docs/v2/Functions/Query.md#execute) | **POST** /v2/functions/queries/{queryApiName}/execute |
 **Functions** | Query | [**get**](docs/v2/Functions/Query.md#get) | **GET** /v2/functions/queries/{queryApiName} |
@@ -894,6 +897,7 @@ Namespace | Resource | Operation | HTTP request |
 **Models** | ModelStudio | [**create**](docs/v2/Models/ModelStudio.md#create) | **POST** /v2/models/modelStudios |
 **Models** | ModelStudio | [**get**](docs/v2/Models/ModelStudio.md#get) | **GET** /v2/models/modelStudios/{modelStudioRid} |
 **Models** | ModelStudio | [**launch**](docs/v2/Models/ModelStudio.md#launch) | **POST** /v2/models/modelStudios/{modelStudioRid}/launch |
+**Models** | ModelStudioCheckpoint | [**list**](docs/v2/Models/ModelStudioCheckpoint.md#list) | **GET** /v2/models/modelStudioCheckpoints |
 **Models** | ModelStudioConfigVersion | [**create**](docs/v2/Models/ModelStudioConfigVersion.md#create) | **POST** /v2/models/modelStudios/{modelStudioRid}/configVersions |
 **Models** | ModelStudioConfigVersion | [**get**](docs/v2/Models/ModelStudioConfigVersion.md#get) | **GET** /v2/models/modelStudios/{modelStudioRid}/configVersions/{modelStudioConfigVersionVersion} |
 **Models** | ModelStudioConfigVersion | [**latest**](docs/v2/Models/ModelStudioConfigVersion.md#latest) | **GET** /v2/models/modelStudios/{modelStudioRid}/configVersions/latest |
@@ -2239,7 +2243,6 @@ Namespace | Name | Import |
 **Functions** | [RidConstraint](docs/v2/Functions/models/RidConstraint.md) | `from foundry_sdk.v2.functions.models import RidConstraint` |
 **Functions** | [RunningExecution](docs/v2/Functions/models/RunningExecution.md) | `from foundry_sdk.v2.functions.models import RunningExecution` |
 **Functions** | [ScenarioRid](docs/v2/Functions/models/ScenarioRid.md) | `from foundry_sdk.v2.functions.models import ScenarioRid` |
-**Functions** | [StreamingExecuteEventsQueryRequest](docs/v2/Functions/models/StreamingExecuteEventsQueryRequest.md) | `from foundry_sdk.v2.functions.models import StreamingExecuteEventsQueryRequest` |
 **Functions** | [StreamingExecuteQueryRequest](docs/v2/Functions/models/StreamingExecuteQueryRequest.md) | `from foundry_sdk.v2.functions.models import StreamingExecuteQueryRequest` |
 **Functions** | [StreamingExecuteQueryResponse](docs/v2/Functions/models/StreamingExecuteQueryResponse.md) | `from foundry_sdk.v2.functions.models import StreamingExecuteQueryResponse` |
 **Functions** | [StreamingQueryData](docs/v2/Functions/models/StreamingQueryData.md) | `from foundry_sdk.v2.functions.models import StreamingQueryData` |
@@ -2587,8 +2590,14 @@ Namespace | Name | Import |
 **MediaSets** | [WaveformOperation](docs/v2/MediaSets/models/WaveformOperation.md) | `from foundry_sdk.v2.media_sets.models import WaveformOperation` |
 **MediaSets** | [WavEncodeFormat](docs/v2/MediaSets/models/WavEncodeFormat.md) | `from foundry_sdk.v2.media_sets.models import WavEncodeFormat` |
 **MediaSets** | [WebpFormat](docs/v2/MediaSets/models/WebpFormat.md) | `from foundry_sdk.v2.media_sets.models import WebpFormat` |
+**Models** | [AgentFunctionNotFoundError](docs/v2/Models/models/AgentFunctionNotFoundError.md) | `from foundry_sdk.v2.models.models import AgentFunctionNotFoundError` |
+**Models** | [AgentFunctionNotTypeScriptV2Error](docs/v2/Models/models/AgentFunctionNotTypeScriptV2Error.md) | `from foundry_sdk.v2.models.models import AgentFunctionNotTypeScriptV2Error` |
+**Models** | [AgentInput](docs/v2/Models/models/AgentInput.md) | `from foundry_sdk.v2.models.models import AgentInput` |
+**Models** | [AgentInputNotFoundError](docs/v2/Models/models/AgentInputNotFoundError.md) | `from foundry_sdk.v2.models.models import AgentInputNotFoundError` |
+**Models** | [AgentNotBackedByDurableFunctionError](docs/v2/Models/models/AgentNotBackedByDurableFunctionError.md) | `from foundry_sdk.v2.models.models import AgentNotBackedByDurableFunctionError` |
 **Models** | [BooleanParameter](docs/v2/Models/models/BooleanParameter.md) | `from foundry_sdk.v2.models.models import BooleanParameter` |
 **Models** | [ChangelogTooLongError](docs/v2/Models/models/ChangelogTooLongError.md) | `from foundry_sdk.v2.models.models import ChangelogTooLongError` |
+**Models** | [CheckpointProgressUnit](docs/v2/Models/models/CheckpointProgressUnit.md) | `from foundry_sdk.v2.models.models import CheckpointProgressUnit` |
 **Models** | [ColumnTypeSpecId](docs/v2/Models/models/ColumnTypeSpecId.md) | `from foundry_sdk.v2.models.models import ColumnTypeSpecId` |
 **Models** | [CreateConfigValidationFailureReason](docs/v2/Models/models/CreateConfigValidationFailureReason.md) | `from foundry_sdk.v2.models.models import CreateConfigValidationFailureReason` |
 **Models** | [CreateLiveDeploymentRequest](docs/v2/Models/models/CreateLiveDeploymentRequest.md) | `from foundry_sdk.v2.models.models import CreateLiveDeploymentRequest` |
@@ -2620,7 +2629,10 @@ Namespace | Name | Import |
 **Models** | [ExperimentStatus](docs/v2/Models/models/ExperimentStatus.md) | `from foundry_sdk.v2.models.models import ExperimentStatus` |
 **Models** | [ExperimentTagText](docs/v2/Models/models/ExperimentTagText.md) | `from foundry_sdk.v2.models.models import ExperimentTagText` |
 **Models** | [FieldValidationError](docs/v2/Models/models/FieldValidationError.md) | `from foundry_sdk.v2.models.models import FieldValidationError` |
+**Models** | [FunctionInput](docs/v2/Models/models/FunctionInput.md) | `from foundry_sdk.v2.models.models import FunctionInput` |
+**Models** | [FunctionInputNotFoundError](docs/v2/Models/models/FunctionInputNotFoundError.md) | `from foundry_sdk.v2.models.models import FunctionInputNotFoundError` |
 **Models** | [GpuType](docs/v2/Models/models/GpuType.md) | `from foundry_sdk.v2.models.models import GpuType` |
+**Models** | [GroupOfInput](docs/v2/Models/models/GroupOfInput.md) | `from foundry_sdk.v2.models.models import GroupOfInput` |
 **Models** | [InconsistentArrayDimensionsError](docs/v2/Models/models/InconsistentArrayDimensionsError.md) | `from foundry_sdk.v2.models.models import InconsistentArrayDimensionsError` |
 **Models** | [InferenceInputErrorType](docs/v2/Models/models/InferenceInputErrorType.md) | `from foundry_sdk.v2.models.models import InferenceInputErrorType` |
 **Models** | [InputAlias](docs/v2/Models/models/InputAlias.md) | `from foundry_sdk.v2.models.models import InputAlias` |
@@ -2632,6 +2644,7 @@ Namespace | Name | Import |
 **Models** | [InvalidWorkerConfigInputTypeError](docs/v2/Models/models/InvalidWorkerConfigInputTypeError.md) | `from foundry_sdk.v2.models.models import InvalidWorkerConfigInputTypeError` |
 **Models** | [JsonSchemaValidationError](docs/v2/Models/models/JsonSchemaValidationError.md) | `from foundry_sdk.v2.models.models import JsonSchemaValidationError` |
 **Models** | [ListLiveDeploymentsResponse](docs/v2/Models/models/ListLiveDeploymentsResponse.md) | `from foundry_sdk.v2.models.models import ListLiveDeploymentsResponse` |
+**Models** | [ListModelStudioCheckpointsResponse](docs/v2/Models/models/ListModelStudioCheckpointsResponse.md) | `from foundry_sdk.v2.models.models import ListModelStudioCheckpointsResponse` |
 **Models** | [ListModelStudioConfigVersionsResponse](docs/v2/Models/models/ListModelStudioConfigVersionsResponse.md) | `from foundry_sdk.v2.models.models import ListModelStudioConfigVersionsResponse` |
 **Models** | [ListModelStudioRunsResponse](docs/v2/Models/models/ListModelStudioRunsResponse.md) | `from foundry_sdk.v2.models.models import ListModelStudioRunsResponse` |
 **Models** | [ListModelStudioTrainersResponse](docs/v2/Models/models/ListModelStudioTrainersResponse.md) | `from foundry_sdk.v2.models.models import ListModelStudioTrainersResponse` |
@@ -2668,10 +2681,17 @@ Namespace | Name | Import |
 **Models** | [ModelFunctionFunctionRid](docs/v2/Models/models/ModelFunctionFunctionRid.md) | `from foundry_sdk.v2.models.models import ModelFunctionFunctionRid` |
 **Models** | [ModelFunctionFunctionVersion](docs/v2/Models/models/ModelFunctionFunctionVersion.md) | `from foundry_sdk.v2.models.models import ModelFunctionFunctionVersion` |
 **Models** | [ModelFunctionIsRowWise](docs/v2/Models/models/ModelFunctionIsRowWise.md) | `from foundry_sdk.v2.models.models import ModelFunctionIsRowWise` |
+**Models** | [ModelInput](docs/v2/Models/models/ModelInput.md) | `from foundry_sdk.v2.models.models import ModelInput` |
+**Models** | [ModelInputAlsoOutputError](docs/v2/Models/models/ModelInputAlsoOutputError.md) | `from foundry_sdk.v2.models.models import ModelInputAlsoOutputError` |
+**Models** | [ModelInputVersionNotFoundError](docs/v2/Models/models/ModelInputVersionNotFoundError.md) | `from foundry_sdk.v2.models.models import ModelInputVersionNotFoundError` |
 **Models** | [ModelName](docs/v2/Models/models/ModelName.md) | `from foundry_sdk.v2.models.models import ModelName` |
 **Models** | [ModelOutput](docs/v2/Models/models/ModelOutput.md) | `from foundry_sdk.v2.models.models import ModelOutput` |
 **Models** | [ModelRid](docs/v2/Models/models/ModelRid.md) | `from foundry_sdk.v2.models.models import ModelRid` |
 **Models** | [ModelStudio](docs/v2/Models/models/ModelStudio.md) | `from foundry_sdk.v2.models.models import ModelStudio` |
+**Models** | [ModelStudioCheckpoint](docs/v2/Models/models/ModelStudioCheckpoint.md) | `from foundry_sdk.v2.models.models import ModelStudioCheckpoint` |
+**Models** | [ModelStudioCheckpointProgressValue](docs/v2/Models/models/ModelStudioCheckpointProgressValue.md) | `from foundry_sdk.v2.models.models import ModelStudioCheckpointProgressValue` |
+**Models** | [ModelStudioCheckpointResumeFailureReason](docs/v2/Models/models/ModelStudioCheckpointResumeFailureReason.md) | `from foundry_sdk.v2.models.models import ModelStudioCheckpointResumeFailureReason` |
+**Models** | [ModelStudioCheckpointRid](docs/v2/Models/models/ModelStudioCheckpointRid.md) | `from foundry_sdk.v2.models.models import ModelStudioCheckpointRid` |
 **Models** | [ModelStudioConfigVersion](docs/v2/Models/models/ModelStudioConfigVersion.md) | `from foundry_sdk.v2.models.models import ModelStudioConfigVersion` |
 **Models** | [ModelStudioConfigVersionName](docs/v2/Models/models/ModelStudioConfigVersionName.md) | `from foundry_sdk.v2.models.models import ModelStudioConfigVersionName` |
 **Models** | [ModelStudioConfigVersionNumber](docs/v2/Models/models/ModelStudioConfigVersionNumber.md) | `from foundry_sdk.v2.models.models import ModelStudioConfigVersionNumber` |
@@ -2698,6 +2718,8 @@ Namespace | Name | Import |
 **Models** | [ModelVersionSource](docs/v2/Models/models/ModelVersionSource.md) | `from foundry_sdk.v2.models.models import ModelVersionSource` |
 **Models** | [MultipleColumnsNotAllowedForTrainerError](docs/v2/Models/models/MultipleColumnsNotAllowedForTrainerError.md) | `from foundry_sdk.v2.models.models import MultipleColumnsNotAllowedForTrainerError` |
 **Models** | [MultiplePropertiesNotAllowedForTrainerError](docs/v2/Models/models/MultiplePropertiesNotAllowedForTrainerError.md) | `from foundry_sdk.v2.models.models import MultiplePropertiesNotAllowedForTrainerError` |
+**Models** | [NoCommittedTransactionsForDatasetError](docs/v2/Models/models/NoCommittedTransactionsForDatasetError.md) | `from foundry_sdk.v2.models.models import NoCommittedTransactionsForDatasetError` |
+**Models** | [OneOfInput](docs/v2/Models/models/OneOfInput.md) | `from foundry_sdk.v2.models.models import OneOfInput` |
 **Models** | [OtherValidationError](docs/v2/Models/models/OtherValidationError.md) | `from foundry_sdk.v2.models.models import OtherValidationError` |
 **Models** | [OutputAlias](docs/v2/Models/models/OutputAlias.md) | `from foundry_sdk.v2.models.models import OutputAlias` |
 **Models** | [OutputResourceInDifferentProjectError](docs/v2/Models/models/OutputResourceInDifferentProjectError.md) | `from foundry_sdk.v2.models.models import OutputResourceInDifferentProjectError` |
@@ -2753,7 +2775,11 @@ Namespace | Name | Import |
 **Models** | [TypeMismatchError](docs/v2/Models/models/TypeMismatchError.md) | `from foundry_sdk.v2.models.models import TypeMismatchError` |
 **Models** | [UnknownColumnSpecIdInConfigColumnMappingError](docs/v2/Models/models/UnknownColumnSpecIdInConfigColumnMappingError.md) | `from foundry_sdk.v2.models.models import UnknownColumnSpecIdInConfigColumnMappingError` |
 **Models** | [UnknownInputNameError](docs/v2/Models/models/UnknownInputNameError.md) | `from foundry_sdk.v2.models.models import UnknownInputNameError` |
+**Models** | [UnsupportedAgentFunctionArtifactError](docs/v2/Models/models/UnsupportedAgentFunctionArtifactError.md) | `from foundry_sdk.v2.models.models import UnsupportedAgentFunctionArtifactError` |
 **Models** | [UnsupportedDatasetFieldTypeError](docs/v2/Models/models/UnsupportedDatasetFieldTypeError.md) | `from foundry_sdk.v2.models.models import UnsupportedDatasetFieldTypeError` |
+**Models** | [UnsupportedFunctionInputError](docs/v2/Models/models/UnsupportedFunctionInputError.md) | `from foundry_sdk.v2.models.models import UnsupportedFunctionInputError` |
+**Models** | [UnsupportedFunctionInputReason](docs/v2/Models/models/UnsupportedFunctionInputReason.md) | `from foundry_sdk.v2.models.models import UnsupportedFunctionInputReason` |
+**Models** | [UnsupportedModelInputSourceError](docs/v2/Models/models/UnsupportedModelInputSourceError.md) | `from foundry_sdk.v2.models.models import UnsupportedModelInputSourceError` |
 **Models** | [UnsupportedTypeError](docs/v2/Models/models/UnsupportedTypeError.md) | `from foundry_sdk.v2.models.models import UnsupportedTypeError` |
 **Notepad** | [Alignment](docs/v2/Notepad/models/Alignment.md) | `from foundry_sdk.v2.notepad.models import Alignment` |
 **Notepad** | [Block](docs/v2/Notepad/models/Block.md) | `from foundry_sdk.v2.notepad.models import Block` |
@@ -2827,11 +2853,14 @@ Namespace | Name | Import |
 **Notepad** | [VerticalPositioning](docs/v2/Notepad/models/VerticalPositioning.md) | `from foundry_sdk.v2.notepad.models import VerticalPositioning` |
 **Observability** | [AndExecutionFilter](docs/v2/Observability/models/AndExecutionFilter.md) | `from foundry_sdk.v2.observability.models import AndExecutionFilter` |
 **Observability** | [AndLogFilter](docs/v2/Observability/models/AndLogFilter.md) | `from foundry_sdk.v2.observability.models import AndLogFilter` |
+**Observability** | [DefaultExecutionBranch](docs/v2/Observability/models/DefaultExecutionBranch.md) | `from foundry_sdk.v2.observability.models import DefaultExecutionBranch` |
 **Observability** | [EqExecutionFilter](docs/v2/Observability/models/EqExecutionFilter.md) | `from foundry_sdk.v2.observability.models import EqExecutionFilter` |
 **Observability** | [Execution](docs/v2/Observability/models/Execution.md) | `from foundry_sdk.v2.observability.models import Execution` |
+**Observability** | [ExecutionBranch](docs/v2/Observability/models/ExecutionBranch.md) | `from foundry_sdk.v2.observability.models import ExecutionBranch` |
 **Observability** | [ExecutionField](docs/v2/Observability/models/ExecutionField.md) | `from foundry_sdk.v2.observability.models import ExecutionField` |
 **Observability** | [ExecutionFilter](docs/v2/Observability/models/ExecutionFilter.md) | `from foundry_sdk.v2.observability.models import ExecutionFilter` |
 **Observability** | [ExecutionStatus](docs/v2/Observability/models/ExecutionStatus.md) | `from foundry_sdk.v2.observability.models import ExecutionStatus` |
+**Observability** | [FoundryExecutionBranch](docs/v2/Observability/models/FoundryExecutionBranch.md) | `from foundry_sdk.v2.observability.models import FoundryExecutionBranch` |
 **Observability** | [FoundryTraceIdLogFilter](docs/v2/Observability/models/FoundryTraceIdLogFilter.md) | `from foundry_sdk.v2.observability.models import FoundryTraceIdLogFilter` |
 **Observability** | [GteExecutionFilter](docs/v2/Observability/models/GteExecutionFilter.md) | `from foundry_sdk.v2.observability.models import GteExecutionFilter` |
 **Observability** | [InExecutionFilter](docs/v2/Observability/models/InExecutionFilter.md) | `from foundry_sdk.v2.observability.models import InExecutionFilter` |
@@ -4527,7 +4556,6 @@ Namespace | Name | Import |
 **Functions** | QueryRuntimeError | `from foundry_sdk.v2.functions.errors import QueryRuntimeError` |
 **Functions** | QueryTimeExceededLimit | `from foundry_sdk.v2.functions.errors import QueryTimeExceededLimit` |
 **Functions** | QueryVersionNotFound | `from foundry_sdk.v2.functions.errors import QueryVersionNotFound` |
-**Functions** | StreamingExecuteEventsQueryPermissionDenied | `from foundry_sdk.v2.functions.errors import StreamingExecuteEventsQueryPermissionDenied` |
 **Functions** | StreamingExecuteQueryPermissionDenied | `from foundry_sdk.v2.functions.errors import StreamingExecuteQueryPermissionDenied` |
 **Functions** | UnknownParameter | `from foundry_sdk.v2.functions.errors import UnknownParameter` |
 **Functions** | ValueTypeNotFound | `from foundry_sdk.v2.functions.errors import ValueTypeNotFound` |
@@ -4582,6 +4610,7 @@ Namespace | Name | Import |
 **MediaSets** | UnexpectedMetadataType | `from foundry_sdk.v2.media_sets.errors import UnexpectedMetadataType` |
 **MediaSets** | UnexpectedTileJsonResponse | `from foundry_sdk.v2.media_sets.errors import UnexpectedTileJsonResponse` |
 **MediaSets** | UnsupportedMetadata | `from foundry_sdk.v2.media_sets.errors import UnsupportedMetadata` |
+**Models** | CannotResumeModelStudioCheckpoint | `from foundry_sdk.v2.models.errors import CannotResumeModelStudioCheckpoint` |
 **Models** | CondaSolveFailureForProvidedPackages | `from foundry_sdk.v2.models.errors import CondaSolveFailureForProvidedPackages` |
 **Models** | CreateConfigValidationError | `from foundry_sdk.v2.models.errors import CreateConfigValidationError` |
 **Models** | CreateLiveDeploymentPermissionDenied | `from foundry_sdk.v2.models.errors import CreateLiveDeploymentPermissionDenied` |
@@ -4607,6 +4636,7 @@ Namespace | Name | Import |
 **Models** | InvalidFunctionApiName | `from foundry_sdk.v2.models.errors import InvalidFunctionApiName` |
 **Models** | InvalidGpuCount | `from foundry_sdk.v2.models.errors import InvalidGpuCount` |
 **Models** | InvalidModelApi | `from foundry_sdk.v2.models.errors import InvalidModelApi` |
+**Models** | InvalidModelStudioCheckpoint | `from foundry_sdk.v2.models.errors import InvalidModelStudioCheckpoint` |
 **Models** | InvalidModelStudioCreateRequest | `from foundry_sdk.v2.models.errors import InvalidModelStudioCreateRequest` |
 **Models** | JsonExperimentArtifactTablePermissionDenied | `from foundry_sdk.v2.models.errors import JsonExperimentArtifactTablePermissionDenied` |
 **Models** | JsonExperimentSeriesPermissionDenied | `from foundry_sdk.v2.models.errors import JsonExperimentSeriesPermissionDenied` |
@@ -4618,6 +4648,7 @@ Namespace | Name | Import |
 **Models** | ModelExperimentNotFound | `from foundry_sdk.v2.models.errors import ModelExperimentNotFound` |
 **Models** | ModelFunctionNotFound | `from foundry_sdk.v2.models.errors import ModelFunctionNotFound` |
 **Models** | ModelNotFound | `from foundry_sdk.v2.models.errors import ModelNotFound` |
+**Models** | ModelStudioCheckpointNotFound | `from foundry_sdk.v2.models.errors import ModelStudioCheckpointNotFound` |
 **Models** | ModelStudioConfigVersionNotFound | `from foundry_sdk.v2.models.errors import ModelStudioConfigVersionNotFound` |
 **Models** | ModelStudioNotFound | `from foundry_sdk.v2.models.errors import ModelStudioNotFound` |
 **Models** | ModelStudioTrainerNotFound | `from foundry_sdk.v2.models.errors import ModelStudioTrainerNotFound` |

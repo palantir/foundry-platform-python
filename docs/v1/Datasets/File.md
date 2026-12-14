@@ -264,9 +264,7 @@ result = foundry_client.datasets.Dataset.File.list(dataset_rid="...")
 if result.data:
     file_path = result.data[0].path
 
-    print(foundry_client.datasets.Dataset.File.read(
-        dataset_rid="...", file_path=file_path
-    ))
+    print(foundry_client.datasets.Dataset.File.read(dataset_rid="...", file_path=file_path))
 ```
 
 ```

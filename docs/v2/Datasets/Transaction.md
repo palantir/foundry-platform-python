@@ -232,7 +232,7 @@ transaction = foundry_client.datasets.Dataset.Transaction.create(
     create_transaction_request={},
 )
 
-with open("my/path/to/file.txt", 'rb') as f:
+with open("my/path/to/file.txt", "rb") as f:
     foundry_client.datasets.Dataset.File.upload(
         body=f.read(),
         dataset_rid="....",

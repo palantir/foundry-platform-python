@@ -125,6 +125,7 @@ Name | Type | Description  | Notes |
 **model_studio_rid** | ModelStudioRid |  |  |
 **branch** | Optional[FoundryBranch] | The Foundry branch to launch the run on, specified as either its RID or dataset branch identifier. The value must identify a global branch. Non-global branch names, including `main` and `master`, are rejected with `FoundryBranchNotFound`. If omitted, uses the latest configuration version on the default branch.  | [optional] |
 **preview** | Optional[PreviewMode] | Enables the use of preview functionality. | [optional] |
+**resume_from_checkpoint_rid** | Optional[ModelStudioCheckpointRid] | Resume training from this checkpoint. The checkpoint must belong to the same studio, configuration version, and branch, and the trainer must support resuming. Omit this parameter to start training from scratch.  | [optional] |
 
 ### Return type
 **ModelStudioRun**
@@ -144,11 +145,16 @@ model_studio_rid = None
 branch = None
 # Optional[PreviewMode] | Enables the use of preview functionality.
 preview = None
+# Optional[ModelStudioCheckpointRid] | Resume training from this checkpoint. The checkpoint must belong to the same studio, configuration version, and branch, and the trainer must support resuming. Omit this parameter to start training from scratch.
+resume_from_checkpoint_rid = None
 
 
 try:
     api_response = client.models.ModelStudio.launch(
-        model_studio_rid, branch=branch, preview=preview
+        model_studio_rid,
+        branch=branch,
+        preview=preview,
+        resume_from_checkpoint_rid=resume_from_checkpoint_rid,
     )
     print("The launch response:\n")
     pprint(api_response)

@@ -24,6 +24,31 @@ from foundry_sdk.v2.connectivity import models as connectivity_models
 from foundry_sdk.v2.models import models as models_models
 
 
+class CannotResumeModelStudioCheckpointParameters(typing_extensions.TypedDict):
+    """
+    The run cannot resume from this checkpoint. Omit `resumeFromCheckpointRid` to start a fresh run,
+    or use the `reason` to decide how to proceed.
+
+    - `CHECKPOINT_EXPIRED`: Select an unexpired checkpoint.
+    - `CONFIG_VERSION_CHANGED`: Select a checkpoint from a run that used the latest configuration version on this branch.
+    - `CHECKPOINT_ARTIFACTS_UNAVAILABLE`: Select a checkpoint whose saved training artifacts are available.
+    - `SOURCE_INPUTS_UNAVAILABLE`: Select a checkpoint whose original input versions or snapshots are still available.
+    - `TRAINER_DOES_NOT_SUPPORT_RESUME`: This trainer version requires a fresh run. Omit `resumeFromCheckpointRid`.
+    """
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    resumeFromCheckpointRid: models_models.ModelStudioCheckpointRid
+    reason: models_models.ModelStudioCheckpointResumeFailureReason
+
+
+@dataclass
+class CannotResumeModelStudioCheckpoint(errors.BadRequestError):
+    name: typing.Literal["CannotResumeModelStudioCheckpoint"]
+    parameters: CannotResumeModelStudioCheckpointParameters
+    error_instance_id: str
+
+
 class CondaSolveFailureForProvidedPackagesParameters(typing_extensions.TypedDict):
     """Thrown when conda solve fails for the provided input packages."""
 
@@ -429,6 +454,21 @@ class InvalidModelApi(errors.BadRequestError):
     error_instance_id: str
 
 
+class InvalidModelStudioCheckpointParameters(typing_extensions.TypedDict):
+    """The checkpoint does not belong to a run of this Model Studio configuration and branch."""
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    resumeFromCheckpointRid: models_models.ModelStudioCheckpointRid
+
+
+@dataclass
+class InvalidModelStudioCheckpoint(errors.BadRequestError):
+    name: typing.Literal["InvalidModelStudioCheckpoint"]
+    parameters: InvalidModelStudioCheckpointParameters
+    error_instance_id: str
+
+
 class InvalidModelStudioCreateRequestParameters(typing_extensions.TypedDict):
     """The request to create a Model Studio contains invalid arguments."""
 
@@ -595,6 +635,21 @@ class ModelNotFoundParameters(typing_extensions.TypedDict):
 class ModelNotFound(errors.NotFoundError):
     name: typing.Literal["ModelNotFound"]
     parameters: ModelNotFoundParameters
+    error_instance_id: str
+
+
+class ModelStudioCheckpointNotFoundParameters(typing_extensions.TypedDict):
+    """The requested training checkpoint could not be found."""
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    resumeFromCheckpointRid: models_models.ModelStudioCheckpointRid
+
+
+@dataclass
+class ModelStudioCheckpointNotFound(errors.NotFoundError):
+    name: typing.Literal["ModelStudioCheckpointNotFound"]
+    parameters: ModelStudioCheckpointNotFoundParameters
     error_instance_id: str
 
 
@@ -888,6 +943,7 @@ class UnsupportedModelSource(errors.BadRequestError):
 
 
 __all__ = [
+    "CannotResumeModelStudioCheckpoint",
     "CondaSolveFailureForProvidedPackages",
     "CreateConfigValidationError",
     "CreateLiveDeploymentPermissionDenied",
@@ -913,6 +969,7 @@ __all__ = [
     "InvalidFunctionApiName",
     "InvalidGpuCount",
     "InvalidModelApi",
+    "InvalidModelStudioCheckpoint",
     "InvalidModelStudioCreateRequest",
     "JsonExperimentArtifactTablePermissionDenied",
     "JsonExperimentSeriesPermissionDenied",
@@ -924,6 +981,7 @@ __all__ = [
     "ModelExperimentNotFound",
     "ModelFunctionNotFound",
     "ModelNotFound",
+    "ModelStudioCheckpointNotFound",
     "ModelStudioConfigVersionNotFound",
     "ModelStudioNotFound",
     "ModelStudioTrainerNotFound",

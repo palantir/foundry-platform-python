@@ -672,120 +672,6 @@ class QueryClient:
             ),
         )
 
-    @core.maybe_ignore_preview
-    @pydantic.validate_call
-    @errors.handle_unexpected
-    def streaming_execute_events(
-        self,
-        query_api_name: functions_models.QueryApiName,
-        *,
-        parameters: typing.Dict[
-            functions_models.ParameterId, typing.Optional[functions_models.DataValue]
-        ],
-        attribution: typing.Optional[core_models.Attribution] = None,
-        branch: typing.Optional[core_models.FoundryBranch] = None,
-        include_prerelease: typing.Optional[functions_models.IncludePrerelease] = None,
-        latest_version_resolution: typing.Optional[functions_models.LatestVersionResolution] = None,
-        ontology: typing.Optional[ontologies_models.OntologyIdentifier] = None,
-        preview: typing.Optional[core_models.PreviewMode] = None,
-        trace_parent: typing.Optional[core_models.TraceParent] = None,
-        trace_state: typing.Optional[core_models.TraceState] = None,
-        transaction_id: typing.Optional[functions_models.TransactionId] = None,
-        version: typing.Optional[functions_models.FunctionVersion] = None,
-        request_timeout: typing.Optional[core.Timeout] = None,
-        _sdk_internal: core.SdkInternal = {},
-    ) -> core.SseContextManager[functions_models.StreamingExecuteQueryResponse]:
-        """
-        Executes a Query and returns results as a Server-Sent Events (`text/event-stream`) stream.
-        By default, this executes the highest semantic version of the query, excluding pre-release
-        versions. To resolve the most recently published version instead, including pre-release
-        versions, set `latestVersionResolution` to `PUBLISH_TIME`.
-
-        This endpoint supports all Query functions. Each SSE event's `data` field is a JSON-encoded
-        `StreamingExecuteQueryResponse` – either a data batch (`type: data`) carrying one or more
-        result values, or an error (`type: error`) emitted before stream termination if execution
-        fails. Non-streaming functions emit a single data event containing the entire result;
-        streaming functions emit a data event per batch as results become available.
-
-        Per the Server-Sent Events specification, each event is terminated by a blank line:
-
-        ```
-        data: {"type":"data","value":[{"productId":"SKU-001","price":29.99}]}
-
-        data: {"type":"error","errorCode":"INVALID_ARGUMENT","errorName":"QueryRuntimeError","errorInstanceId":"3f8a9c7b-2e4d-4a1f-9b8c-7d6e5f4a3b2c","errorDescription":"Division by zero","parameters":{}}
-
-        ```
-
-
-        Required scopes: [api:functions-execute]
-
-        :param query_api_name:
-        :type query_api_name: QueryApiName
-        :param parameters:
-        :type parameters: Dict[ParameterId, Optional[DataValue]]
-        :param attribution:
-        :type attribution: Optional[Attribution]
-        :param branch: The Foundry branch to execute the query from. If not specified, the default branch is used. When provided without `version`, the latest version on this branch is used. When provided with `version`, the specified version must exist on the branch.
-        :type branch: Optional[FoundryBranch]
-        :param include_prerelease:
-        :type include_prerelease: Optional[IncludePrerelease]
-        :param latest_version_resolution:
-        :type latest_version_resolution: Optional[LatestVersionResolution]
-        :param ontology: Optional ontology identifier (RID or API name). When provided, executes an ontology-scoped function. When omitted, executes a global function.
-        :type ontology: Optional[OntologyIdentifier]
-        :param preview: Enables the use of preview functionality.
-        :type preview: Optional[PreviewMode]
-        :param trace_parent:
-        :type trace_parent: Optional[TraceParent]
-        :param trace_state:
-        :type trace_state: Optional[TraceState]
-        :param transaction_id: The ID of a transaction to read from. Transactions are an experimental feature and not all workflows may be supported.
-        :type transaction_id: Optional[TransactionId]
-        :param version: The version of the query to execute. When used with `branch`, the specified version must exist on the branch.
-        :type version: Optional[FunctionVersion]
-        :param request_timeout: timeout setting for this request in seconds.
-        :type request_timeout: Optional[int]
-        :return: Returns the result object.
-        :rtype: core.SseContextManager[functions_models.StreamingExecuteQueryResponse]
-
-        :raises StreamingExecuteEventsQueryPermissionDenied: Could not streamingExecuteEvents the Query.
-        """
-
-        return self._api_client.call_api(
-            core.RequestInfo(
-                method="POST",
-                resource_path="/v2/functions/queries/{queryApiName}/streamingExecuteEvents",
-                query_params={
-                    "preview": preview,
-                    "transactionId": transaction_id,
-                },
-                path_params={
-                    "queryApiName": query_api_name,
-                },
-                header_params={
-                    "attribution": attribution,
-                    "traceParent": trace_parent,
-                    "traceState": trace_state,
-                    "Content-Type": "application/json",
-                    "Accept": "text/event-stream",
-                },
-                body=functions_models.StreamingExecuteEventsQueryRequest(
-                    ontology=ontology,
-                    parameters=parameters,
-                    version=version,
-                    branch=branch,
-                    latest_version_resolution=latest_version_resolution,
-                    include_prerelease=include_prerelease,
-                ),
-                response_type=functions_models.StreamingExecuteQueryResponse,
-                request_timeout=request_timeout,
-                throwable_errors={
-                    "StreamingExecuteEventsQueryPermissionDenied": functions_errors.StreamingExecuteEventsQueryPermissionDenied,
-                },
-                response_mode=_sdk_internal.get("response_mode", "SSE"),
-            ),
-        )
-
 
 class _QueryClientRaw:
     def __init__(self, client: QueryClient) -> None:
@@ -796,7 +682,6 @@ class _QueryClientRaw:
         def get_by_rid(_: functions_models.Query): ...
         def get_by_rid_batch(_: functions_models.GetByRidQueriesBatchResponse): ...
         def streaming_execute(_: functions_models.StreamingExecuteQueryResponse): ...
-        def streaming_execute_events(_: functions_models.StreamingExecuteQueryResponse): ...
 
         self.execute = core.with_raw_response(execute, client.execute)
         self.execute_async = core.with_raw_response(execute_async, client.execute_async)
@@ -805,9 +690,6 @@ class _QueryClientRaw:
         self.get_by_rid = core.with_raw_response(get_by_rid, client.get_by_rid)
         self.get_by_rid_batch = core.with_raw_response(get_by_rid_batch, client.get_by_rid_batch)
         self.streaming_execute = core.with_raw_response(streaming_execute, client.streaming_execute)
-        self.streaming_execute_events = core.with_raw_response(
-            streaming_execute_events, client.streaming_execute_events
-        )
 
 
 class _QueryClientStreaming:
@@ -819,7 +701,6 @@ class _QueryClientStreaming:
         def get_by_rid(_: functions_models.Query): ...
         def get_by_rid_batch(_: functions_models.GetByRidQueriesBatchResponse): ...
         def streaming_execute(_: functions_models.StreamingExecuteQueryResponse): ...
-        def streaming_execute_events(_: functions_models.StreamingExecuteQueryResponse): ...
 
         self.execute = core.with_streaming_response(execute, client.execute)
         self.execute_async = core.with_streaming_response(execute_async, client.execute_async)
@@ -832,9 +713,6 @@ class _QueryClientStreaming:
             get_by_rid_batch, client.get_by_rid_batch
         )
         self.streaming_execute = core.with_sse_response(streaming_execute, client.streaming_execute)
-        self.streaming_execute_events = core.with_sse_response(
-            streaming_execute_events, client.streaming_execute_events
-        )
 
 
 class AsyncQueryClient:
@@ -1482,120 +1360,6 @@ class AsyncQueryClient:
             ),
         )
 
-    @core.maybe_ignore_preview
-    @pydantic.validate_call
-    @errors.handle_unexpected
-    def streaming_execute_events(
-        self,
-        query_api_name: functions_models.QueryApiName,
-        *,
-        parameters: typing.Dict[
-            functions_models.ParameterId, typing.Optional[functions_models.DataValue]
-        ],
-        attribution: typing.Optional[core_models.Attribution] = None,
-        branch: typing.Optional[core_models.FoundryBranch] = None,
-        include_prerelease: typing.Optional[functions_models.IncludePrerelease] = None,
-        latest_version_resolution: typing.Optional[functions_models.LatestVersionResolution] = None,
-        ontology: typing.Optional[ontologies_models.OntologyIdentifier] = None,
-        preview: typing.Optional[core_models.PreviewMode] = None,
-        trace_parent: typing.Optional[core_models.TraceParent] = None,
-        trace_state: typing.Optional[core_models.TraceState] = None,
-        transaction_id: typing.Optional[functions_models.TransactionId] = None,
-        version: typing.Optional[functions_models.FunctionVersion] = None,
-        request_timeout: typing.Optional[core.Timeout] = None,
-        _sdk_internal: core.SdkInternal = {},
-    ) -> core.AsyncSseContextManager[functions_models.StreamingExecuteQueryResponse]:
-        """
-        Executes a Query and returns results as a Server-Sent Events (`text/event-stream`) stream.
-        By default, this executes the highest semantic version of the query, excluding pre-release
-        versions. To resolve the most recently published version instead, including pre-release
-        versions, set `latestVersionResolution` to `PUBLISH_TIME`.
-
-        This endpoint supports all Query functions. Each SSE event's `data` field is a JSON-encoded
-        `StreamingExecuteQueryResponse` – either a data batch (`type: data`) carrying one or more
-        result values, or an error (`type: error`) emitted before stream termination if execution
-        fails. Non-streaming functions emit a single data event containing the entire result;
-        streaming functions emit a data event per batch as results become available.
-
-        Per the Server-Sent Events specification, each event is terminated by a blank line:
-
-        ```
-        data: {"type":"data","value":[{"productId":"SKU-001","price":29.99}]}
-
-        data: {"type":"error","errorCode":"INVALID_ARGUMENT","errorName":"QueryRuntimeError","errorInstanceId":"3f8a9c7b-2e4d-4a1f-9b8c-7d6e5f4a3b2c","errorDescription":"Division by zero","parameters":{}}
-
-        ```
-
-
-        Required scopes: [api:functions-execute]
-
-        :param query_api_name:
-        :type query_api_name: QueryApiName
-        :param parameters:
-        :type parameters: Dict[ParameterId, Optional[DataValue]]
-        :param attribution:
-        :type attribution: Optional[Attribution]
-        :param branch: The Foundry branch to execute the query from. If not specified, the default branch is used. When provided without `version`, the latest version on this branch is used. When provided with `version`, the specified version must exist on the branch.
-        :type branch: Optional[FoundryBranch]
-        :param include_prerelease:
-        :type include_prerelease: Optional[IncludePrerelease]
-        :param latest_version_resolution:
-        :type latest_version_resolution: Optional[LatestVersionResolution]
-        :param ontology: Optional ontology identifier (RID or API name). When provided, executes an ontology-scoped function. When omitted, executes a global function.
-        :type ontology: Optional[OntologyIdentifier]
-        :param preview: Enables the use of preview functionality.
-        :type preview: Optional[PreviewMode]
-        :param trace_parent:
-        :type trace_parent: Optional[TraceParent]
-        :param trace_state:
-        :type trace_state: Optional[TraceState]
-        :param transaction_id: The ID of a transaction to read from. Transactions are an experimental feature and not all workflows may be supported.
-        :type transaction_id: Optional[TransactionId]
-        :param version: The version of the query to execute. When used with `branch`, the specified version must exist on the branch.
-        :type version: Optional[FunctionVersion]
-        :param request_timeout: timeout setting for this request in seconds.
-        :type request_timeout: Optional[int]
-        :return: Returns the result object.
-        :rtype: core.AsyncSseContextManager[functions_models.StreamingExecuteQueryResponse]
-
-        :raises StreamingExecuteEventsQueryPermissionDenied: Could not streamingExecuteEvents the Query.
-        """
-
-        return self._api_client.call_api(
-            core.RequestInfo(
-                method="POST",
-                resource_path="/v2/functions/queries/{queryApiName}/streamingExecuteEvents",
-                query_params={
-                    "preview": preview,
-                    "transactionId": transaction_id,
-                },
-                path_params={
-                    "queryApiName": query_api_name,
-                },
-                header_params={
-                    "attribution": attribution,
-                    "traceParent": trace_parent,
-                    "traceState": trace_state,
-                    "Content-Type": "application/json",
-                    "Accept": "text/event-stream",
-                },
-                body=functions_models.StreamingExecuteEventsQueryRequest(
-                    ontology=ontology,
-                    parameters=parameters,
-                    version=version,
-                    branch=branch,
-                    latest_version_resolution=latest_version_resolution,
-                    include_prerelease=include_prerelease,
-                ),
-                response_type=functions_models.StreamingExecuteQueryResponse,
-                request_timeout=request_timeout,
-                throwable_errors={
-                    "StreamingExecuteEventsQueryPermissionDenied": functions_errors.StreamingExecuteEventsQueryPermissionDenied,
-                },
-                response_mode=_sdk_internal.get("response_mode", "SSE"),
-            ),
-        )
-
 
 class _AsyncQueryClientRaw:
     def __init__(self, client: AsyncQueryClient) -> None:
@@ -1606,7 +1370,6 @@ class _AsyncQueryClientRaw:
         def get_by_rid(_: functions_models.Query): ...
         def get_by_rid_batch(_: functions_models.GetByRidQueriesBatchResponse): ...
         def streaming_execute(_: functions_models.StreamingExecuteQueryResponse): ...
-        def streaming_execute_events(_: functions_models.StreamingExecuteQueryResponse): ...
 
         self.execute = core.async_with_raw_response(execute, client.execute)
         self.execute_async = core.async_with_raw_response(execute_async, client.execute_async)
@@ -1621,9 +1384,6 @@ class _AsyncQueryClientRaw:
         self.streaming_execute = core.async_with_raw_response(
             streaming_execute, client.streaming_execute
         )
-        self.streaming_execute_events = core.async_with_raw_response(
-            streaming_execute_events, client.streaming_execute_events
-        )
 
 
 class _AsyncQueryClientStreaming:
@@ -1635,7 +1395,6 @@ class _AsyncQueryClientStreaming:
         def get_by_rid(_: functions_models.Query): ...
         def get_by_rid_batch(_: functions_models.GetByRidQueriesBatchResponse): ...
         def streaming_execute(_: functions_models.StreamingExecuteQueryResponse): ...
-        def streaming_execute_events(_: functions_models.StreamingExecuteQueryResponse): ...
 
         self.execute = core.async_with_streaming_response(execute, client.execute)
         self.execute_async = core.async_with_streaming_response(execute_async, client.execute_async)
@@ -1649,7 +1408,4 @@ class _AsyncQueryClientStreaming:
         )
         self.streaming_execute = core.async_with_sse_response(
             streaming_execute, client.streaming_execute
-        )
-        self.streaming_execute_events = core.async_with_sse_response(
-            streaming_execute_events, client.streaming_execute_events
         )
