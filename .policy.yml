@@ -1,0 +1,35 @@
+policy:
+  approval_extends:
+    remote: palantir/.github
+    path: policy.yml
+    ref: develop
+
+  disapproval:
+    requires:
+      organizations: ["palantir"]
+
+slots:
+  alternative-rules:
+    - excavator sdk upgrade only touched generated files
+
+approval_rules:
+  - name: excavator sdk upgrade only touched generated files
+    requires:
+      count: 0
+    if:
+      has_author_in:
+        users: ["svc-excavator-bot"]
+      from_branch:
+        pattern: "^excavator/foundry-platform-python-sdk-upgrade$"
+      only_changed_files:
+        paths:
+          - "^foundry_sdk/.+\\.py$"
+          - "^tests/.+\\.py$"
+          - "^docs/.+\\.md$"
+          - "^docs-snippets-npm/package\\.json$"
+          - "^docs-snippets-npm/src/.+\\.ts$"
+          - "^README\\.md$"
+          - "^pyproject\\.toml$"
+      has_valid_signatures_by_keys:
+        key_ids:
+          - "C9AF124A484882E0" # excavator
