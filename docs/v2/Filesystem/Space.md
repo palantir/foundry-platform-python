@@ -23,6 +23,7 @@ Name | Type | Description  | Notes |
 **description** | Optional[str] | The description of the Space. | [optional] |
 **file_system_id** | Optional[FileSystemId] | The ID of the Filesystem for this Space, which is where the contents of the Space are stored. If not provided, the default Filesystem for this Enrollment will be used. | [optional] |
 **preview** | Optional[PreviewMode] | Enables the use of preview functionality. | [optional] |
+**resource_queue_rid** | Optional[ResourceQueueRid] | The RID of the default Resource Queue for new Projects in this Space. If omitted when creating a Space, Project creation can fail on enrollments with resource queues enabled. If omitted when replacing a Space, the existing queue is preserved. | [optional] |
 **usage_account_rid** | Optional[UsageAccountRid] | The RID of the Usage Account for this Space. Resource usage for projects in this space will accrue to this Usage Account by default. If not provided, the default Usage Account for this Enrollment will be used. | [optional] |
 
 ### Return type
@@ -53,6 +54,10 @@ description = "This space is for xyz"
 file_system_id = "hdfs"
 # Optional[PreviewMode] | Enables the use of preview functionality.
 preview = None
+# Optional[ResourceQueueRid] | The RID of the default Resource Queue for new Projects in this Space. If omitted when creating a Space, Project creation can fail on enrollments with resource queues enabled. If omitted when replacing a Space, the existing queue is preserved.
+resource_queue_rid = (
+    "ri.resource-policy-manager.global.resource-queue.a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+)
 # Optional[UsageAccountRid] | The RID of the Usage Account for this Space. Resource usage for projects in this space will accrue to this Usage Account by default. If not provided, the default Usage Account for this Enrollment will be used.
 usage_account_rid = (
     "ri.resource-policy-manager.global.usage-account.0c91194d-b5e3-4c4f-b96f-7a7f3f50e95c"
@@ -69,6 +74,7 @@ try:
         description=description,
         file_system_id=file_system_id,
         preview=preview,
+        resource_queue_rid=resource_queue_rid,
         usage_account_rid=usage_account_rid,
     )
     print("The create response:\n")
@@ -263,6 +269,7 @@ Name | Type | Description  | Notes |
 **default_role_set_id** | Optional[RoleSetId] | The ID of the default Role Set for this Space, which defines the set of roles that Projects in this Space must use. If not provided, the default Role Set for Projects will be used.  | [optional] |
 **description** | Optional[str] | The description of the Space. | [optional] |
 **preview** | Optional[PreviewMode] | Enables the use of preview functionality. | [optional] |
+**resource_queue_rid** | Optional[ResourceQueueRid] | The RID of the default Resource Queue for new Projects in this Space. If omitted when creating a Space, Project creation can fail on enrollments with resource queues enabled. If omitted when replacing a Space, the existing queue is preserved. | [optional] |
 **usage_account_rid** | Optional[UsageAccountRid] | The RID of the Usage Account for this Space. Resource usage for projects in this space will accrue to this Usage Account by default. If not provided, the default Usage Account for this Enrollment will be used. | [optional] |
 
 ### Return type
@@ -287,6 +294,10 @@ default_role_set_id = "3181190f-f6b8-4649-90ec-64fa2d847204"
 description = "This space is for xyz"
 # Optional[PreviewMode] | Enables the use of preview functionality.
 preview = None
+# Optional[ResourceQueueRid] | The RID of the default Resource Queue for new Projects in this Space. If omitted when creating a Space, Project creation can fail on enrollments with resource queues enabled. If omitted when replacing a Space, the existing queue is preserved.
+resource_queue_rid = (
+    "ri.resource-policy-manager.global.resource-queue.a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+)
 # Optional[UsageAccountRid] | The RID of the Usage Account for this Space. Resource usage for projects in this space will accrue to this Usage Account by default. If not provided, the default Usage Account for this Enrollment will be used.
 usage_account_rid = (
     "ri.resource-policy-manager.global.usage-account.0c91194d-b5e3-4c4f-b96f-7a7f3f50e95c"
@@ -300,6 +311,7 @@ try:
         default_role_set_id=default_role_set_id,
         description=description,
         preview=preview,
+        resource_queue_rid=resource_queue_rid,
         usage_account_rid=usage_account_rid,
     )
     print("The replace response:\n")
