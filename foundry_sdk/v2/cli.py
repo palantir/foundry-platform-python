@@ -5066,6 +5066,12 @@ def filesystem_space():
     "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
 )
 @click.option(
+    "--resource_queue_rid",
+    type=str,
+    required=False,
+    help="""The RID of the default Resource Queue for new Projects in this Space. If omitted when creating a Space, Project creation can fail on enrollments with resource queues enabled. If omitted when replacing a Space, the existing queue is preserved.""",
+)
+@click.option(
     "--usage_account_rid",
     type=str,
     required=False,
@@ -5082,6 +5088,7 @@ def filesystem_space_op_create(
     description: typing.Optional[str],
     file_system_id: typing.Optional[str],
     preview: typing.Optional[bool],
+    resource_queue_rid: typing.Optional[str],
     usage_account_rid: typing.Optional[str],
 ):
     """
@@ -5096,6 +5103,7 @@ def filesystem_space_op_create(
         description=description,
         file_system_id=file_system_id,
         preview=preview,
+        resource_queue_rid=resource_queue_rid,
         usage_account_rid=usage_account_rid,
     )
     click.echo(repr(result))
@@ -5189,6 +5197,12 @@ def filesystem_space_op_list(
     "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
 )
 @click.option(
+    "--resource_queue_rid",
+    type=str,
+    required=False,
+    help="""The RID of the default Resource Queue for new Projects in this Space. If omitted when creating a Space, Project creation can fail on enrollments with resource queues enabled. If omitted when replacing a Space, the existing queue is preserved.""",
+)
+@click.option(
     "--usage_account_rid",
     type=str,
     required=False,
@@ -5202,6 +5216,7 @@ def filesystem_space_op_replace(
     default_role_set_id: typing.Optional[str],
     description: typing.Optional[str],
     preview: typing.Optional[bool],
+    resource_queue_rid: typing.Optional[str],
     usage_account_rid: typing.Optional[str],
 ):
     """
@@ -5213,6 +5228,7 @@ def filesystem_space_op_replace(
         default_role_set_id=default_role_set_id,
         description=description,
         preview=preview,
+        resource_queue_rid=resource_queue_rid,
         usage_account_rid=usage_account_rid,
     )
     click.echo(repr(result))
