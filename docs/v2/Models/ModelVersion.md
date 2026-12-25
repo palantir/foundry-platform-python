@@ -16,7 +16,7 @@ Name | Type | Description  | Notes |
 **model_rid** | ModelRid |  |  |
 **backing_repositories** | List[RID] |  |  |
 **conda_requirements** | List[str] |  |  |
-**model_api** | ModelApi |  |  |
+**model_api** | CreateModelApi |  |  |
 **model_files** | ModelFiles |  |  |
 **preview** | Optional[PreviewMode] | Enables the use of preview functionality. | [optional] |
 
@@ -38,8 +38,17 @@ model_rid = None
 backing_repositories = ["ri.stemma.main.repository.a1b2c3d4-e5f6-7890-abcd-ef1234567890"]
 # List[str]
 conda_requirements = ["numpy==1.24.0", "pandas==2.0.0"]
-# ModelApi
+# CreateModelApi
 model_api = {
+    "outputs": [
+        {
+            "name": "output_df",
+            "required": True,
+            "type": "tabular",
+            "columns": [{"name": "prediction", "required": True, "dataType": {"type": "double"}}],
+            "format": "SPARK",
+        }
+    ],
     "inputs": [
         {
             "name": "input_df",
@@ -50,15 +59,6 @@ model_api = {
                 {"name": "feature_2", "required": True, "dataType": {"type": "integer"}},
             ],
             "format": "PANDAS",
-        }
-    ],
-    "outputs": [
-        {
-            "name": "output_df",
-            "required": True,
-            "type": "tabular",
-            "columns": [{"name": "prediction", "required": True, "dataType": {"type": "double"}}],
-            "format": "SPARK",
         }
     ],
 }

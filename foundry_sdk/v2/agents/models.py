@@ -40,6 +40,7 @@ class AgentDefinitionVersion(core.ModelBase):
     """AgentDefinitionVersion"""
 
     version: AgentVersion
+    agent_rid: AgentRid = pydantic.Field(alias=str("agentRid"))  # type: ignore[literal-required]
     created_time: core_models.CreatedTime = pydantic.Field(alias=str("createdTime"))  # type: ignore[literal-required]
     created_by: core_models.CreatedBy = pydantic.Field(alias=str("createdBy"))  # type: ignore[literal-required]
     argument_definitions: typing.List[ArgumentDefinition] = pydantic.Field(alias=str("argumentDefinitions"))  # type: ignore[literal-required]
@@ -67,6 +68,9 @@ class AgentSession(core.ModelBase):
 
     agent_version: AgentVersion = pydantic.Field(alias=str("agentVersion"))  # type: ignore[literal-required]
     """The Agent version the session was created for."""
+
+    metadata: SessionMetadata
+    """Additional metadata for the Agent session."""
 
 
 class AgentState(core.ModelBase):
@@ -149,6 +153,12 @@ class CreateAgentSessionRequest(core.ModelBase):
     Values for the creation arguments.
 
     A missing key is treated as as `undefined`. A present key with an empty value is treated as `null`.
+    """
+
+    scenario_rid: typing.Optional[ScenarioRid] = pydantic.Field(alias=str("scenarioRid"), default=None)  # type: ignore[literal-required]
+    """
+    The resource identifier of an ontology scenario to execute the Agent session in.
+    If omitted, no explicit scenario is used.
     """
 
     agent_version: AgentVersion = pydantic.Field(alias=str("agentVersion"))  # type: ignore[literal-required]
@@ -253,6 +263,18 @@ EventType: typing_extensions.TypeAlias = str
 """Discriminator value which identifies the event kind."""
 
 
+class FullSessionMetadata(core.ModelBase):
+    """The full, unredacted metadata for an Agent session."""
+
+    scenario_rid: typing.Optional[ScenarioRid] = pydantic.Field(alias=str("scenarioRid"), default=None)  # type: ignore[literal-required]
+    """
+    The resource identifier of the ontology scenario the Agent session executes in.
+    Empty if no explicit scenario is used.
+    """
+
+    type: typing.Literal["full"] = "full"
+
+
 GetStateResponse: typing_extensions.TypeAlias = typing_extensions.Annotated[
     typing.Union["SessionStateBehind", "SessionStateAvailable", "SessionNotReady"],
     pydantic.Field(discriminator="type"),
@@ -327,10 +349,23 @@ class RecordType(core.ModelBase):
     type: typing.Literal["record"] = "record"
 
 
+class RedactedSessionMetadata(core.ModelBase):
+    """
+    A redacted view of the metadata for an Agent session. Returned when the caller does not have permission to view
+    the full metadata for the session.
+    """
+
+    type: typing.Literal["redacted"] = "redacted"
+
+
 class RequiredArgument(core.ModelBase):
     """The caller must provide this argument when starting an agent session."""
 
     type: typing.Literal["required"] = "required"
+
+
+ScenarioRid: typing_extensions.TypeAlias = core.RID
+"""The unique resource identifier of an ontology scenario."""
 
 
 class SendEventAccepted(core.ModelBase):
@@ -376,6 +411,13 @@ class SendEventSessionNotReady(core.ModelBase):
 
 SessionId: typing_extensions.TypeAlias = str
 """Identifies an Agent session."""
+
+
+SessionMetadata: typing_extensions.TypeAlias = typing_extensions.Annotated[
+    typing.Union["RedactedSessionMetadata", "FullSessionMetadata"],
+    pydantic.Field(discriminator="type"),
+]
+"""Additional metadata for an Agent session."""
 
 
 class SessionNotReady(core.ModelBase):
@@ -506,6 +548,7 @@ __all__ = [
     "EventDefinition",
     "EventId",
     "EventType",
+    "FullSessionMetadata",
     "GetStateResponse",
     "JsonValue",
     "ListType",
@@ -514,13 +557,16 @@ __all__ = [
     "ObjectSetType",
     "OptionalArgument",
     "RecordType",
+    "RedactedSessionMetadata",
     "RequiredArgument",
+    "ScenarioRid",
     "SendEventAccepted",
     "SendEventRequest",
     "SendEventResponse",
     "SendEventResult",
     "SendEventSessionNotReady",
     "SessionId",
+    "SessionMetadata",
     "SessionNotReady",
     "SessionStateAvailable",
     "SessionStateBehind",

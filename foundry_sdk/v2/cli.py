@@ -746,7 +746,7 @@ def admin_marking_category_op_list(
     page_token: typing.Optional[str],
 ):
     """
-    Maximum page size 100.
+    Default page size 100. Maximum page size 1000.
     """
     result = client.admin.MarkingCategory.list(
         include_deleted=include_deleted,
@@ -922,6 +922,14 @@ def admin_marking_op_get_batch(
 
 @admin_marking.command("list")
 @click.option(
+    "--category_ids",
+    type=str,
+    required=False,
+    help="""Only return Markings in one of these Marking Categories. Returns Markings in all Marking Categories
+when empty. Marking Category IDs that do not exist or that the token cannot view match no Markings.
+""",
+)
+@click.option(
     "--include_deleted",
     type=bool,
     required=False,
@@ -946,22 +954,34 @@ when omitted.
 To fetch the next page, clients should take the value from the `nextPageToken` field of the previous response
 and use it to populate the `pageToken` field of the next request.""",
 )
+@click.option(
+    "--roles",
+    type=str,
+    required=False,
+    help="""Only return Markings on which the token holds all of these roles. Returns Markings regardless of
+role when empty.
+""",
+)
 @click.pass_obj
 def admin_marking_op_list(
     client: FoundryClient,
+    category_ids: typing.Optional[str],
     include_deleted: typing.Optional[bool],
     marking_type: typing.Optional[typing.Literal["MANDATORY", "CBAC"]],
     page_size: typing.Optional[int],
     page_token: typing.Optional[str],
+    roles: typing.Optional[str],
 ):
     """
-    Maximum page size 100.
+    Default page size 100. Maximum page size 1000.
     """
     result = client.admin.Marking.list(
+        category_ids=None if category_ids is None else json.loads(category_ids),
         include_deleted=include_deleted,
         marking_type=marking_type,
         page_size=page_size,
         page_token=page_token,
+        roles=None if roles is None else json.loads(roles),
     )
     click.echo(repr(result))
 
@@ -2049,6 +2069,14 @@ A missing key is treated as as `undefined`. A present key with an empty value is
 @click.option(
     "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
 )
+@click.option(
+    "--scenario_rid",
+    type=str,
+    required=False,
+    help="""The resource identifier of an ontology scenario to execute the Agent session in.
+If omitted, no explicit scenario is used.
+""",
+)
 @click.pass_obj
 def agents_agent_session_op_create(
     client: FoundryClient,
@@ -2056,6 +2084,7 @@ def agents_agent_session_op_create(
     agent_version: str,
     arguments: str,
     preview: typing.Optional[bool],
+    scenario_rid: typing.Optional[str],
 ):
     """
     Create a session for the specified Agent version. Creating a session runs Agent logic and may modify
@@ -2067,6 +2096,7 @@ def agents_agent_session_op_create(
         agent_version=agent_version,
         arguments=json.loads(arguments),
         preview=preview,
+        scenario_rid=scenario_rid,
     )
     click.echo(repr(result))
 
@@ -5066,6 +5096,12 @@ def filesystem_space():
     "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
 )
 @click.option(
+    "--resource_queue_rid",
+    type=str,
+    required=False,
+    help="""The RID of the default Resource Queue for new Projects in this Space. If omitted when creating a Space, Project creation can fail on enrollments with resource queues enabled. If omitted when replacing a Space, the existing queue is preserved.""",
+)
+@click.option(
     "--usage_account_rid",
     type=str,
     required=False,
@@ -5082,6 +5118,7 @@ def filesystem_space_op_create(
     description: typing.Optional[str],
     file_system_id: typing.Optional[str],
     preview: typing.Optional[bool],
+    resource_queue_rid: typing.Optional[str],
     usage_account_rid: typing.Optional[str],
 ):
     """
@@ -5096,6 +5133,7 @@ def filesystem_space_op_create(
         description=description,
         file_system_id=file_system_id,
         preview=preview,
+        resource_queue_rid=resource_queue_rid,
         usage_account_rid=usage_account_rid,
     )
     click.echo(repr(result))
@@ -5189,6 +5227,12 @@ def filesystem_space_op_list(
     "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
 )
 @click.option(
+    "--resource_queue_rid",
+    type=str,
+    required=False,
+    help="""The RID of the default Resource Queue for new Projects in this Space. If omitted when creating a Space, Project creation can fail on enrollments with resource queues enabled. If omitted when replacing a Space, the existing queue is preserved.""",
+)
+@click.option(
     "--usage_account_rid",
     type=str,
     required=False,
@@ -5202,6 +5246,7 @@ def filesystem_space_op_replace(
     default_role_set_id: typing.Optional[str],
     description: typing.Optional[str],
     preview: typing.Optional[bool],
+    resource_queue_rid: typing.Optional[str],
     usage_account_rid: typing.Optional[str],
 ):
     """
@@ -5213,6 +5258,7 @@ def filesystem_space_op_replace(
         default_role_set_id=default_role_set_id,
         description=description,
         preview=preview,
+        resource_queue_rid=resource_queue_rid,
         usage_account_rid=usage_account_rid,
     )
     click.echo(repr(result))
@@ -9155,12 +9201,21 @@ def notepad_document_op_create(
 @notepad_document.command("get")
 @click.argument("document_rid", type=str, required=True)
 @click.option(
+    "--include_load_token",
+    type=bool,
+    required=False,
+    help="""Whether to include a load token in the response. Only request a load token if you intend to edit the
+Document afterwards. Defaults to false.
+""",
+)
+@click.option(
     "--preview", type=bool, required=False, help="""Enables the use of preview functionality."""
 )
 @click.pass_obj
 def notepad_document_op_get(
     client: FoundryClient,
     document_rid: str,
+    include_load_token: typing.Optional[bool],
     preview: typing.Optional[bool],
 ):
     """
@@ -9177,6 +9232,7 @@ def notepad_document_op_get(
     """
     result = client.notepad.Document.get(
         document_rid=document_rid,
+        include_load_token=include_load_token,
         preview=preview,
     )
     click.echo(repr(result))
@@ -10268,6 +10324,129 @@ def ontologies_ontology_object_set_op_aggregate(
         branch=branch,
         execute_in_memory_only=execute_in_memory_only,
         include_compute_usage=include_compute_usage,
+        scenario_rid=scenario_rid,
+        sdk_package_rid=sdk_package_rid,
+        sdk_version=sdk_version,
+        trace_parent=trace_parent,
+        trace_state=trace_state,
+        transaction_id=transaction_id,
+    )
+    click.echo(repr(result))
+
+
+@ontologies_ontology_object_set.command("aggregate_nested")
+@click.argument("ontology", type=str, required=True)
+@click.option("--aggregation", type=str, required=True, help="""""")
+@click.option("--object_set", type=str, required=True, help="""""")
+@click.option(
+    "--accuracy",
+    type=click.Choice(["REQUIRE_ACCURATE", "ALLOW_APPROXIMATE"]),
+    required=False,
+    help="""""",
+)
+@click.option(
+    "--branch",
+    type=str,
+    required=False,
+    help="""The Foundry branch to aggregate the objects from. If not specified, the default branch is used.
+Branches are an experimental feature and not all workflows are supported.
+""",
+)
+@click.option("--include_compute_usage", type=bool, required=False, help="""""")
+@click.option(
+    "--preview",
+    type=bool,
+    required=False,
+    help="""A boolean flag that, when set to true, enables the use of beta features in preview mode.
+""",
+)
+@click.option(
+    "--scenario_rid",
+    type=str,
+    required=False,
+    help="""The resource identifier of an ontology scenario to aggregate the objects on.
+""",
+)
+@click.option(
+    "--sdk_package_rid",
+    type=str,
+    required=False,
+    help="""The package rid of the generated SDK.
+""",
+)
+@click.option(
+    "--sdk_version",
+    type=str,
+    required=False,
+    help="""The package version of the generated SDK.
+""",
+)
+@click.option(
+    "--trace_parent",
+    type=str,
+    required=False,
+    help="""The W3C trace parent header included in the request.
+""",
+)
+@click.option(
+    "--trace_state",
+    type=str,
+    required=False,
+    help="""The W3C trace state header included in the request.
+""",
+)
+@click.option(
+    "--transaction_id",
+    type=str,
+    required=False,
+    help="""The ID of an Ontology transaction to read from.
+Transactions are an experimental feature and all workflows may not be supported.
+""",
+)
+@click.pass_obj
+def ontologies_ontology_object_set_op_aggregate_nested(
+    client: FoundryClient,
+    ontology: str,
+    aggregation: str,
+    object_set: str,
+    accuracy: typing.Optional[typing.Literal["REQUIRE_ACCURATE", "ALLOW_APPROXIMATE"]],
+    branch: typing.Optional[str],
+    include_compute_usage: typing.Optional[bool],
+    preview: typing.Optional[bool],
+    scenario_rid: typing.Optional[str],
+    sdk_package_rid: typing.Optional[str],
+    sdk_version: typing.Optional[str],
+    trace_parent: typing.Optional[str],
+    trace_state: typing.Optional[str],
+    transaction_id: typing.Optional[str],
+):
+    """
+    Aggregates the ontology objects present in the `ObjectSet` from the provided object set definition, using a
+    tree of named metrics and sub-aggregations.
+
+    Metrics at the root of the aggregation are computed over the entire object set. Each sub-aggregation divides
+    the objects of its parent bucket into buckets, and computes its own metrics and nested sub-aggregations for
+    each bucket. Sibling sub-aggregations are computed independently over the same parent bucket. Each
+    sub-aggregation can order its buckets by key or by one of its own metrics. The response mirrors the structure
+    of the request.
+
+    If a sub-aggregation's `bucketBy` sets `includeNullValues`, objects with a null key are returned in the
+    sub-aggregation's `nullValueBucket` rather than in `buckets`.
+
+    By default, the request fails if any sub-aggregation cannot be computed accurately. If `accuracy` is
+    `ALLOW_APPROXIMATE`, results may be approximate. Accuracy is reported per sub-aggregation:
+    each sub-aggregation result reports its own `accuracy` and `excludedItems`, so callers can tell which
+    sub-aggregations are approximate.
+
+    """
+    result = client.ontologies.OntologyObjectSet.aggregate_nested(
+        ontology=ontology,
+        aggregation=json.loads(aggregation),
+        object_set=json.loads(object_set),
+        accuracy=accuracy,
+        branch=branch,
+        include_compute_usage=include_compute_usage,
+        preview=preview,
         scenario_rid=scenario_rid,
         sdk_package_rid=sdk_package_rid,
         sdk_version=sdk_version,

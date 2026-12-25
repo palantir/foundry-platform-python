@@ -3,6 +3,7 @@
 Method | HTTP request | Release Stage |
 ------------- | ------------- | ----- |
 [**aggregate**](#aggregate) | **POST** /v2/ontologies/{ontology}/objectSets/aggregate | Stable |
+[**aggregate_nested**](#aggregate_nested) | **POST** /v2/ontologies/{ontology}/objectSets/aggregateNested | Private Beta |
 [**create_temporary**](#create_temporary) | **POST** /v2/ontologies/{ontology}/objectSets/createTemporary | Public Beta |
 [**get**](#get) | **GET** /v2/ontologies/{ontology}/objectSets/{objectSetRid} | Private Beta |
 [**load**](#load) | **POST** /v2/ontologies/{ontology}/objectSets/loadObjects | Stable |
@@ -121,6 +122,158 @@ See [README](../../../README.md#authorization)
 | Status Code | Type        | Description | Content Type |
 |-------------|-------------|-------------|------------------|
 **200** | AggregateObjectsResponseV2  | Success response. | application/json |
+
+[[Back to top]](#) [[Back to API list]](../../../README.md#apis-v2-link) [[Back to Model list]](../../../README.md#models-v2-link) [[Back to README]](../../../README.md)
+
+# **aggregate_nested**
+Aggregates the ontology objects present in the `ObjectSet` from the provided object set definition, using a
+tree of named metrics and sub-aggregations.
+
+Metrics at the root of the aggregation are computed over the entire object set. Each sub-aggregation divides
+the objects of its parent bucket into buckets, and computes its own metrics and nested sub-aggregations for
+each bucket. Sibling sub-aggregations are computed independently over the same parent bucket. Each
+sub-aggregation can order its buckets by key or by one of its own metrics. The response mirrors the structure
+of the request.
+
+If a sub-aggregation's `bucketBy` sets `includeNullValues`, objects with a null key are returned in the
+sub-aggregation's `nullValueBucket` rather than in `buckets`.
+
+By default, the request fails if any sub-aggregation cannot be computed accurately. If `accuracy` is
+`ALLOW_APPROXIMATE`, results may be approximate. Accuracy is reported per sub-aggregation:
+each sub-aggregation result reports its own `accuracy` and `excludedItems`, so callers can tell which
+sub-aggregations are approximate.
+
+
+### Parameters
+
+Name | Type | Description  | Notes |
+------------- | ------------- | ------------- | ------------- |
+**ontology** | OntologyIdentifier |  |  |
+**aggregation** | NestedAggregation |  |  |
+**object_set** | ObjectSet |  |  |
+**accuracy** | Optional[AggregationAccuracyRequest] |  | [optional] |
+**branch** | Optional[FoundryBranch] | The Foundry branch to aggregate the objects from. If not specified, the default branch is used. Branches are an experimental feature and not all workflows are supported.  | [optional] |
+**include_compute_usage** | Optional[IncludeComputeUsage] |  | [optional] |
+**preview** | Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.  | [optional] |
+**scenario_rid** | Optional[OntologyScenarioRid] | The resource identifier of an ontology scenario to aggregate the objects on.  | [optional] |
+**sdk_package_rid** | Optional[SdkPackageRid] | The package rid of the generated SDK.  | [optional] |
+**sdk_version** | Optional[SdkVersion] | The package version of the generated SDK.  | [optional] |
+**trace_parent** | Optional[TraceParent] | The W3C trace parent header included in the request.  | [optional] |
+**trace_state** | Optional[TraceState] | The W3C trace state header included in the request.  | [optional] |
+**transaction_id** | Optional[OntologyTransactionId] | The ID of an Ontology transaction to read from. Transactions are an experimental feature and all workflows may not be supported.  | [optional] |
+
+### Return type
+**AggregateObjectSetNestedResponse**
+
+### Example
+
+```python
+from foundry_sdk import FoundryClient
+import foundry_sdk
+from pprint import pprint
+
+client = FoundryClient(auth=foundry_sdk.UserTokenAuth(...), hostname="example.palantirfoundry.com")
+
+# OntologyIdentifier
+ontology = "palantir"
+# NestedAggregation
+aggregation = {
+    "metrics": {
+        "maxCost": {
+            "type": "max",
+            "propertyIdentifier": {"type": "property", "apiName": "unitCost"},
+        }
+    },
+    "subAggregations": {
+        "byManufacturer": {
+            "bucketBy": {
+                "type": "exact",
+                "propertyIdentifier": {"type": "property", "apiName": "aircraftManufacturer"},
+                "includeNullValues": True,
+            },
+            "metrics": {
+                "maxCost": {
+                    "type": "max",
+                    "propertyIdentifier": {"type": "property", "apiName": "unitCost"},
+                }
+            },
+            "subAggregations": {
+                "byType": {
+                    "bucketBy": {
+                        "type": "exact",
+                        "propertyIdentifier": {"type": "property", "apiName": "type"},
+                    },
+                    "orderBy": [{"type": "metric", "metric": "maxCost", "direction": "DESC"}],
+                    "metrics": {
+                        "maxCost": {
+                            "type": "max",
+                            "propertyIdentifier": {"type": "property", "apiName": "unitCost"},
+                        }
+                    },
+                }
+            },
+        }
+    },
+}
+# ObjectSet
+object_set = {"type": "base", "objectType": "Flight"}
+# Optional[AggregationAccuracyRequest]
+accuracy = None
+# Optional[FoundryBranch] | The Foundry branch to aggregate the objects from. If not specified, the default branch is used. Branches are an experimental feature and not all workflows are supported.
+branch = None
+# Optional[IncludeComputeUsage]
+include_compute_usage = None
+# Optional[PreviewMode] | A boolean flag that, when set to true, enables the use of beta features in preview mode.
+preview = None
+# Optional[OntologyScenarioRid] | The resource identifier of an ontology scenario to aggregate the objects on.
+scenario_rid = None
+# Optional[SdkPackageRid] | The package rid of the generated SDK.
+sdk_package_rid = None
+# Optional[SdkVersion] | The package version of the generated SDK.
+sdk_version = None
+# Optional[TraceParent] | The W3C trace parent header included in the request.
+trace_parent = None
+# Optional[TraceState] | The W3C trace state header included in the request.
+trace_state = None
+# Optional[OntologyTransactionId] | The ID of an Ontology transaction to read from. Transactions are an experimental feature and all workflows may not be supported.
+transaction_id = None
+
+
+try:
+    api_response = client.ontologies.OntologyObjectSet.aggregate_nested(
+        ontology,
+        aggregation=aggregation,
+        object_set=object_set,
+        accuracy=accuracy,
+        branch=branch,
+        include_compute_usage=include_compute_usage,
+        preview=preview,
+        scenario_rid=scenario_rid,
+        sdk_package_rid=sdk_package_rid,
+        sdk_version=sdk_version,
+        trace_parent=trace_parent,
+        trace_state=trace_state,
+        transaction_id=transaction_id,
+    )
+    print("The aggregate_nested response:\n")
+    pprint(api_response)
+except foundry_sdk.PalantirRPCException as e:
+    print("HTTP error when calling OntologyObjectSet.aggregate_nested: %s\n" % e)
+
+```
+
+
+
+### Authorization
+
+Required scopes: [api:ontologies-read]
+
+See [README](../../../README.md#authorization)
+
+### HTTP response details
+| Status Code | Type        | Description | Content Type |
+|-------------|-------------|-------------|------------------|
+**200** | AggregateObjectSetNestedResponse  | Success response. | application/json |
 
 [[Back to top]](#) [[Back to API list]](../../../README.md#apis-v2-link) [[Back to Model list]](../../../README.md#models-v2-link) [[Back to README]](../../../README.md)
 

@@ -723,6 +723,14 @@ class MarkingRoleAssignment(core.ModelBase):
     role: MarkingRole
 
 
+MarkingRoleFilter: typing_extensions.TypeAlias = typing.Literal["DECLASSIFY", "USE"]
+"""
+A role to filter Markings by.
+  * DECLASSIFY: The token can remove the Marking from resources in the platform and stop the propagation of the Marking during a transform.
+  * USE: The token can apply the Marking to resources in the platform.
+"""
+
+
 class MarkingRoleUpdate(core.ModelBase):
     """MarkingRoleUpdate"""
 
@@ -1171,6 +1179,7 @@ __all__ = [
     "MarkingProminence",
     "MarkingRole",
     "MarkingRoleAssignment",
+    "MarkingRoleFilter",
     "MarkingRoleUpdate",
     "MarkingType",
     "OidcAuthenticationProtocol",

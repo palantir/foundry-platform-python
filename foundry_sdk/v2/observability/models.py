@@ -101,6 +101,9 @@ class Execution(core.ModelBase):
     or automation that initiated it).
     """
 
+    user_id: typing.Optional[core_models.UserId] = pydantic.Field(alias=str("userId"), default=None)  # type: ignore[literal-required]
+    """The ID of the user whose action produced this execution."""
+
     branch: typing.Optional[ExecutionBranch] = None
     """The branch the execution ran on. Empty if the execution has no recorded branch."""
 

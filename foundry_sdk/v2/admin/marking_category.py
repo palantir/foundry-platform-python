@@ -183,7 +183,7 @@ class MarkingCategoryClient:
         _sdk_internal: core.SdkInternal = {},
     ) -> core.ResourceIterator[admin_models.MarkingCategory]:
         """
-        Maximum page size 100.
+        Default page size 100. Maximum page size 1000.
 
         Required scopes: [api:admin-read]
 
@@ -478,7 +478,7 @@ class AsyncMarkingCategoryClient:
         _sdk_internal: core.SdkInternal = {},
     ) -> core.AsyncResourceIterator[admin_models.MarkingCategory]:
         """
-        Maximum page size 100.
+        Default page size 100. Maximum page size 1000.
 
         Required scopes: [api:admin-read]
 

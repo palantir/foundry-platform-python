@@ -362,6 +362,22 @@ class Affix(core.ModelBase):
     postfix: typing.Optional[PropertyTypeReferenceOrStringConstant] = None
 
 
+class AggregateObjectSetNestedRequest(core.ModelBase):
+    """AggregateObjectSetNestedRequest"""
+
+    object_set: ObjectSet = pydantic.Field(alias=str("objectSet"))  # type: ignore[literal-required]
+    aggregation: NestedAggregation
+    accuracy: typing.Optional[AggregationAccuracyRequest] = None
+    include_compute_usage: typing.Optional[core_models.IncludeComputeUsage] = pydantic.Field(alias=str("includeComputeUsage"), default=None)  # type: ignore[literal-required]
+
+
+class AggregateObjectSetNestedResponse(core.ModelBase):
+    """AggregateObjectSetNestedResponse"""
+
+    data: NestedAggregationResult
+    compute_usage: typing.Optional[core_models.ComputeSeconds] = pydantic.Field(alias=str("computeUsage"), default=None)  # type: ignore[literal-required]
+
+
 class AggregateObjectSetRequestV2(core.ModelBase):
     """AggregateObjectSetRequestV2"""
 
@@ -415,10 +431,37 @@ AggregationAccuracyRequest: typing_extensions.TypeAlias = typing.Literal[
 Specifies the accuracy requirement for aggregation results.
 
 - `REQUIRE_ACCURATE`: Only return results if they are guaranteed to be accurate. If accuracy cannot be
-  guaranteed (e.g., due to a low `maxGroupCount` relative to distinct values), the request will fail
-  with an `AggregationAccuracyNotSupported` error.
-- `ALLOW_APPROXIMATE`: Allow approximate results when exact computation is not feasible. This is the
-  default behavior if not specified.
+  guaranteed (e.g., due to a low `maxGroupCount` or `maxBucketCount` relative to distinct values), the
+  request will fail with an `AggregationAccuracyNotSupported` error. This is the default behavior if not
+  specified.
+- `ALLOW_APPROXIMATE`: Allow approximate results when exact computation is not feasible.
+"""
+
+
+class AggregationBucket(core.ModelBase):
+    """A bucket of objects that share the same key."""
+
+    key: AggregationBucketKey
+    metrics: typing.Dict[AggregationMetricName, AggregationMetricValue]
+    """
+    The metric values computed for this bucket, keyed by the requested metric name. A metric is omitted if
+    it has no value.
+    """
+
+    sub_aggregations: typing.Dict[SubAggregationName, SubAggregationResult] = pydantic.Field(alias=str("subAggregations"))  # type: ignore[literal-required]
+    """The sub-aggregation results computed within this bucket, keyed by the requested name."""
+
+
+AggregationBucketKey: typing_extensions.TypeAlias = typing.Any
+"""
+The key of a bucket, encoded as follows:
+
+| Bucketing    | JSON encoding                                                                 | Example                                   |
+|--------------|-------------------------------------------------------------------------------|-------------------------------------------|
+| `exact`      | The property value, or the `defaultValue` for the default bucket              | `"Acme"`                                  |
+| `ranges`     | An object with the range's `startValue` and `endValue`, omitted if unbounded  | `{"startValue": 0, "endValue": 100}`      |
+| `fixedWidth` | A number, the start of the bucket                                             | `100.0`                                   |
+| `duration`   | An ISO 8601 date or timestamp string, the start of the bucket in UTC          | `"2021-05-01"`                            |
 """
 
 
@@ -474,6 +517,24 @@ class AggregationExactGroupingV2(core.ModelBase):
     type: typing.Literal["exact"] = "exact"
 
 
+AggregationFilter: typing_extensions.TypeAlias = typing_extensions.Annotated[
+    typing.Union[
+        "NotAggregationFilter",
+        "OrAggregationFilter",
+        "InAggregationFilter",
+        "AndAggregationFilter",
+        "IsNullAggregationFilter",
+        "LtAggregationFilter",
+        "GteAggregationFilter",
+        "LteAggregationFilter",
+        "EqualsAggregationFilter",
+        "GtAggregationFilter",
+    ],
+    pydantic.Field(discriminator="type"),
+]
+"""Specifies which objects to include in a sub-aggregation or metric."""
+
+
 class AggregationFixedWidthGroupingV2(core.ModelBase):
     """
     Divides objects into groups with the specified width.
@@ -506,8 +567,39 @@ AggregationGroupValueV2: typing_extensions.TypeAlias = typing.Any
 """AggregationGroupValueV2"""
 
 
+class AggregationKeyOrdering(core.ModelBase):
+    """Orders buckets by their key."""
+
+    direction: OrderByDirection
+    type: typing.Literal["key"] = "key"
+
+
+AggregationMetric: typing_extensions.TypeAlias = typing_extensions.Annotated[
+    typing.Union[
+        "ApproximateDistinctMetric",
+        "AvgMetric",
+        "MinMetric",
+        "MaxMetric",
+        "ApproximatePercentileMetric",
+        "CountMetric",
+        "SumMetric",
+        "ExactDistinctMetric",
+    ],
+    pydantic.Field(discriminator="type"),
+]
+"""Specifies a metric to compute over the objects in a bucket."""
+
+
 AggregationMetricName: typing_extensions.TypeAlias = str
 """A user-specified alias for an aggregation metric name."""
+
+
+class AggregationMetricOrdering(core.ModelBase):
+    """Orders buckets by the value of a metric defined on the same sub-aggregation."""
+
+    metric: AggregationMetricName
+    direction: OrderByDirection
+    type: typing.Literal["metric"] = "metric"
 
 
 class AggregationMetricResultV2(core.ModelBase):
@@ -519,6 +611,26 @@ class AggregationMetricResultV2(core.ModelBase):
     The value of the metric. This will be a double in the case of
     a numeric metric, or a date string in the case of a date metric.
     """
+
+
+AggregationMetricValue: typing_extensions.TypeAlias = typing.Any
+"""
+The value of a metric, encoded as follows:
+
+| Metric                                                     | JSON encoding                  | Example                  |
+|------------------------------------------------------------|--------------------------------|--------------------------|
+| `min`, `max`, `avg`, `sum` on a decimal property           | string                         | `"2.718281828"`          |
+| `min`, `max`, `avg`, `sum` on a date property              | ISO 8601 date string           | `"2021-05-01"`           |
+| `min`, `max`, `avg`, `sum` on a timestamp property         | ISO 8601 timestamp string      | `"2021-05-01T12:00:00Z"` |
+| All other metrics                                          | number                         | `445600000`              |
+"""
+
+
+AggregationOrdering: typing_extensions.TypeAlias = typing_extensions.Annotated[
+    typing.Union["AggregationMetricOrdering", "AggregationKeyOrdering"],
+    pydantic.Field(discriminator="type"),
+]
+"""Specifies how to order the buckets of a sub-aggregation."""
 
 
 class AggregationRangeV2(core.ModelBase):
@@ -588,6 +700,15 @@ class AndActionTypesQueryV2(core.ModelBase):
     """Returns action types where every query is satisfied. An empty list matches all action types."""
 
     value: typing.List[ActionTypeSearchJsonQueryV2]
+    type: typing.Literal["and"] = "and"
+
+
+class AndAggregationFilter(core.ModelBase):
+    """Includes objects that match every filter."""
+
+    value: typing_extensions.Annotated[
+        typing.List[AggregationFilter], annotated_types.Len(min_length=1)
+    ]
     type: typing.Literal["and"] = "and"
 
 
@@ -697,6 +818,14 @@ class ApproximateDistinctAggregationV2(core.ModelBase):
     type: typing.Literal["approximateDistinct"] = "approximateDistinct"
 
 
+class ApproximateDistinctMetric(core.ModelBase):
+    """Computes an approximate number of distinct values for the provided property."""
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    where: typing.Optional[AggregationFilter] = None
+    type: typing.Literal["approximateDistinct"] = "approximateDistinct"
+
+
 class ApproximatePercentileAggregationV2(core.ModelBase):
     """
     Computes the approximate percentile value for the provided field. Requires Object Storage V2.
@@ -708,6 +837,15 @@ class ApproximatePercentileAggregationV2(core.ModelBase):
     name: typing.Optional[AggregationMetricName] = None
     approximate_percentile: float = pydantic.Field(alias=str("approximatePercentile"))  # type: ignore[literal-required]
     direction: typing.Optional[OrderByDirection] = None
+    type: typing.Literal["approximatePercentile"] = "approximatePercentile"
+
+
+class ApproximatePercentileMetric(core.ModelBase):
+    """Computes the approximate percentile value for the provided property."""
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    approximate_percentile: float = pydantic.Field(alias=str("approximatePercentile"))  # type: ignore[literal-required]
+    where: typing.Optional[AggregationFilter] = None
     type: typing.Literal["approximatePercentile"] = "approximatePercentile"
 
 
@@ -794,6 +932,14 @@ class AvgAggregationV2(core.ModelBase):
     property_identifier: typing.Optional[PropertyIdentifier] = pydantic.Field(alias=str("propertyIdentifier"), default=None)  # type: ignore[literal-required]
     name: typing.Optional[AggregationMetricName] = None
     direction: typing.Optional[OrderByDirection] = None
+    type: typing.Literal["avg"] = "avg"
+
+
+class AvgMetric(core.ModelBase):
+    """Computes the average value for the provided property."""
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    where: typing.Optional[AggregationFilter] = None
     type: typing.Literal["avg"] = "avg"
 
 
@@ -1055,6 +1201,13 @@ class CountAggregationV2(core.ModelBase):
 
     name: typing.Optional[AggregationMetricName] = None
     direction: typing.Optional[OrderByDirection] = None
+    type: typing.Literal["count"] = "count"
+
+
+class CountMetric(core.ModelBase):
+    """Computes the total count of objects."""
+
+    where: typing.Optional[AggregationFilter] = None
     type: typing.Literal["count"] = "count"
 
 
@@ -1604,6 +1757,14 @@ class EnumConstraint(core.ModelBase):
     type: typing.Literal["enum"] = "enum"
 
 
+class EqualsAggregationFilter(core.ModelBase):
+    """Includes objects where the specified property is equal to the provided value."""
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    value: PropertyValue
+    type: typing.Literal["eq"] = "eq"
+
+
 class EqualsQueryV2(core.ModelBase):
     """
     Returns objects where the specified field is equal to a value. Allows you to specify a property to query on
@@ -1647,6 +1808,17 @@ class ExactDistinctAggregationV2(core.ModelBase):
     property_identifier: typing.Optional[PropertyIdentifier] = pydantic.Field(alias=str("propertyIdentifier"), default=None)  # type: ignore[literal-required]
     name: typing.Optional[AggregationMetricName] = None
     direction: typing.Optional[OrderByDirection] = None
+    type: typing.Literal["exactDistinct"] = "exactDistinct"
+
+
+class ExactDistinctMetric(core.ModelBase):
+    """
+    Computes an exact number of distinct values for the provided property. May be slower than an approximate
+    distinct metric.
+    """
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    where: typing.Optional[AggregationFilter] = None
     type: typing.Literal["exactDistinct"] = "exactDistinct"
 
 
@@ -2032,6 +2204,14 @@ class GroupMemberConstraint(core.ModelBase):
     type: typing.Literal["groupMember"] = "groupMember"
 
 
+class GtAggregationFilter(core.ModelBase):
+    """Includes objects where the specified property is greater than the provided value."""
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    value: PropertyValue
+    type: typing.Literal["gt"] = "gt"
+
+
 class GtQueryV2(core.ModelBase):
     """
     Returns objects where the specified field is greater than a value. Allows you to specify a property to query on
@@ -2042,6 +2222,14 @@ class GtQueryV2(core.ModelBase):
     property_identifier: typing.Optional[PropertyIdentifier] = pydantic.Field(alias=str("propertyIdentifier"), default=None)  # type: ignore[literal-required]
     value: PropertyValue
     type: typing.Literal["gt"] = "gt"
+
+
+class GteAggregationFilter(core.ModelBase):
+    """Includes objects where the specified property is greater than or equal to the provided value."""
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    value: PropertyValue
+    type: typing.Literal["gte"] = "gte"
 
 
 class GteQueryV2(core.ModelBase):
@@ -2091,6 +2279,16 @@ IdempotencyKey: typing_extensions.TypeAlias = core.UUID
 A client-generated random UUID that identifies one logical apply action request, so that the request can be
 retried without applying the action's Ontology edits more than once.
 """
+
+
+class InAggregationFilter(core.ModelBase):
+    """Includes objects where the specified property equals any of the provided values."""
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    value: typing_extensions.Annotated[
+        typing.List[PropertyValue], annotated_types.Len(min_length=1)
+    ]
+    type: typing.Literal["in"] = "in"
 
 
 class InQuery(core.ModelBase):
@@ -2442,6 +2640,14 @@ InvalidTimeSeriesReferenceReason: typing_extensions.TypeAlias = typing.Literal[
     "ACCESS_DENIED", "DATASOURCE_MISMATCH", "INVALID_SERIES_ID_FORMAT", "UNKNOWN"
 ]
 """The specific reason a time series reference edited by an Action failed validation."""
+
+
+class IsNullAggregationFilter(core.ModelBase):
+    """Includes objects where the specified property is null if `value` is true, or not null if `value` is false."""
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    value: bool
+    type: typing.Literal["isNull"] = "isNull"
 
 
 class IsNullQueryV2(core.ModelBase):
@@ -3093,6 +3299,14 @@ class LongValue(core.ModelBase):
     type: typing.Literal["longValue"] = "longValue"
 
 
+class LtAggregationFilter(core.ModelBase):
+    """Includes objects where the specified property is less than the provided value."""
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    value: PropertyValue
+    type: typing.Literal["lt"] = "lt"
+
+
 class LtQueryV2(core.ModelBase):
     """
     Returns objects where the specified field is less than a value. Allows you to specify a property to query on
@@ -3103,6 +3317,14 @@ class LtQueryV2(core.ModelBase):
     property_identifier: typing.Optional[PropertyIdentifier] = pydantic.Field(alias=str("propertyIdentifier"), default=None)  # type: ignore[literal-required]
     value: PropertyValue
     type: typing.Literal["lt"] = "lt"
+
+
+class LteAggregationFilter(core.ModelBase):
+    """Includes objects where the specified property is less than or equal to the provided value."""
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    value: PropertyValue
+    type: typing.Literal["lte"] = "lte"
 
 
 class LteQueryV2(core.ModelBase):
@@ -3162,6 +3384,14 @@ class MaxAggregationV2(core.ModelBase):
     type: typing.Literal["max"] = "max"
 
 
+class MaxMetric(core.ModelBase):
+    """Computes the maximum value for the provided property."""
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    where: typing.Optional[AggregationFilter] = None
+    type: typing.Literal["max"] = "max"
+
+
 class MediaMetadata(core.ModelBase):
     """MediaMetadata"""
 
@@ -3180,6 +3410,14 @@ class MinAggregationV2(core.ModelBase):
     property_identifier: typing.Optional[PropertyIdentifier] = pydantic.Field(alias=str("propertyIdentifier"), default=None)  # type: ignore[literal-required]
     name: typing.Optional[AggregationMetricName] = None
     direction: typing.Optional[OrderByDirection] = None
+    type: typing.Literal["min"] = "min"
+
+
+class MinMetric(core.ModelBase):
+    """Computes the minimum value for the provided property."""
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    where: typing.Optional[AggregationFilter] = None
     type: typing.Literal["min"] = "min"
 
 
@@ -3283,6 +3521,136 @@ class NegatePropertyExpression(core.ModelBase):
     type: typing.Literal["negate"] = "negate"
 
 
+class NestedAggregation(core.ModelBase):
+    """
+    The root of a nested aggregation. Metrics at the root are computed over the entire object set. Each entry in
+    `subAggregations` divides the entire object set into buckets independently of the other entries.
+    """
+
+    metrics: typing.Dict[AggregationMetricName, AggregationMetric]
+    """The metrics to compute over the entire object set, keyed by a caller-chosen name."""
+
+    sub_aggregations: typing.Dict[SubAggregationName, SubAggregation] = pydantic.Field(alias=str("subAggregations"))  # type: ignore[literal-required]
+    """The sub-aggregations to compute over the entire object set, keyed by a caller-chosen name."""
+
+
+NestedAggregationBucketBy: typing_extensions.TypeAlias = typing_extensions.Annotated[
+    typing.Union[
+        "NestedAggregationDurationBucketing",
+        "NestedAggregationFixedWidthBucketing",
+        "NestedAggregationRangesBucketing",
+        "NestedAggregationExactBucketing",
+    ],
+    pydantic.Field(discriminator="type"),
+]
+"""Specifies how to divide the objects in the parent bucket into buckets."""
+
+
+class NestedAggregationDurationBucketing(core.ModelBase):
+    """
+    Divides objects into buckets according to an interval. Note that this bucketing applies only on date and
+    timestamp types. When bucketing by `YEARS`, `QUARTERS`, `MONTHS`, or `WEEKS`, the `value` must be set to
+    `1`.
+
+    If `value` is `1`, buckets follow calendar intervals and may differ in length, for example months. If
+    `value` is greater than `1`, buckets have a fixed length, for example `2` `DAYS` is 48 hours.
+
+    Each bucket's key is the start of the bucket in UTC: an ISO 8601 date for date properties, or an ISO 8601
+    timestamp for timestamp properties. Buckets with no objects are included.
+    """
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    value: int
+    unit: TimeUnit
+    include_null_values: typing.Optional[bool] = pydantic.Field(alias=str("includeNullValues"), default=None)  # type: ignore[literal-required]
+    """
+    Includes a bucket that includes all objects where the specified property's value is null, returned in
+    the sub-aggregation result's `nullValueBucket`.
+    """
+
+    type: typing.Literal["duration"] = "duration"
+
+
+class NestedAggregationExactBucketing(core.ModelBase):
+    """Divides objects into buckets according to an exact value."""
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    max_bucket_count: typing.Optional[int] = pydantic.Field(alias=str("maxBucketCount"), default=None)  # type: ignore[literal-required]
+    """
+    The maximum number of buckets to return. If omitted, defaults to 10,000.
+
+    If the parent bucket has more distinct values than this limit, the results may be approximate, and the
+    request fails unless `accuracy` is `ALLOW_APPROXIMATE`. Objects in buckets beyond the limit are counted
+    in the sub-aggregation result's `excludedItems`, and the sub-aggregation result's `accuracy` indicates
+    whether the buckets are `ACCURATE` or `APPROXIMATE`.
+    """
+
+    default_value: typing.Optional[PropertyValue] = pydantic.Field(alias=str("defaultValue"), default=None)  # type: ignore[literal-required]
+    include_null_values: typing.Optional[bool] = pydantic.Field(alias=str("includeNullValues"), default=None)  # type: ignore[literal-required]
+    """
+    Includes a bucket that includes all objects where the specified property's value is null, returned in
+    the sub-aggregation result's `nullValueBucket`. Cannot be used with defaultValue.
+    """
+
+    type: typing.Literal["exact"] = "exact"
+
+
+class NestedAggregationFixedWidthBucketing(core.ModelBase):
+    """Divides objects into buckets with the specified width."""
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    fixed_width: float = pydantic.Field(alias=str("fixedWidth"))  # type: ignore[literal-required]
+    include_null_values: typing.Optional[bool] = pydantic.Field(alias=str("includeNullValues"), default=None)  # type: ignore[literal-required]
+    """
+    Includes a bucket that includes all objects where the specified property's value is null, returned in
+    the sub-aggregation result's `nullValueBucket`.
+    """
+
+    type: typing.Literal["fixedWidth"] = "fixedWidth"
+
+
+class NestedAggregationRange(core.ModelBase):
+    """
+    Specifies a range from an inclusive start value to an exclusive end value. If `startValue` is omitted, the
+    range has no lower bound. If `endValue` is omitted, the range has no upper bound.
+    """
+
+    start_value: typing.Optional[typing.Any] = pydantic.Field(alias=str("startValue"), default=None)  # type: ignore[literal-required]
+    """Inclusive start."""
+
+    end_value: typing.Optional[typing.Any] = pydantic.Field(alias=str("endValue"), default=None)  # type: ignore[literal-required]
+    """Exclusive end."""
+
+
+class NestedAggregationRangesBucketing(core.ModelBase):
+    """Divides objects into buckets according to specified ranges."""
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    ranges: typing_extensions.Annotated[
+        typing.List[NestedAggregationRange], annotated_types.Len(min_length=1)
+    ]
+    include_null_values: typing.Optional[bool] = pydantic.Field(alias=str("includeNullValues"), default=None)  # type: ignore[literal-required]
+    """
+    Includes a bucket that includes all objects where the specified property's value is null, returned in
+    the sub-aggregation result's `nullValueBucket`.
+    """
+
+    type: typing.Literal["ranges"] = "ranges"
+
+
+class NestedAggregationResult(core.ModelBase):
+    """The metrics and sub-aggregations computed over a set of objects."""
+
+    metrics: typing.Dict[AggregationMetricName, AggregationMetricValue]
+    """
+    The metric values, keyed by the requested metric name. A metric is omitted if it has no value, for
+    example the average of a property with no values.
+    """
+
+    sub_aggregations: typing.Dict[SubAggregationName, SubAggregationResult] = pydantic.Field(alias=str("subAggregations"))  # type: ignore[literal-required]
+    """The sub-aggregation results, keyed by the requested name."""
+
+
 NestedInterfacePropertyTypeImplementation: typing_extensions.TypeAlias = (
     typing_extensions.Annotated[
         typing.Union[
@@ -3314,6 +3682,13 @@ class NoLoadLevel(core.ModelBase):
     """
 
     type: typing.Literal["noLoadLevel"] = "noLoadLevel"
+
+
+class NotAggregationFilter(core.ModelBase):
+    """Includes objects that do not match the filter."""
+
+    value: AggregationFilter
+    type: typing.Literal["not"] = "not"
 
 
 class NotQueryV2(core.ModelBase):
@@ -4473,6 +4848,15 @@ class OrActionTypesQueryV2(core.ModelBase):
     """Returns action types where at least one query is satisfied. An empty list matches no action types."""
 
     value: typing.List[ActionTypeSearchJsonQueryV2]
+    type: typing.Literal["or"] = "or"
+
+
+class OrAggregationFilter(core.ModelBase):
+    """Includes objects that match at least one filter."""
+
+    value: typing_extensions.Annotated[
+        typing.List[AggregationFilter], annotated_types.Len(min_length=1)
+    ]
     type: typing.Literal["or"] = "or"
 
 
@@ -6209,6 +6593,47 @@ class StructTypeMainValue(core.ModelBase):
     """The fields which comprise the main value of the struct."""
 
 
+class SubAggregation(core.ModelBase):
+    """
+    Divides the objects in the parent bucket into buckets, and computes metrics and further sub-aggregations for
+    each bucket. Sibling sub-aggregations are computed independently over the same parent bucket.
+    """
+
+    bucket_by: NestedAggregationBucketBy = pydantic.Field(alias=str("bucketBy"))  # type: ignore[literal-required]
+    where: typing.Optional[AggregationFilter] = None
+    order_by: typing.List[AggregationOrdering] = pydantic.Field(alias=str("orderBy"))  # type: ignore[literal-required]
+    """
+    The order in which to return buckets. Metric orderings must reference a metric defined in this
+    sub-aggregation's `metrics`. If empty, buckets are returned in an unspecified order.
+    """
+
+    metrics: typing.Dict[AggregationMetricName, AggregationMetric]
+    """The metrics to compute for each bucket, keyed by a caller-chosen name."""
+
+    sub_aggregations: typing.Dict[SubAggregationName, SubAggregation] = pydantic.Field(alias=str("subAggregations"))  # type: ignore[literal-required]
+    """The sub-aggregations to compute within each bucket, keyed by a caller-chosen name."""
+
+
+SubAggregationName: typing_extensions.TypeAlias = str
+"""A caller-chosen name for a sub-aggregation in a nested aggregation."""
+
+
+class SubAggregationResult(core.ModelBase):
+    """The buckets produced by a `SubAggregation`."""
+
+    accuracy: AggregationAccuracy
+    excluded_items: int = pydantic.Field(alias=str("excludedItems"))  # type: ignore[literal-required]
+    """
+    The number of objects in the parent bucket that belong to buckets that were not returned because the
+    sub-aggregation exceeded its maximum number of buckets.
+    """
+
+    buckets: typing.List[AggregationBucket]
+    """The buckets of this sub-aggregation, in the order requested by the sub-aggregation's `orderBy`."""
+
+    null_value_bucket: typing.Optional[NestedAggregationResult] = pydantic.Field(alias=str("nullValueBucket"), default=None)  # type: ignore[literal-required]
+
+
 class SubmissionCriteriaEvaluation(core.ModelBase):
     """
     Contains the status of the **submission criteria**.
@@ -6275,6 +6700,14 @@ class SumAggregationV2(core.ModelBase):
     property_identifier: typing.Optional[PropertyIdentifier] = pydantic.Field(alias=str("propertyIdentifier"), default=None)  # type: ignore[literal-required]
     name: typing.Optional[AggregationMetricName] = None
     direction: typing.Optional[OrderByDirection] = None
+    type: typing.Literal["sum"] = "sum"
+
+
+class SumMetric(core.ModelBase):
+    """Computes the sum of values for the provided property."""
+
+    property_identifier: PropertyIdentifier = pydantic.Field(alias=str("propertyIdentifier"))  # type: ignore[literal-required]
+    where: typing.Optional[AggregationFilter] = None
     type: typing.Literal["sum"] = "sum"
 
 
@@ -6893,6 +7326,8 @@ __all__ = [
     "AffectedLinkTypeRidActionTypesQueryV2",
     "AffectedObjectTypeRidActionTypesQueryV2",
     "Affix",
+    "AggregateObjectSetNestedRequest",
+    "AggregateObjectSetNestedResponse",
     "AggregateObjectSetRequestV2",
     "AggregateObjectsRequestV2",
     "AggregateObjectsResponseItemV2",
@@ -6900,20 +7335,29 @@ __all__ = [
     "AggregateTimeSeries",
     "AggregationAccuracy",
     "AggregationAccuracyRequest",
+    "AggregationBucket",
+    "AggregationBucketKey",
     "AggregationDurationGroupingV2",
     "AggregationExactGroupingV2",
+    "AggregationFilter",
     "AggregationFixedWidthGroupingV2",
     "AggregationGroupByV2",
     "AggregationGroupKeyV2",
     "AggregationGroupValueV2",
+    "AggregationKeyOrdering",
+    "AggregationMetric",
     "AggregationMetricName",
+    "AggregationMetricOrdering",
     "AggregationMetricResultV2",
+    "AggregationMetricValue",
+    "AggregationOrdering",
     "AggregationRangeV2",
     "AggregationRangesGroupingV2",
     "AggregationV2",
     "AllOfRule",
     "AnalyzerSelection",
     "AndActionTypesQueryV2",
+    "AndAggregationFilter",
     "AndQueryV2",
     "AnyOfRule",
     "ApplyActionMode",
@@ -6926,7 +7370,9 @@ __all__ = [
     "ApplyScenarioLogicRule",
     "ApplyScenarioRule",
     "ApproximateDistinctAggregationV2",
+    "ApproximateDistinctMetric",
     "ApproximatePercentileAggregationV2",
+    "ApproximatePercentileMetric",
     "Arg",
     "ArrayConstraint",
     "ArrayEntryEvaluatedConstraint",
@@ -6938,6 +7384,7 @@ __all__ = [
     "AttachmentRid",
     "AttachmentV2",
     "AvgAggregationV2",
+    "AvgMetric",
     "BatchActionObjectEdit",
     "BatchActionObjectEdits",
     "BatchActionResults",
@@ -6967,6 +7414,7 @@ __all__ = [
     "ContainsAnyTermQuery",
     "ContainsQueryV2",
     "CountAggregationV2",
+    "CountMetric",
     "CountObjectsResponseV2",
     "CreateEdit",
     "CreateInterfaceLinkLogicRule",
@@ -7031,11 +7479,13 @@ __all__ = [
     "EncryptionResult",
     "EntrySetType",
     "EnumConstraint",
+    "EqualsAggregationFilter",
     "EqualsQueryV2",
     "Error",
     "ErrorComputingSecurity",
     "ErrorName",
     "ExactDistinctAggregationV2",
+    "ExactDistinctMetric",
     "ExamplePropertyTypeStatus",
     "ExecuteQueryRequest",
     "ExecuteQueryResponse",
@@ -7085,7 +7535,9 @@ __all__ = [
     "GetSelectedPropertyOperation",
     "GreatestPropertyExpression",
     "GroupMemberConstraint",
+    "GtAggregationFilter",
     "GtQueryV2",
+    "GteAggregationFilter",
     "GteQueryV2",
     "HasActionLogActionTypesQueryV2",
     "HasNotificationActionTypesQueryV2",
@@ -7093,6 +7545,7 @@ __all__ = [
     "HumanReadableFormat",
     "Icon",
     "IdempotencyKey",
+    "InAggregationFilter",
     "InQuery",
     "InputObjectTypeRidActionTypesQueryV2",
     "IntegerValue",
@@ -7126,6 +7579,7 @@ __all__ = [
     "IntervalQuery",
     "IntervalQueryRule",
     "InvalidTimeSeriesReferenceReason",
+    "IsNullAggregationFilter",
     "IsNullQueryV2",
     "KnownType",
     "LeastPropertyExpression",
@@ -7178,15 +7632,19 @@ __all__ = [
     "LogicRuleActionTypesQueryV2",
     "LogicRuleArgument",
     "LongValue",
+    "LtAggregationFilter",
     "LtQueryV2",
+    "LteAggregationFilter",
     "LteQueryV2",
     "MarkdownAllowedValues",
     "MarkingId",
     "MatchRule",
     "MaxAggregationV2",
+    "MaxMetric",
     "MediaMetadata",
     "MethodObjectSet",
     "MinAggregationV2",
+    "MinMetric",
     "ModifyEdit",
     "ModifyInterfaceLogicRule",
     "ModifyInterfaceObjectRule",
@@ -7199,9 +7657,18 @@ __all__ = [
     "NearestNeighborsQuery",
     "NearestNeighborsQueryText",
     "NegatePropertyExpression",
+    "NestedAggregation",
+    "NestedAggregationBucketBy",
+    "NestedAggregationDurationBucketing",
+    "NestedAggregationExactBucketing",
+    "NestedAggregationFixedWidthBucketing",
+    "NestedAggregationRange",
+    "NestedAggregationRangesBucketing",
+    "NestedAggregationResult",
     "NestedInterfacePropertyTypeImplementation",
     "NestedQueryAggregation",
     "NoLoadLevel",
+    "NotAggregationFilter",
     "NotQueryV2",
     "NowDatetimeValue",
     "NullabilityPropertyTypeDataConstraint",
@@ -7310,6 +7777,7 @@ __all__ = [
     "OntologyValueType",
     "OntologyVersion",
     "OrActionTypesQueryV2",
+    "OrAggregationFilter",
     "OrQueryV2",
     "OrderBy",
     "OrderByDirection",
@@ -7482,6 +7950,9 @@ __all__ = [
     "StructPropertyMapping",
     "StructType",
     "StructTypeMainValue",
+    "SubAggregation",
+    "SubAggregationName",
+    "SubAggregationResult",
     "SubmissionCriteriaEvaluation",
     "SubscriptionClosed",
     "SubscriptionClosureCause",
@@ -7490,6 +7961,7 @@ __all__ = [
     "SubscriptionSuccess",
     "SubtractPropertyExpression",
     "SumAggregationV2",
+    "SumMetric",
     "SyncApplyActionResponseV2",
     "SynchronousWebhookOutputArgument",
     "TableRid",

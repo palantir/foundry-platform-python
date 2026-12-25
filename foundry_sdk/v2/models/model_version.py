@@ -63,7 +63,7 @@ class ModelVersionClient:
         *,
         backing_repositories: typing.List[core.RID],
         conda_requirements: typing.List[str],
-        model_api: models_models.ModelApi,
+        model_api: models_models.CreateModelApi,
         model_files: models_models.ModelFiles,
         preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
@@ -81,7 +81,7 @@ class ModelVersionClient:
         :param conda_requirements:
         :type conda_requirements: List[str]
         :param model_api:
-        :type model_api: ModelApi
+        :type model_api: CreateModelApi
         :param model_files:
         :type model_files: ModelFiles
         :param preview: Enables the use of preview functionality.
@@ -318,7 +318,7 @@ class AsyncModelVersionClient:
         *,
         backing_repositories: typing.List[core.RID],
         conda_requirements: typing.List[str],
-        model_api: models_models.ModelApi,
+        model_api: models_models.CreateModelApi,
         model_files: models_models.ModelFiles,
         preview: typing.Optional[core_models.PreviewMode] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
@@ -336,7 +336,7 @@ class AsyncModelVersionClient:
         :param conda_requirements:
         :type conda_requirements: List[str]
         :param model_api:
-        :type model_api: ModelApi
+        :type model_api: CreateModelApi
         :param model_files:
         :type model_files: ModelFiles
         :param preview: Enables the use of preview functionality.

@@ -5,6 +5,7 @@ A block displaying media from an Ontology object's property.
 ## Properties
 | Name | Type | Required | Description |
 | ------------ | ------------- | ------------- | ------------- |
+**id** | Optional[ElementId] | No |  |
 **export_config** | Optional[ObjectPropertyMediaExportConfig] | No |  |
 **object** | ObjectReference | Yes |  |
 **property** | PropertyReference | Yes |  |
