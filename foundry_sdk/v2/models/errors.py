@@ -382,6 +382,22 @@ class InferenceTimeout(errors.InternalServerError):
     error_instance_id: str
 
 
+class InvalidAdapterRuntimeConfigurationParameters(typing_extensions.TypedDict):
+    """The adapter runtime configuration overrides are invalid. See the reason for details."""
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    reason: str
+    """The reason the overrides were rejected."""
+
+
+@dataclass
+class InvalidAdapterRuntimeConfiguration(errors.BadRequestError):
+    name: typing.Literal["InvalidAdapterRuntimeConfiguration"]
+    parameters: InvalidAdapterRuntimeConfigurationParameters
+    error_instance_id: str
+
+
 class InvalidExperimentSearchFilterParameters(typing_extensions.TypedDict):
     """
     The search filter is invalid. This can occur when using an unsupported operator and value type
@@ -965,6 +981,7 @@ __all__ = [
     "InferenceFailure",
     "InferenceInvalidInput",
     "InferenceTimeout",
+    "InvalidAdapterRuntimeConfiguration",
     "InvalidExperimentSearchFilter",
     "InvalidFunctionApiName",
     "InvalidGpuCount",

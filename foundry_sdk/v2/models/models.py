@@ -146,6 +146,13 @@ class CreateLiveDeploymentRequest(core.ModelBase):
     """The compute resource configuration for the deployment."""
 
 
+class CreateModelApi(core.ModelBase):
+    """CreateModelApi"""
+
+    outputs: typing.List[ModelApiOutput]
+    inputs: typing.List[ModelApiInput]
+
+
 class CreateModelFunctionRequest(core.ModelBase):
     """CreateModelFunctionRequest"""
 
@@ -197,7 +204,7 @@ class CreateModelVersionRequest(core.ModelBase):
     model_files: ModelFiles = pydantic.Field(alias=str("modelFiles"))  # type: ignore[literal-required]
     backing_repositories: typing.List[core.RID] = pydantic.Field(alias=str("backingRepositories"))  # type: ignore[literal-required]
     conda_requirements: typing.List[str] = pydantic.Field(alias=str("condaRequirements"))  # type: ignore[literal-required]
-    model_api: ModelApi = pydantic.Field(alias=str("modelApi"))  # type: ignore[literal-required]
+    model_api: CreateModelApi = pydantic.Field(alias=str("modelApi"))  # type: ignore[literal-required]
 
 
 class DatasetInput(core.ModelBase):
@@ -634,6 +641,9 @@ class LiveDeploymentRuntimeConfiguration(core.ModelBase):
     environment_variables: typing.Dict[str, str] = pydantic.Field(alias=str("environmentVariables"))  # type: ignore[literal-required]
     """User-supplied environment variables to set on the deployment container, keyed by variable name."""
 
+    adapter_runtime_configuration_overrides: typing.Optional[typing.Any] = pydantic.Field(alias=str("adapterRuntimeConfigurationOverrides"), default=None)  # type: ignore[literal-required]
+    """Overrides for settings declared in the model version's `modelApi.adapterRuntimeConfigurationSchema`. Omitted settings use the adapter's defaults. The serialized overrides must not exceed 100,000 bytes."""
+
 
 class LiveDeploymentScalingConfiguration(core.ModelBase):
     """Autoscaling configuration that controls how the deployment scales replicas based on load thresholds and cooldown delays."""
@@ -746,6 +756,8 @@ class ModelApi(core.ModelBase):
 
     inputs: typing.List[ModelApiInput]
     outputs: typing.List[ModelApiOutput]
+    adapter_runtime_configuration_schema: typing.Optional[typing.Any] = pydantic.Field(alias=str("adapterRuntimeConfigurationSchema"), default=None)  # type: ignore[literal-required]
+    """The JSON Schema declared by the model adapter for its runtime configuration, including its defaults. Omitted when the adapter does not declare a schema."""
 
 
 class ModelApiAnyType(core.ModelBase):
@@ -1823,6 +1835,7 @@ __all__ = [
     "CreateConfigValidationFailureReason",
     "CreateLiveDeploymentRequest",
     "CreateLiveDeploymentTarget",
+    "CreateModelApi",
     "CreateModelFunctionRequest",
     "CreateModelRequest",
     "CreateModelStudioConfigVersionRequest",

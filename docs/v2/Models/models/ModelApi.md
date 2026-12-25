@@ -8,6 +8,7 @@ The Model API is a specification that describes the inputs and outputs of a mach
 | ------------ | ------------- | ------------- | ------------- |
 **inputs** | List[ModelApiInput] | Yes |  |
 **outputs** | List[ModelApiOutput] | Yes |  |
+**adapter_runtime_configuration_schema** | Optional[Any] | No | The JSON Schema declared by the model adapter for its runtime configuration, including its defaults. Omitted when the adapter does not declare a schema.  |
 
 
 [[Back to Model list]](../../../../README.md#models-v2-link) [[Back to API list]](../../../../README.md#apis-v2-link) [[Back to README]](../../../../README.md)

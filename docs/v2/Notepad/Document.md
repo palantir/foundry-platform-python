@@ -100,6 +100,7 @@ subtypes.
 Name | Type | Description  | Notes |
 ------------- | ------------- | ------------- | ------------- |
 **document_rid** | DocumentRid |  |  |
+**include_load_token** | Optional[bool] | Whether to include a load token in the response. Only request a load token if you intend to edit the Document afterwards. Defaults to false.  | [optional] |
 **preview** | Optional[PreviewMode] | Enables the use of preview functionality. | [optional] |
 
 ### Return type
@@ -116,12 +117,16 @@ client = FoundryClient(auth=foundry_sdk.UserTokenAuth(...), hostname="example.pa
 
 # DocumentRid
 document_rid = None
+# Optional[bool] | Whether to include a load token in the response. Only request a load token if you intend to edit the Document afterwards. Defaults to false.
+include_load_token = None
 # Optional[PreviewMode] | Enables the use of preview functionality.
 preview = None
 
 
 try:
-    api_response = client.notepad.Document.get(document_rid, preview=preview)
+    api_response = client.notepad.Document.get(
+        document_rid, include_load_token=include_load_token, preview=preview
+    )
     print("The get response:\n")
     pprint(api_response)
 except foundry_sdk.PalantirRPCException as e:

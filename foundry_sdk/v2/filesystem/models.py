@@ -153,6 +153,9 @@ class CreateSpaceRequest(core.ModelBase):
     default_role_set_id: typing.Optional[core_models.RoleSetId] = pydantic.Field(alias=str("defaultRoleSetId"), default=None)  # type: ignore[literal-required]
     """The ID of the default Role Set for this Space, which defines the set of roles that Projects in this Space must use. If not provided, the default Role Set for Projects will be used."""
 
+    resource_queue_rid: typing.Optional[ResourceQueueRid] = pydantic.Field(alias=str("resourceQueueRid"), default=None)  # type: ignore[literal-required]
+    """The RID of the default Resource Queue for new Projects in this Space. If omitted when creating a Space, Project creation can fail on enrollments with resource queues enabled. If omitted when replacing a Space, the existing queue is preserved."""
+
 
 class Everyone(core.ModelBase):
     """A principal representing all users of the platform."""
@@ -539,6 +542,9 @@ class ReplaceSpaceRequest(core.ModelBase):
     default_role_set_id: typing.Optional[core_models.RoleSetId] = pydantic.Field(alias=str("defaultRoleSetId"), default=None)  # type: ignore[literal-required]
     """The ID of the default Role Set for this Space, which defines the set of roles that Projects in this Space must use. If not provided, the default Role Set for Projects will be used."""
 
+    resource_queue_rid: typing.Optional[ResourceQueueRid] = pydantic.Field(alias=str("resourceQueueRid"), default=None)  # type: ignore[literal-required]
+    """The RID of the default Resource Queue for new Projects in this Space. If omitted when creating a Space, Project creation can fail on enrollments with resource queues enabled. If omitted when replacing a Space, the existing queue is preserved."""
+
 
 class Resource(core.ModelBase):
     """Resource"""
@@ -599,6 +605,10 @@ ResourceDisplayName: typing_extensions.TypeAlias = str
 
 ResourcePath: typing_extensions.TypeAlias = str
 """The full path to the resource, including the resource name itself"""
+
+
+ResourceQueueRid: typing_extensions.TypeAlias = core.RID
+"""The unique resource identifier (RID) of a Resource Queue."""
 
 
 ResourceRid: typing_extensions.TypeAlias = core.RID
@@ -751,6 +761,9 @@ class Space(core.ModelBase):
     usage_account_rid: UsageAccountRid = pydantic.Field(alias=str("usageAccountRid"))  # type: ignore[literal-required]
     """The RID of the Usage Account for this Space. Resource usage for projects in this space will accrue to this Usage Account by default. If not provided, the default Usage Account for this Enrollment will be used."""
 
+    resource_queue_rid: typing.Optional[ResourceQueueRid] = pydantic.Field(alias=str("resourceQueueRid"), default=None)  # type: ignore[literal-required]
+    """The RID of the default Resource Queue for new Projects in this Space. If omitted when creating a Space, Project creation can fail on enrollments with resource queues enabled. If omitted when replacing a Space, the existing queue is preserved."""
+
     organizations: typing.List[core_models.OrganizationRid]
     """The list of Organizations that are provisioned access to this Space. In order to access this Space, a user must be a member of at least one of these Organizations."""
 
@@ -855,6 +868,7 @@ __all__ = [
     "Resource",
     "ResourceDisplayName",
     "ResourcePath",
+    "ResourceQueueRid",
     "ResourceRid",
     "ResourceRole",
     "ResourceRoleIdentifier",

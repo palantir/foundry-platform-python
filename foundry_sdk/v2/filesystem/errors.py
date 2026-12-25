@@ -1046,6 +1046,21 @@ class ResourceNotTrashed(errors.BadRequestError):
     error_instance_id: str
 
 
+class ResourceQueueAssignmentPermissionDeniedParameters(typing_extensions.TypedDict):
+    """The user is not authorized to assign the Resource Queue to this Space."""
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    resourceQueueRid: filesystem_models.ResourceQueueRid
+
+
+@dataclass
+class ResourceQueueAssignmentPermissionDenied(errors.PermissionDeniedError):
+    name: typing.Literal["ResourceQueueAssignmentPermissionDenied"]
+    parameters: ResourceQueueAssignmentPermissionDeniedParameters
+    error_instance_id: str
+
+
 class RestoreResourcePermissionDeniedParameters(typing_extensions.TypedDict):
     """Could not restore the Resource."""
 
@@ -1317,6 +1332,7 @@ __all__ = [
     "ResourceNotDirectlyTrashed",
     "ResourceNotFound",
     "ResourceNotTrashed",
+    "ResourceQueueAssignmentPermissionDenied",
     "RestoreResourcePermissionDenied",
     "RoleSetNotFound",
     "SpaceInternalError",

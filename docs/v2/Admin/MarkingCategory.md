@@ -121,7 +121,7 @@ See [README](../../../README.md#authorization)
 [[Back to top]](#) [[Back to API list]](../../../README.md#apis-v2-link) [[Back to Model list]](../../../README.md#models-v2-link) [[Back to README]](../../../README.md)
 
 # **list**
-Maximum page size 100.
+Default page size 100. Maximum page size 1000.
 
 ### Parameters
 

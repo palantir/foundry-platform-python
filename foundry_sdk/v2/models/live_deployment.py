@@ -88,6 +88,7 @@ class LiveDeploymentClient:
         :raises DeploymentSourceNotEnabledForComputeModules: The source is not enabled for use by Compute Modules.
         :raises DeploymentSourceNotImportedIntoProject: The source must be in, or imported into, the live deployment's project.
         :raises GpuTypeNotAvailable: The requested GPU type is not available. Use a GPU type that is available in the deployment's resource queue.
+        :raises InvalidAdapterRuntimeConfiguration: The adapter runtime configuration overrides are invalid. See the reason for details.
         :raises InvalidGpuCount: The GPU count is invalid. The GPU count must be between 1 and the maximum allowed for the requested GPU type.
         :raises ModelNotFound: The given Model could not be found.
         :raises ReservedEnvironmentVariable: The provided environment variable name is reserved for use by the deployment runtime.
@@ -118,6 +119,7 @@ class LiveDeploymentClient:
                     "DeploymentSourceNotEnabledForComputeModules": models_errors.DeploymentSourceNotEnabledForComputeModules,
                     "DeploymentSourceNotImportedIntoProject": models_errors.DeploymentSourceNotImportedIntoProject,
                     "GpuTypeNotAvailable": models_errors.GpuTypeNotAvailable,
+                    "InvalidAdapterRuntimeConfiguration": models_errors.InvalidAdapterRuntimeConfiguration,
                     "InvalidGpuCount": models_errors.InvalidGpuCount,
                     "ModelNotFound": models_errors.ModelNotFound,
                     "ReservedEnvironmentVariable": models_errors.ReservedEnvironmentVariable,
@@ -321,6 +323,7 @@ class LiveDeploymentClient:
         :raises DeploymentSourceNotEnabledForComputeModules: The source is not enabled for use by Compute Modules.
         :raises DeploymentSourceNotImportedIntoProject: The source must be in, or imported into, the live deployment's project.
         :raises GpuTypeNotAvailable: The requested GPU type is not available. Use a GPU type that is available in the deployment's resource queue.
+        :raises InvalidAdapterRuntimeConfiguration: The adapter runtime configuration overrides are invalid. See the reason for details.
         :raises InvalidGpuCount: The GPU count is invalid. The GPU count must be between 1 and the maximum allowed for the requested GPU type.
         :raises LiveDeploymentNotFound: The specified live deployment was not found.
         :raises LiveDeploymentSourcesCannotBeUpdatedWhileRunning: Sources can only be updated when the live deployment is disabled.
@@ -354,6 +357,7 @@ class LiveDeploymentClient:
                     "DeploymentSourceNotEnabledForComputeModules": models_errors.DeploymentSourceNotEnabledForComputeModules,
                     "DeploymentSourceNotImportedIntoProject": models_errors.DeploymentSourceNotImportedIntoProject,
                     "GpuTypeNotAvailable": models_errors.GpuTypeNotAvailable,
+                    "InvalidAdapterRuntimeConfiguration": models_errors.InvalidAdapterRuntimeConfiguration,
                     "InvalidGpuCount": models_errors.InvalidGpuCount,
                     "LiveDeploymentNotFound": models_errors.LiveDeploymentNotFound,
                     "LiveDeploymentSourcesCannotBeUpdatedWhileRunning": models_errors.LiveDeploymentSourcesCannotBeUpdatedWhileRunning,
@@ -594,6 +598,7 @@ class AsyncLiveDeploymentClient:
         :raises DeploymentSourceNotEnabledForComputeModules: The source is not enabled for use by Compute Modules.
         :raises DeploymentSourceNotImportedIntoProject: The source must be in, or imported into, the live deployment's project.
         :raises GpuTypeNotAvailable: The requested GPU type is not available. Use a GPU type that is available in the deployment's resource queue.
+        :raises InvalidAdapterRuntimeConfiguration: The adapter runtime configuration overrides are invalid. See the reason for details.
         :raises InvalidGpuCount: The GPU count is invalid. The GPU count must be between 1 and the maximum allowed for the requested GPU type.
         :raises ModelNotFound: The given Model could not be found.
         :raises ReservedEnvironmentVariable: The provided environment variable name is reserved for use by the deployment runtime.
@@ -624,6 +629,7 @@ class AsyncLiveDeploymentClient:
                     "DeploymentSourceNotEnabledForComputeModules": models_errors.DeploymentSourceNotEnabledForComputeModules,
                     "DeploymentSourceNotImportedIntoProject": models_errors.DeploymentSourceNotImportedIntoProject,
                     "GpuTypeNotAvailable": models_errors.GpuTypeNotAvailable,
+                    "InvalidAdapterRuntimeConfiguration": models_errors.InvalidAdapterRuntimeConfiguration,
                     "InvalidGpuCount": models_errors.InvalidGpuCount,
                     "ModelNotFound": models_errors.ModelNotFound,
                     "ReservedEnvironmentVariable": models_errors.ReservedEnvironmentVariable,
@@ -827,6 +833,7 @@ class AsyncLiveDeploymentClient:
         :raises DeploymentSourceNotEnabledForComputeModules: The source is not enabled for use by Compute Modules.
         :raises DeploymentSourceNotImportedIntoProject: The source must be in, or imported into, the live deployment's project.
         :raises GpuTypeNotAvailable: The requested GPU type is not available. Use a GPU type that is available in the deployment's resource queue.
+        :raises InvalidAdapterRuntimeConfiguration: The adapter runtime configuration overrides are invalid. See the reason for details.
         :raises InvalidGpuCount: The GPU count is invalid. The GPU count must be between 1 and the maximum allowed for the requested GPU type.
         :raises LiveDeploymentNotFound: The specified live deployment was not found.
         :raises LiveDeploymentSourcesCannotBeUpdatedWhileRunning: Sources can only be updated when the live deployment is disabled.
@@ -860,6 +867,7 @@ class AsyncLiveDeploymentClient:
                     "DeploymentSourceNotEnabledForComputeModules": models_errors.DeploymentSourceNotEnabledForComputeModules,
                     "DeploymentSourceNotImportedIntoProject": models_errors.DeploymentSourceNotImportedIntoProject,
                     "GpuTypeNotAvailable": models_errors.GpuTypeNotAvailable,
+                    "InvalidAdapterRuntimeConfiguration": models_errors.InvalidAdapterRuntimeConfiguration,
                     "InvalidGpuCount": models_errors.InvalidGpuCount,
                     "LiveDeploymentNotFound": models_errors.LiveDeploymentNotFound,
                     "LiveDeploymentSourcesCannotBeUpdatedWhileRunning": models_errors.LiveDeploymentSourcesCannotBeUpdatedWhileRunning,
