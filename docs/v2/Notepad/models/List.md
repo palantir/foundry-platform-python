@@ -5,6 +5,7 @@ A bulleted, numbered, or checked list.
 ## Properties
 | Name | Type | Required | Description |
 | ------------ | ------------- | ------------- | ------------- |
+**id** | Optional[ElementId] | No |  |
 **list_type** | ListType | Yes |  |
 **items** | List[ListItem] | Yes | The list items. A list must contain at least one item. |
 **type** | Literal["list"] | Yes | None |

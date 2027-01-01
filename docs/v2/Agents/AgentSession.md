@@ -20,6 +20,7 @@ Name | Type | Description  | Notes |
 **agent_version** | AgentVersion | The Agent version the session was created for. |  |
 **arguments** | Dict[ArgumentName, Optional[JsonValue]] | Values for the creation arguments.  A missing key is treated as as `undefined`. A present key with an empty value is treated as `null`.  |  |
 **preview** | Optional[PreviewMode] | Enables the use of preview functionality. | [optional] |
+**scenario_rid** | Optional[ScenarioRid] | The resource identifier of an ontology scenario to execute the Agent session in. If omitted, no explicit scenario is used.  | [optional] |
 
 ### Return type
 **AgentSession**
@@ -45,11 +46,17 @@ agent_version = "1.2.0"
 arguments = {"customer": {"name": "Alice"}}
 # Optional[PreviewMode] | Enables the use of preview functionality.
 preview = None
+# Optional[ScenarioRid] | The resource identifier of an ontology scenario to execute the Agent session in. If omitted, no explicit scenario is used.
+scenario_rid = "ri.actions..scenario.a1b2c3d4-e5f6-7890-abcd-ef1234567890"
 
 
 try:
     api_response = client.agents.AgentSession.create(
-        agent=agent, agent_version=agent_version, arguments=arguments, preview=preview
+        agent=agent,
+        agent_version=agent_version,
+        arguments=arguments,
+        preview=preview,
+        scenario_rid=scenario_rid,
     )
     print("The create response:\n")
     pprint(api_response)

@@ -366,18 +366,22 @@ class MarkingClient:
     def list(
         self,
         *,
+        category_ids: typing.Optional[typing.List[admin_models.MarkingCategoryId]] = None,
         include_deleted: typing.Optional[bool] = None,
         marking_type: typing.Optional[admin_models.MarkingType] = None,
         page_size: typing.Optional[core_models.PageSize] = None,
         page_token: typing.Optional[core_models.PageToken] = None,
+        roles: typing.Optional[typing.List[admin_models.MarkingRoleFilter]] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
     ) -> core.ResourceIterator[admin_models.Marking]:
         """
-        Maximum page size 100.
+        Default page size 100. Maximum page size 1000.
 
         Required scopes: [api:admin-read]
 
+        :param category_ids: Only return Markings in one of these Marking Categories. Returns Markings in all Marking Categories when empty. Marking Category IDs that do not exist or that the token cannot view match no Markings.
+        :type category_ids: Optional[List[MarkingCategoryId]]
         :param include_deleted: Whether to include deleted Markings. Defaults to true when omitted.
         :type include_deleted: Optional[bool]
         :param marking_type: The marking type of the Markings to return. Defaults to all marking types when omitted.
@@ -386,12 +390,15 @@ class MarkingClient:
         :type page_size: Optional[PageSize]
         :param page_token: The page token indicates where to start paging. This should be omitted from the first page's request. To fetch the next page, clients should take the value from the `nextPageToken` field of the previous response and use it to populate the `pageToken` field of the next request.
         :type page_token: Optional[PageToken]
+        :param roles: Only return Markings on which the token holds all of these roles. Returns Markings regardless of role when empty.
+        :type roles: Optional[List[MarkingRoleFilter]]
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
         :rtype: core.ResourceIterator[admin_models.Marking]
 
         :raises InvalidPageSize: The provided page size was zero or negative. Page sizes must be greater than zero.
+        :raises UnknownMarkingRoleFilter: The provided marking role filter is not recognized.
         :raises UnknownMarkingType: The provided marking type is not recognized.
         """
 
@@ -400,10 +407,12 @@ class MarkingClient:
                 method="GET",
                 resource_path="/v2/admin/markings",
                 query_params={
+                    "categoryIds": category_ids,
                     "includeDeleted": include_deleted,
                     "markingType": marking_type,
                     "pageSize": page_size,
                     "pageToken": page_token,
+                    "roles": roles,
                 },
                 path_params={},
                 header_params={
@@ -414,6 +423,7 @@ class MarkingClient:
                 request_timeout=request_timeout,
                 throwable_errors={
                     "InvalidPageSize": core_errors.InvalidPageSize,
+                    "UnknownMarkingRoleFilter": admin_errors.UnknownMarkingRoleFilter,
                     "UnknownMarkingType": admin_errors.UnknownMarkingType,
                 },
                 response_mode=_sdk_internal.get("response_mode", "ITERATOR"),
@@ -928,18 +938,22 @@ class AsyncMarkingClient:
     def list(
         self,
         *,
+        category_ids: typing.Optional[typing.List[admin_models.MarkingCategoryId]] = None,
         include_deleted: typing.Optional[bool] = None,
         marking_type: typing.Optional[admin_models.MarkingType] = None,
         page_size: typing.Optional[core_models.PageSize] = None,
         page_token: typing.Optional[core_models.PageToken] = None,
+        roles: typing.Optional[typing.List[admin_models.MarkingRoleFilter]] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
     ) -> core.AsyncResourceIterator[admin_models.Marking]:
         """
-        Maximum page size 100.
+        Default page size 100. Maximum page size 1000.
 
         Required scopes: [api:admin-read]
 
+        :param category_ids: Only return Markings in one of these Marking Categories. Returns Markings in all Marking Categories when empty. Marking Category IDs that do not exist or that the token cannot view match no Markings.
+        :type category_ids: Optional[List[MarkingCategoryId]]
         :param include_deleted: Whether to include deleted Markings. Defaults to true when omitted.
         :type include_deleted: Optional[bool]
         :param marking_type: The marking type of the Markings to return. Defaults to all marking types when omitted.
@@ -948,12 +962,15 @@ class AsyncMarkingClient:
         :type page_size: Optional[PageSize]
         :param page_token: The page token indicates where to start paging. This should be omitted from the first page's request. To fetch the next page, clients should take the value from the `nextPageToken` field of the previous response and use it to populate the `pageToken` field of the next request.
         :type page_token: Optional[PageToken]
+        :param roles: Only return Markings on which the token holds all of these roles. Returns Markings regardless of role when empty.
+        :type roles: Optional[List[MarkingRoleFilter]]
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
         :rtype: core.AsyncResourceIterator[admin_models.Marking]
 
         :raises InvalidPageSize: The provided page size was zero or negative. Page sizes must be greater than zero.
+        :raises UnknownMarkingRoleFilter: The provided marking role filter is not recognized.
         :raises UnknownMarkingType: The provided marking type is not recognized.
         """
 
@@ -962,10 +979,12 @@ class AsyncMarkingClient:
                 method="GET",
                 resource_path="/v2/admin/markings",
                 query_params={
+                    "categoryIds": category_ids,
                     "includeDeleted": include_deleted,
                     "markingType": marking_type,
                     "pageSize": page_size,
                     "pageToken": page_token,
+                    "roles": roles,
                 },
                 path_params={},
                 header_params={
@@ -976,6 +995,7 @@ class AsyncMarkingClient:
                 request_timeout=request_timeout,
                 throwable_errors={
                     "InvalidPageSize": core_errors.InvalidPageSize,
+                    "UnknownMarkingRoleFilter": admin_errors.UnknownMarkingRoleFilter,
                     "UnknownMarkingType": admin_errors.UnknownMarkingType,
                 },
                 response_mode=_sdk_internal.get("response_mode", "ITERATOR"),

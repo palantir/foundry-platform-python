@@ -15,6 +15,7 @@ The compute resource configuration for a live deployment, controlling replica sc
 **scaling_configuration** | Optional[LiveDeploymentScalingConfiguration] | No | Autoscaling configuration for the deployment. Controls how the deployment scales replicas up and down based on load.  |
 **sources** | List[ConnectionRid] | Yes | The Connection (also known as source) RIDs attached to the deployment. |
 **environment_variables** | Dict[str, str] | Yes | User-supplied environment variables to set on the deployment container, keyed by variable name.  |
+**adapter_runtime_configuration_overrides** | Optional[Any] | No | Overrides for settings declared in the model version's `modelApi.adapterRuntimeConfigurationSchema`. Omitted settings use the adapter's defaults. The serialized overrides must not exceed 100,000 bytes.  |
 
 
 [[Back to Model list]](../../../../README.md#models-v2-link) [[Back to API list]](../../../../README.md#apis-v2-link) [[Back to README]](../../../../README.md)

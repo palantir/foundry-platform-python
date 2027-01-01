@@ -5,6 +5,7 @@ TextBlock
 ## Properties
 | Name | Type | Required | Description |
 | ------------ | ------------- | ------------- | ------------- |
+**id** | Optional[ElementId] | No |  |
 **text_block_type** | TextBlockType | Yes |  |
 **alignment** | Optional[Alignment] | No |  |
 **inlines** | List[Inline] | Yes |  |

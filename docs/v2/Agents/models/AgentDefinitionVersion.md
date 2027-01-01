@@ -6,6 +6,7 @@ AgentDefinitionVersion
 | Name | Type | Required | Description |
 | ------------ | ------------- | ------------- | ------------- |
 **version** | AgentVersion | Yes |  |
+**agent_rid** | AgentRid | Yes |  |
 **created_time** | CreatedTime | Yes |  |
 **created_by** | CreatedBy | Yes |  |
 **argument_definitions** | List[ArgumentDefinition] | Yes |  |

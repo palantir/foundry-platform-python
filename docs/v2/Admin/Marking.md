@@ -293,16 +293,18 @@ See [README](../../../README.md#authorization)
 [[Back to top]](#) [[Back to API list]](../../../README.md#apis-v2-link) [[Back to Model list]](../../../README.md#models-v2-link) [[Back to README]](../../../README.md)
 
 # **list**
-Maximum page size 100.
+Default page size 100. Maximum page size 1000.
 
 ### Parameters
 
 Name | Type | Description  | Notes |
 ------------- | ------------- | ------------- | ------------- |
+**category_ids** | Optional[List[MarkingCategoryId]] | Only return Markings in one of these Marking Categories. Returns Markings in all Marking Categories when empty. Marking Category IDs that do not exist or that the token cannot view match no Markings.  | [optional] |
 **include_deleted** | Optional[bool] | Whether to include deleted Markings. Defaults to true when omitted. | [optional] |
 **marking_type** | Optional[MarkingType] | The marking type of the Markings to return. Defaults to all marking types when omitted.  | [optional] |
 **page_size** | Optional[PageSize] | The page size to use for the endpoint. | [optional] |
 **page_token** | Optional[PageToken] | The page token indicates where to start paging. This should be omitted from the first page's request. To fetch the next page, clients should take the value from the `nextPageToken` field of the previous response and use it to populate the `pageToken` field of the next request. | [optional] |
+**roles** | Optional[List[MarkingRoleFilter]] | Only return Markings on which the token holds all of these roles. Returns Markings regardless of role when empty.  | [optional] |
 
 ### Return type
 **ListMarkingsResponse**
@@ -316,6 +318,8 @@ from pprint import pprint
 
 client = FoundryClient(auth=foundry_sdk.UserTokenAuth(...), hostname="example.palantirfoundry.com")
 
+# Optional[List[MarkingCategoryId]] | Only return Markings in one of these Marking Categories. Returns Markings in all Marking Categories when empty. Marking Category IDs that do not exist or that the token cannot view match no Markings.
+category_ids = None
 # Optional[bool] | Whether to include deleted Markings. Defaults to true when omitted.
 include_deleted = None
 # Optional[MarkingType] | The marking type of the Markings to return. Defaults to all marking types when omitted.
@@ -324,14 +328,18 @@ marking_type = None
 page_size = None
 # Optional[PageToken] | The page token indicates where to start paging. This should be omitted from the first page's request. To fetch the next page, clients should take the value from the `nextPageToken` field of the previous response and use it to populate the `pageToken` field of the next request.
 page_token = None
+# Optional[List[MarkingRoleFilter]] | Only return Markings on which the token holds all of these roles. Returns Markings regardless of role when empty.
+roles = None
 
 
 try:
     for marking in client.admin.Marking.list(
+        category_ids=category_ids,
         include_deleted=include_deleted,
         marking_type=marking_type,
         page_size=page_size,
         page_token=page_token,
+        roles=roles,
     ):
         pprint(marking)
 except foundry_sdk.PalantirRPCException as e:

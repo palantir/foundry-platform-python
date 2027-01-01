@@ -16,6 +16,7 @@ one automation run).
 **start_time** | datetime | Yes | The time at which the execution started. |
 **duration** | Duration | Yes | The total duration of the execution. |
 **caller_rid** | Optional[str] | No | The RID of the caller that triggered the execution (e.g., the Workshop app or automation that initiated it).  |
+**user_id** | Optional[UserId] | No | The ID of the user whose action produced this execution. |
 **branch** | Optional[ExecutionBranch] | No | The branch the execution ran on. Empty if the execution has no recorded branch. |
 
 

@@ -67,6 +67,7 @@ class AgentSessionClient:
             agents_models.ArgumentName, typing.Optional[agents_models.JsonValue]
         ],
         preview: typing.Optional[core_models.PreviewMode] = None,
+        scenario_rid: typing.Optional[agents_models.ScenarioRid] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
     ) -> agents_models.AgentSession:
@@ -85,6 +86,8 @@ class AgentSessionClient:
         :type arguments: Dict[ArgumentName, Optional[JsonValue]]
         :param preview: Enables the use of preview functionality.
         :type preview: Optional[PreviewMode]
+        :param scenario_rid: The resource identifier of an ontology scenario to execute the Agent session in. If omitted, no explicit scenario is used.
+        :type scenario_rid: Optional[ScenarioRid]
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
@@ -112,6 +115,7 @@ class AgentSessionClient:
                 body=agents_models.CreateAgentSessionRequest(
                     agent=agent,
                     arguments=arguments,
+                    scenario_rid=scenario_rid,
                     agent_version=agent_version,
                 ),
                 response_type=agents_models.AgentSession,
@@ -370,6 +374,7 @@ class AsyncAgentSessionClient:
             agents_models.ArgumentName, typing.Optional[agents_models.JsonValue]
         ],
         preview: typing.Optional[core_models.PreviewMode] = None,
+        scenario_rid: typing.Optional[agents_models.ScenarioRid] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
     ) -> typing.Awaitable[agents_models.AgentSession]:
@@ -388,6 +393,8 @@ class AsyncAgentSessionClient:
         :type arguments: Dict[ArgumentName, Optional[JsonValue]]
         :param preview: Enables the use of preview functionality.
         :type preview: Optional[PreviewMode]
+        :param scenario_rid: The resource identifier of an ontology scenario to execute the Agent session in. If omitted, no explicit scenario is used.
+        :type scenario_rid: Optional[ScenarioRid]
         :param request_timeout: timeout setting for this request in seconds.
         :type request_timeout: Optional[int]
         :return: Returns the result object.
@@ -415,6 +422,7 @@ class AsyncAgentSessionClient:
                 body=agents_models.CreateAgentSessionRequest(
                     agent=agent,
                     arguments=arguments,
+                    scenario_rid=scenario_rid,
                     agent_version=agent_version,
                 ),
                 response_type=agents_models.AgentSession,

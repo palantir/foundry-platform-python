@@ -1318,6 +1318,21 @@ class UnknownClassificationBannerDisplayType(errors.BadRequestError):
     error_instance_id: str
 
 
+class UnknownMarkingRoleFilterParameters(typing_extensions.TypedDict):
+    """The provided marking role filter is not recognized."""
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    markingRoleFilter: str
+
+
+@dataclass
+class UnknownMarkingRoleFilter(errors.BadRequestError):
+    name: typing.Literal["UnknownMarkingRoleFilter"]
+    parameters: UnknownMarkingRoleFilterParameters
+    error_instance_id: str
+
+
 class UnknownMarkingTypeParameters(typing_extensions.TypedDict):
     """The provided marking type is not recognized."""
 
@@ -1482,6 +1497,7 @@ __all__ = [
     "SearchGroupsPermissionDenied",
     "SearchUsersPermissionDenied",
     "UnknownClassificationBannerDisplayType",
+    "UnknownMarkingRoleFilter",
     "UnknownMarkingType",
     "UserDeleted",
     "UserIsActive",

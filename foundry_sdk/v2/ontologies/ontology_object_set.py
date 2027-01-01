@@ -154,6 +154,115 @@ class OntologyObjectSetClient:
     @core.maybe_ignore_preview
     @pydantic.validate_call
     @errors.handle_unexpected
+    def aggregate_nested(
+        self,
+        ontology: ontologies_models.OntologyIdentifier,
+        *,
+        aggregation: ontologies_models.NestedAggregation,
+        object_set: ontologies_models.ObjectSet,
+        accuracy: typing.Optional[ontologies_models.AggregationAccuracyRequest] = None,
+        branch: typing.Optional[core_models.FoundryBranch] = None,
+        include_compute_usage: typing.Optional[core_models.IncludeComputeUsage] = None,
+        preview: typing.Optional[core_models.PreviewMode] = None,
+        scenario_rid: typing.Optional[ontologies_models.OntologyScenarioRid] = None,
+        sdk_package_rid: typing.Optional[ontologies_models.SdkPackageRid] = None,
+        sdk_version: typing.Optional[ontologies_models.SdkVersion] = None,
+        trace_parent: typing.Optional[core_models.TraceParent] = None,
+        trace_state: typing.Optional[core_models.TraceState] = None,
+        transaction_id: typing.Optional[ontologies_models.OntologyTransactionId] = None,
+        request_timeout: typing.Optional[core.Timeout] = None,
+        _sdk_internal: core.SdkInternal = {},
+    ) -> ontologies_models.AggregateObjectSetNestedResponse:
+        """
+        Aggregates the ontology objects present in the `ObjectSet` from the provided object set definition, using a
+        tree of named metrics and sub-aggregations.
+
+        Metrics at the root of the aggregation are computed over the entire object set. Each sub-aggregation divides
+        the objects of its parent bucket into buckets, and computes its own metrics and nested sub-aggregations for
+        each bucket. Sibling sub-aggregations are computed independently over the same parent bucket. Each
+        sub-aggregation can order its buckets by key or by one of its own metrics. The response mirrors the structure
+        of the request.
+
+        If a sub-aggregation's `bucketBy` sets `includeNullValues`, objects with a null key are returned in the
+        sub-aggregation's `nullValueBucket` rather than in `buckets`.
+
+        By default, the request fails if any sub-aggregation cannot be computed accurately. If `accuracy` is
+        `ALLOW_APPROXIMATE`, results may be approximate. Accuracy is reported per sub-aggregation:
+        each sub-aggregation result reports its own `accuracy` and `excludedItems`, so callers can tell which
+        sub-aggregations are approximate.
+
+
+        Required scopes: [api:ontologies-read]
+
+        :param ontology:
+        :type ontology: OntologyIdentifier
+        :param aggregation:
+        :type aggregation: NestedAggregation
+        :param object_set:
+        :type object_set: ObjectSet
+        :param accuracy:
+        :type accuracy: Optional[AggregationAccuracyRequest]
+        :param branch: The Foundry branch to aggregate the objects from. If not specified, the default branch is used. Branches are an experimental feature and not all workflows are supported.
+        :type branch: Optional[FoundryBranch]
+        :param include_compute_usage:
+        :type include_compute_usage: Optional[IncludeComputeUsage]
+        :param preview: A boolean flag that, when set to true, enables the use of beta features in preview mode.
+        :type preview: Optional[PreviewMode]
+        :param scenario_rid: The resource identifier of an ontology scenario to aggregate the objects on.
+        :type scenario_rid: Optional[OntologyScenarioRid]
+        :param sdk_package_rid: The package rid of the generated SDK.
+        :type sdk_package_rid: Optional[SdkPackageRid]
+        :param sdk_version: The package version of the generated SDK.
+        :type sdk_version: Optional[SdkVersion]
+        :param trace_parent: The W3C trace parent header included in the request.
+        :type trace_parent: Optional[TraceParent]
+        :param trace_state: The W3C trace state header included in the request.
+        :type trace_state: Optional[TraceState]
+        :param transaction_id: The ID of an Ontology transaction to read from. Transactions are an experimental feature and all workflows may not be supported.
+        :type transaction_id: Optional[OntologyTransactionId]
+        :param request_timeout: timeout setting for this request in seconds.
+        :type request_timeout: Optional[int]
+        :return: Returns the result object.
+        :rtype: ontologies_models.AggregateObjectSetNestedResponse
+        """
+
+        return self._api_client.call_api(
+            core.RequestInfo(
+                method="POST",
+                resource_path="/v2/ontologies/{ontology}/objectSets/aggregateNested",
+                query_params={
+                    "branch": branch,
+                    "preview": preview,
+                    "scenarioRid": scenario_rid,
+                    "sdkPackageRid": sdk_package_rid,
+                    "sdkVersion": sdk_version,
+                    "transactionId": transaction_id,
+                },
+                path_params={
+                    "ontology": ontology,
+                },
+                header_params={
+                    "traceParent": trace_parent,
+                    "traceState": trace_state,
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                },
+                body=ontologies_models.AggregateObjectSetNestedRequest(
+                    object_set=object_set,
+                    aggregation=aggregation,
+                    accuracy=accuracy,
+                    include_compute_usage=include_compute_usage,
+                ),
+                response_type=ontologies_models.AggregateObjectSetNestedResponse,
+                request_timeout=request_timeout,
+                throwable_errors={},
+                response_mode=_sdk_internal.get("response_mode"),
+            ),
+        )
+
+    @core.maybe_ignore_preview
+    @pydantic.validate_call
+    @errors.handle_unexpected
     def create_temporary(
         self,
         ontology: ontologies_models.OntologyIdentifier,
@@ -834,6 +943,7 @@ class OntologyObjectSetClient:
 class _OntologyObjectSetClientRaw:
     def __init__(self, client: OntologyObjectSetClient) -> None:
         def aggregate(_: ontologies_models.AggregateObjectsResponseV2): ...
+        def aggregate_nested(_: ontologies_models.AggregateObjectSetNestedResponse): ...
         def create_temporary(_: ontologies_models.CreateTemporaryObjectSetResponseV2): ...
         def get(_: ontologies_models.ObjectSet): ...
         def load(_: ontologies_models.LoadObjectSetResponseV2): ...
@@ -846,6 +956,7 @@ class _OntologyObjectSetClientRaw:
         ): ...
 
         self.aggregate = core.with_raw_response(aggregate, client.aggregate)
+        self.aggregate_nested = core.with_raw_response(aggregate_nested, client.aggregate_nested)
         self.create_temporary = core.with_raw_response(create_temporary, client.create_temporary)
         self.get = core.with_raw_response(get, client.get)
         self.load = core.with_raw_response(load, client.load)
@@ -861,6 +972,7 @@ class _OntologyObjectSetClientRaw:
 class _OntologyObjectSetClientStreaming:
     def __init__(self, client: OntologyObjectSetClient) -> None:
         def aggregate(_: ontologies_models.AggregateObjectsResponseV2): ...
+        def aggregate_nested(_: ontologies_models.AggregateObjectSetNestedResponse): ...
         def create_temporary(_: ontologies_models.CreateTemporaryObjectSetResponseV2): ...
         def get(_: ontologies_models.ObjectSet): ...
         def load(_: ontologies_models.LoadObjectSetResponseV2): ...
@@ -873,6 +985,9 @@ class _OntologyObjectSetClientStreaming:
         ): ...
 
         self.aggregate = core.with_streaming_response(aggregate, client.aggregate)
+        self.aggregate_nested = core.with_streaming_response(
+            aggregate_nested, client.aggregate_nested
+        )
         self.create_temporary = core.with_streaming_response(
             create_temporary, client.create_temporary
         )
@@ -1008,6 +1123,115 @@ class AsyncOntologyObjectSetClient:
                     include_compute_usage=include_compute_usage,
                 ),
                 response_type=ontologies_models.AggregateObjectsResponseV2,
+                request_timeout=request_timeout,
+                throwable_errors={},
+                response_mode=_sdk_internal.get("response_mode"),
+            ),
+        )
+
+    @core.maybe_ignore_preview
+    @pydantic.validate_call
+    @errors.handle_unexpected
+    def aggregate_nested(
+        self,
+        ontology: ontologies_models.OntologyIdentifier,
+        *,
+        aggregation: ontologies_models.NestedAggregation,
+        object_set: ontologies_models.ObjectSet,
+        accuracy: typing.Optional[ontologies_models.AggregationAccuracyRequest] = None,
+        branch: typing.Optional[core_models.FoundryBranch] = None,
+        include_compute_usage: typing.Optional[core_models.IncludeComputeUsage] = None,
+        preview: typing.Optional[core_models.PreviewMode] = None,
+        scenario_rid: typing.Optional[ontologies_models.OntologyScenarioRid] = None,
+        sdk_package_rid: typing.Optional[ontologies_models.SdkPackageRid] = None,
+        sdk_version: typing.Optional[ontologies_models.SdkVersion] = None,
+        trace_parent: typing.Optional[core_models.TraceParent] = None,
+        trace_state: typing.Optional[core_models.TraceState] = None,
+        transaction_id: typing.Optional[ontologies_models.OntologyTransactionId] = None,
+        request_timeout: typing.Optional[core.Timeout] = None,
+        _sdk_internal: core.SdkInternal = {},
+    ) -> typing.Awaitable[ontologies_models.AggregateObjectSetNestedResponse]:
+        """
+        Aggregates the ontology objects present in the `ObjectSet` from the provided object set definition, using a
+        tree of named metrics and sub-aggregations.
+
+        Metrics at the root of the aggregation are computed over the entire object set. Each sub-aggregation divides
+        the objects of its parent bucket into buckets, and computes its own metrics and nested sub-aggregations for
+        each bucket. Sibling sub-aggregations are computed independently over the same parent bucket. Each
+        sub-aggregation can order its buckets by key or by one of its own metrics. The response mirrors the structure
+        of the request.
+
+        If a sub-aggregation's `bucketBy` sets `includeNullValues`, objects with a null key are returned in the
+        sub-aggregation's `nullValueBucket` rather than in `buckets`.
+
+        By default, the request fails if any sub-aggregation cannot be computed accurately. If `accuracy` is
+        `ALLOW_APPROXIMATE`, results may be approximate. Accuracy is reported per sub-aggregation:
+        each sub-aggregation result reports its own `accuracy` and `excludedItems`, so callers can tell which
+        sub-aggregations are approximate.
+
+
+        Required scopes: [api:ontologies-read]
+
+        :param ontology:
+        :type ontology: OntologyIdentifier
+        :param aggregation:
+        :type aggregation: NestedAggregation
+        :param object_set:
+        :type object_set: ObjectSet
+        :param accuracy:
+        :type accuracy: Optional[AggregationAccuracyRequest]
+        :param branch: The Foundry branch to aggregate the objects from. If not specified, the default branch is used. Branches are an experimental feature and not all workflows are supported.
+        :type branch: Optional[FoundryBranch]
+        :param include_compute_usage:
+        :type include_compute_usage: Optional[IncludeComputeUsage]
+        :param preview: A boolean flag that, when set to true, enables the use of beta features in preview mode.
+        :type preview: Optional[PreviewMode]
+        :param scenario_rid: The resource identifier of an ontology scenario to aggregate the objects on.
+        :type scenario_rid: Optional[OntologyScenarioRid]
+        :param sdk_package_rid: The package rid of the generated SDK.
+        :type sdk_package_rid: Optional[SdkPackageRid]
+        :param sdk_version: The package version of the generated SDK.
+        :type sdk_version: Optional[SdkVersion]
+        :param trace_parent: The W3C trace parent header included in the request.
+        :type trace_parent: Optional[TraceParent]
+        :param trace_state: The W3C trace state header included in the request.
+        :type trace_state: Optional[TraceState]
+        :param transaction_id: The ID of an Ontology transaction to read from. Transactions are an experimental feature and all workflows may not be supported.
+        :type transaction_id: Optional[OntologyTransactionId]
+        :param request_timeout: timeout setting for this request in seconds.
+        :type request_timeout: Optional[int]
+        :return: Returns the result object.
+        :rtype: typing.Awaitable[ontologies_models.AggregateObjectSetNestedResponse]
+        """
+
+        return self._api_client.call_api(
+            core.RequestInfo(
+                method="POST",
+                resource_path="/v2/ontologies/{ontology}/objectSets/aggregateNested",
+                query_params={
+                    "branch": branch,
+                    "preview": preview,
+                    "scenarioRid": scenario_rid,
+                    "sdkPackageRid": sdk_package_rid,
+                    "sdkVersion": sdk_version,
+                    "transactionId": transaction_id,
+                },
+                path_params={
+                    "ontology": ontology,
+                },
+                header_params={
+                    "traceParent": trace_parent,
+                    "traceState": trace_state,
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                },
+                body=ontologies_models.AggregateObjectSetNestedRequest(
+                    object_set=object_set,
+                    aggregation=aggregation,
+                    accuracy=accuracy,
+                    include_compute_usage=include_compute_usage,
+                ),
+                response_type=ontologies_models.AggregateObjectSetNestedResponse,
                 request_timeout=request_timeout,
                 throwable_errors={},
                 response_mode=_sdk_internal.get("response_mode"),
@@ -1697,6 +1921,7 @@ class AsyncOntologyObjectSetClient:
 class _AsyncOntologyObjectSetClientRaw:
     def __init__(self, client: AsyncOntologyObjectSetClient) -> None:
         def aggregate(_: ontologies_models.AggregateObjectsResponseV2): ...
+        def aggregate_nested(_: ontologies_models.AggregateObjectSetNestedResponse): ...
         def create_temporary(_: ontologies_models.CreateTemporaryObjectSetResponseV2): ...
         def get(_: ontologies_models.ObjectSet): ...
         def load(_: ontologies_models.LoadObjectSetResponseV2): ...
@@ -1709,6 +1934,9 @@ class _AsyncOntologyObjectSetClientRaw:
         ): ...
 
         self.aggregate = core.async_with_raw_response(aggregate, client.aggregate)
+        self.aggregate_nested = core.async_with_raw_response(
+            aggregate_nested, client.aggregate_nested
+        )
         self.create_temporary = core.async_with_raw_response(
             create_temporary, client.create_temporary
         )
@@ -1726,6 +1954,7 @@ class _AsyncOntologyObjectSetClientRaw:
 class _AsyncOntologyObjectSetClientStreaming:
     def __init__(self, client: AsyncOntologyObjectSetClient) -> None:
         def aggregate(_: ontologies_models.AggregateObjectsResponseV2): ...
+        def aggregate_nested(_: ontologies_models.AggregateObjectSetNestedResponse): ...
         def create_temporary(_: ontologies_models.CreateTemporaryObjectSetResponseV2): ...
         def get(_: ontologies_models.ObjectSet): ...
         def load(_: ontologies_models.LoadObjectSetResponseV2): ...
@@ -1738,6 +1967,9 @@ class _AsyncOntologyObjectSetClientStreaming:
         ): ...
 
         self.aggregate = core.async_with_streaming_response(aggregate, client.aggregate)
+        self.aggregate_nested = core.async_with_streaming_response(
+            aggregate_nested, client.aggregate_nested
+        )
         self.create_temporary = core.async_with_streaming_response(
             create_temporary, client.create_temporary
         )
