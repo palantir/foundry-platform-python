@@ -110,6 +110,21 @@ class FileSizeLimitExceeded(errors.BadRequestError):
     error_instance_id: str
 
 
+class InvalidHeadersConfigurationParameters(typing_extensions.TypedDict):
+    """The headers configuration in the uploaded website .zip archive is invalid."""
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    reason: str
+
+
+@dataclass
+class InvalidHeadersConfiguration(errors.BadRequestError):
+    name: typing.Literal["InvalidHeadersConfiguration"]
+    parameters: InvalidHeadersConfigurationParameters
+    error_instance_id: str
+
+
 class InvalidVersionParameters(typing_extensions.TypedDict):
     """The given website version is invalid. Versions must follow semantic versioning with major, minor, and patch versions separate by periods, e.g. `0.1.0` or `1.2.3`."""
 
@@ -308,6 +323,7 @@ __all__ = [
     "DeployWebsitePermissionDenied",
     "FileCountLimitExceeded",
     "FileSizeLimitExceeded",
+    "InvalidHeadersConfiguration",
     "InvalidVersion",
     "ScanningErrored",
     "ScanningInProgress",

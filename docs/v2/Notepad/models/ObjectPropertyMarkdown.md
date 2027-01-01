@@ -5,6 +5,7 @@ A block displaying an Ontology object's property as Markdown.
 ## Properties
 | Name | Type | Required | Description |
 | ------------ | ------------- | ------------- | ------------- |
+**id** | Optional[ElementId] | No |  |
 **allow_editing** | Optional[bool] | No | Whether the widget can be opened in edit mode. Defaults to true. |
 **object** | ObjectReference | Yes |  |
 **property** | PropertyReference | Yes |  |

@@ -289,6 +289,28 @@ class AggregationMetricNotSupported(errors.BadRequestError):
     error_instance_id: str
 
 
+class AggregationMetricsNotFoundParameters(typing_extensions.TypedDict):
+    """
+    Metric orderings in a specific nested aggregation reference metrics that are not defined in the `metrics` of the
+    same sub-aggregation.
+    """
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    subAggregationPath: typing.List[str]
+    """The names of the sub-aggregations from the root to the sub-aggregation with the orderings."""
+
+    metricNames: typing.List[str]
+    """The metric names referenced by orderings that are not defined in the sub-aggregation's `metrics`."""
+
+
+@dataclass
+class AggregationMetricsNotFound(errors.BadRequestError):
+    name: typing.Literal["AggregationMetricsNotFound"]
+    parameters: AggregationMetricsNotFoundParameters
+    error_instance_id: str
+
+
 class AggregationNestedObjectSetSizeExceededLimitParameters(typing_extensions.TypedDict):
     """
     A nested object set within the aggregation exceeded the allowed limit.
@@ -2697,6 +2719,22 @@ class SimilarityThresholdOutOfRange(errors.BadRequestError):
     error_instance_id: str
 
 
+class TimeSeriesNotFoundParameters(typing_extensions.TypedDict):
+    """
+    The requested time series was not found, or the client token does not have access to it.
+    Check that the time series exists and that the client token has access to it.
+    """
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+
+@dataclass
+class TimeSeriesNotFound(errors.NotFoundError):
+    name: typing.Literal["TimeSeriesNotFound"]
+    parameters: TimeSeriesNotFoundParameters
+    error_instance_id: str
+
+
 class TooManyNearestNeighborsRequestedParameters(typing_extensions.TypedDict):
     """The value of numNeighbors must be in the range 1 &lt;= numNeighbors &lt;= 500."""
 
@@ -2804,6 +2842,24 @@ class UnknownParameterParameters(typing_extensions.TypedDict):
 class UnknownParameter(errors.BadRequestError):
     name: typing.Literal["UnknownParameter"]
     parameters: UnknownParameterParameters
+    error_instance_id: str
+
+
+class UnsupportedActionReturnTypeParameters(typing_extensions.TypedDict):
+    """
+    The action type declares a return type, or a nested type, that is not supported by the API. The action has not
+    been executed. Update the action type to use a supported return type before retrying.
+    """
+
+    __pydantic_config__ = {"extra": "allow"}  # type: ignore
+
+    returnType: ontologies_models.QueryDataType
+
+
+@dataclass
+class UnsupportedActionReturnType(errors.BadRequestError):
+    name: typing.Literal["UnsupportedActionReturnType"]
+    parameters: UnsupportedActionReturnTypeParameters
     error_instance_id: str
 
 
@@ -2916,6 +2972,7 @@ __all__ = [
     "AggregationGroupCountExceededLimit",
     "AggregationMemoryExceededLimit",
     "AggregationMetricNotSupported",
+    "AggregationMetricsNotFound",
     "AggregationNestedObjectSetSizeExceededLimit",
     "ApplyActionAlreadyCompleted",
     "ApplyActionAlreadyStarted",
@@ -3057,12 +3114,14 @@ __all__ = [
     "SharedPropertiesNotFound",
     "SharedPropertyTypeNotFound",
     "SimilarityThresholdOutOfRange",
+    "TimeSeriesNotFound",
     "TooManyNearestNeighborsRequested",
     "UnauthorizedCipherOperation",
     "UndecryptableValue",
     "UnexpectedLinkType",
     "UniqueIdentifierLinkIdsDoNotExistInActionType",
     "UnknownParameter",
+    "UnsupportedActionReturnType",
     "UnsupportedAnalyzerSelection",
     "UnsupportedFilter",
     "UnsupportedInterfaceBasedObjectSet",

@@ -5,6 +5,7 @@ An inline mention displaying an Ontology object's property.
 ## Properties
 | Name | Type | Required | Description |
 | ------------ | ------------- | ------------- | ------------- |
+**id** | Optional[ElementId] | No |  |
 **custom_value_for_empty_property** | Optional[str] | No | The text to display in place of an empty property value. |
 **disable_link** | Optional[bool] | No | If true, disables the link to Object Explorer from the object property. Defaults to false. |
 **formatting** | Optional[TextFormatting] | No |  |

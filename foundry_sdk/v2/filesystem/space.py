@@ -68,6 +68,7 @@ class SpaceClient:
         description: typing.Optional[str] = None,
         file_system_id: typing.Optional[filesystem_models.FileSystemId] = None,
         preview: typing.Optional[core_models.PreviewMode] = None,
+        resource_queue_rid: typing.Optional[filesystem_models.ResourceQueueRid] = None,
         usage_account_rid: typing.Optional[filesystem_models.UsageAccountRid] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
@@ -93,6 +94,8 @@ class SpaceClient:
         :type file_system_id: Optional[FileSystemId]
         :param preview: Enables the use of preview functionality.
         :type preview: Optional[PreviewMode]
+        :param resource_queue_rid: The RID of the default Resource Queue for new Projects in this Space. If omitted when creating a Space, Project creation can fail on enrollments with resource queues enabled. If omitted when replacing a Space, the existing queue is preserved.
+        :type resource_queue_rid: Optional[ResourceQueueRid]
         :param usage_account_rid: The RID of the Usage Account for this Space. Resource usage for projects in this space will accrue to this Usage Account by default. If not provided, the default Usage Account for this Enrollment will be used.
         :type usage_account_rid: Optional[UsageAccountRid]
         :param request_timeout: timeout setting for this request in seconds.
@@ -103,6 +106,7 @@ class SpaceClient:
         :raises CreateSpacePermissionDenied: Could not create the Space.
         :raises EnrollmentNotFound: An enrollment was not found for the user.
         :raises OrganizationsNotFound: At least one organization RID could not be found.
+        :raises ResourceQueueAssignmentPermissionDenied: The user is not authorized to assign the Resource Queue to this Space.
         :raises RoleSetNotFound: The role set provided in the request to create or replace a space could not be found.
         :raises SpaceInternalError: An internal error occurred when trying to create or replace the space.
         :raises SpaceInvalidArgument: An invalid argument was provided in the request to create or replace a space.
@@ -132,6 +136,7 @@ class SpaceClient:
                     description=description,
                     deletion_policy_organizations=deletion_policy_organizations,
                     default_role_set_id=default_role_set_id,
+                    resource_queue_rid=resource_queue_rid,
                 ),
                 response_type=filesystem_models.Space,
                 request_timeout=request_timeout,
@@ -139,6 +144,7 @@ class SpaceClient:
                     "CreateSpacePermissionDenied": filesystem_errors.CreateSpacePermissionDenied,
                     "EnrollmentNotFound": filesystem_errors.EnrollmentNotFound,
                     "OrganizationsNotFound": filesystem_errors.OrganizationsNotFound,
+                    "ResourceQueueAssignmentPermissionDenied": filesystem_errors.ResourceQueueAssignmentPermissionDenied,
                     "RoleSetNotFound": filesystem_errors.RoleSetNotFound,
                     "SpaceInternalError": filesystem_errors.SpaceInternalError,
                     "SpaceInvalidArgument": filesystem_errors.SpaceInvalidArgument,
@@ -314,6 +320,7 @@ class SpaceClient:
         default_role_set_id: typing.Optional[core_models.RoleSetId] = None,
         description: typing.Optional[str] = None,
         preview: typing.Optional[core_models.PreviewMode] = None,
+        resource_queue_rid: typing.Optional[filesystem_models.ResourceQueueRid] = None,
         usage_account_rid: typing.Optional[filesystem_models.UsageAccountRid] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
@@ -333,6 +340,8 @@ class SpaceClient:
         :type description: Optional[str]
         :param preview: Enables the use of preview functionality.
         :type preview: Optional[PreviewMode]
+        :param resource_queue_rid: The RID of the default Resource Queue for new Projects in this Space. If omitted when creating a Space, Project creation can fail on enrollments with resource queues enabled. If omitted when replacing a Space, the existing queue is preserved.
+        :type resource_queue_rid: Optional[ResourceQueueRid]
         :param usage_account_rid: The RID of the Usage Account for this Space. Resource usage for projects in this space will accrue to this Usage Account by default. If not provided, the default Usage Account for this Enrollment will be used.
         :type usage_account_rid: Optional[UsageAccountRid]
         :param request_timeout: timeout setting for this request in seconds.
@@ -342,6 +351,7 @@ class SpaceClient:
 
         :raises ReplaceSpacePermissionDenied: Could not replace the Space.
         :raises ReservedSpaceCannotBeReplaced: The spaceRid provided is for a reserved space in Foundry which cannot be replaced.
+        :raises ResourceQueueAssignmentPermissionDenied: The user is not authorized to assign the Resource Queue to this Space.
         :raises RoleSetNotFound: The role set provided in the request to create or replace a space could not be found.
         :raises SpaceInvalidArgument: An invalid argument was provided in the request to create or replace a space.
         :raises SpaceNameInvalid: The provided space name is invalid. It may be a reserved name or contain invalid characters.
@@ -367,12 +377,14 @@ class SpaceClient:
                     display_name=display_name,
                     description=description,
                     default_role_set_id=default_role_set_id,
+                    resource_queue_rid=resource_queue_rid,
                 ),
                 response_type=filesystem_models.Space,
                 request_timeout=request_timeout,
                 throwable_errors={
                     "ReplaceSpacePermissionDenied": filesystem_errors.ReplaceSpacePermissionDenied,
                     "ReservedSpaceCannotBeReplaced": filesystem_errors.ReservedSpaceCannotBeReplaced,
+                    "ResourceQueueAssignmentPermissionDenied": filesystem_errors.ResourceQueueAssignmentPermissionDenied,
                     "RoleSetNotFound": filesystem_errors.RoleSetNotFound,
                     "SpaceInvalidArgument": filesystem_errors.SpaceInvalidArgument,
                     "SpaceNameInvalid": filesystem_errors.SpaceNameInvalid,
@@ -454,6 +466,7 @@ class AsyncSpaceClient:
         description: typing.Optional[str] = None,
         file_system_id: typing.Optional[filesystem_models.FileSystemId] = None,
         preview: typing.Optional[core_models.PreviewMode] = None,
+        resource_queue_rid: typing.Optional[filesystem_models.ResourceQueueRid] = None,
         usage_account_rid: typing.Optional[filesystem_models.UsageAccountRid] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
@@ -479,6 +492,8 @@ class AsyncSpaceClient:
         :type file_system_id: Optional[FileSystemId]
         :param preview: Enables the use of preview functionality.
         :type preview: Optional[PreviewMode]
+        :param resource_queue_rid: The RID of the default Resource Queue for new Projects in this Space. If omitted when creating a Space, Project creation can fail on enrollments with resource queues enabled. If omitted when replacing a Space, the existing queue is preserved.
+        :type resource_queue_rid: Optional[ResourceQueueRid]
         :param usage_account_rid: The RID of the Usage Account for this Space. Resource usage for projects in this space will accrue to this Usage Account by default. If not provided, the default Usage Account for this Enrollment will be used.
         :type usage_account_rid: Optional[UsageAccountRid]
         :param request_timeout: timeout setting for this request in seconds.
@@ -489,6 +504,7 @@ class AsyncSpaceClient:
         :raises CreateSpacePermissionDenied: Could not create the Space.
         :raises EnrollmentNotFound: An enrollment was not found for the user.
         :raises OrganizationsNotFound: At least one organization RID could not be found.
+        :raises ResourceQueueAssignmentPermissionDenied: The user is not authorized to assign the Resource Queue to this Space.
         :raises RoleSetNotFound: The role set provided in the request to create or replace a space could not be found.
         :raises SpaceInternalError: An internal error occurred when trying to create or replace the space.
         :raises SpaceInvalidArgument: An invalid argument was provided in the request to create or replace a space.
@@ -518,6 +534,7 @@ class AsyncSpaceClient:
                     description=description,
                     deletion_policy_organizations=deletion_policy_organizations,
                     default_role_set_id=default_role_set_id,
+                    resource_queue_rid=resource_queue_rid,
                 ),
                 response_type=filesystem_models.Space,
                 request_timeout=request_timeout,
@@ -525,6 +542,7 @@ class AsyncSpaceClient:
                     "CreateSpacePermissionDenied": filesystem_errors.CreateSpacePermissionDenied,
                     "EnrollmentNotFound": filesystem_errors.EnrollmentNotFound,
                     "OrganizationsNotFound": filesystem_errors.OrganizationsNotFound,
+                    "ResourceQueueAssignmentPermissionDenied": filesystem_errors.ResourceQueueAssignmentPermissionDenied,
                     "RoleSetNotFound": filesystem_errors.RoleSetNotFound,
                     "SpaceInternalError": filesystem_errors.SpaceInternalError,
                     "SpaceInvalidArgument": filesystem_errors.SpaceInvalidArgument,
@@ -700,6 +718,7 @@ class AsyncSpaceClient:
         default_role_set_id: typing.Optional[core_models.RoleSetId] = None,
         description: typing.Optional[str] = None,
         preview: typing.Optional[core_models.PreviewMode] = None,
+        resource_queue_rid: typing.Optional[filesystem_models.ResourceQueueRid] = None,
         usage_account_rid: typing.Optional[filesystem_models.UsageAccountRid] = None,
         request_timeout: typing.Optional[core.Timeout] = None,
         _sdk_internal: core.SdkInternal = {},
@@ -719,6 +738,8 @@ class AsyncSpaceClient:
         :type description: Optional[str]
         :param preview: Enables the use of preview functionality.
         :type preview: Optional[PreviewMode]
+        :param resource_queue_rid: The RID of the default Resource Queue for new Projects in this Space. If omitted when creating a Space, Project creation can fail on enrollments with resource queues enabled. If omitted when replacing a Space, the existing queue is preserved.
+        :type resource_queue_rid: Optional[ResourceQueueRid]
         :param usage_account_rid: The RID of the Usage Account for this Space. Resource usage for projects in this space will accrue to this Usage Account by default. If not provided, the default Usage Account for this Enrollment will be used.
         :type usage_account_rid: Optional[UsageAccountRid]
         :param request_timeout: timeout setting for this request in seconds.
@@ -728,6 +749,7 @@ class AsyncSpaceClient:
 
         :raises ReplaceSpacePermissionDenied: Could not replace the Space.
         :raises ReservedSpaceCannotBeReplaced: The spaceRid provided is for a reserved space in Foundry which cannot be replaced.
+        :raises ResourceQueueAssignmentPermissionDenied: The user is not authorized to assign the Resource Queue to this Space.
         :raises RoleSetNotFound: The role set provided in the request to create or replace a space could not be found.
         :raises SpaceInvalidArgument: An invalid argument was provided in the request to create or replace a space.
         :raises SpaceNameInvalid: The provided space name is invalid. It may be a reserved name or contain invalid characters.
@@ -753,12 +775,14 @@ class AsyncSpaceClient:
                     display_name=display_name,
                     description=description,
                     default_role_set_id=default_role_set_id,
+                    resource_queue_rid=resource_queue_rid,
                 ),
                 response_type=filesystem_models.Space,
                 request_timeout=request_timeout,
                 throwable_errors={
                     "ReplaceSpacePermissionDenied": filesystem_errors.ReplaceSpacePermissionDenied,
                     "ReservedSpaceCannotBeReplaced": filesystem_errors.ReservedSpaceCannotBeReplaced,
+                    "ResourceQueueAssignmentPermissionDenied": filesystem_errors.ResourceQueueAssignmentPermissionDenied,
                     "RoleSetNotFound": filesystem_errors.RoleSetNotFound,
                     "SpaceInvalidArgument": filesystem_errors.SpaceInvalidArgument,
                     "SpaceNameInvalid": filesystem_errors.SpaceNameInvalid,
